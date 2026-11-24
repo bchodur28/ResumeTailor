@@ -119,12 +119,7 @@ const TrackingToolBar = ({
 
   return (
     <ButtonContainer hasStyle={true} align="space-between" isRelative={true}>
-      <DropdownButton
-        label="Filter"
-        iconComponent={Filter}
-        styleType="filter"
-        labelSlideOut={true}
-      >
+      <DropdownButton label="Filter" iconComponent={Filter} styleType="filter">
         <div className="p-4 flex flex-col gap-4">
           <div className="flex gap-2 w-64 justify-between">
             <div className="flex flex-col gap-2">
@@ -316,6 +311,7 @@ const TrackingToolBar = ({
           iconComponent={Files}
           hideLabel={false}
           styleType="filter"
+          hideIconOnMobile
         >
           <DropdownActions
             actions={Array.from({ length: totalPages }, (_, index) => ({
@@ -326,10 +322,9 @@ const TrackingToolBar = ({
         </DropdownButton>
       )}
       <DropdownButton
-        label={`${totalCount < query.pageSize ? totalCount : query.pageSize}`}
+        label={`${totalCount < query.pageSize ? "Count: " + totalCount : "Page: " + query.page}`}
         styleType="filter"
         iconComponent={List}
-        hideLabel={false}
       >
         <DropdownActions
           actions={([12, 24, 48, "All"] as const).map((count) => ({
@@ -346,7 +341,7 @@ const TrackingToolBar = ({
           label={useTable ? "Switch to Grid" : "Switch to Table"}
           iconComponent={useTable ? Grid3x3Gap : Table}
           styleType="filter"
-          labelSlideOut={true}
+          hideIconOnMobile
           onClick={() => {
             setQuery((prevQuery) => ({
               ...prevQuery,
@@ -362,7 +357,7 @@ const TrackingToolBar = ({
         label="Stats (Per Page)"
         iconComponent={Info}
         styleType="filter"
-        labelSlideOut={true}
+        hideIconOnMobile
       >
         <ul className="flex flex-col justify-end gap-2 p-2 text-sm">
           {createStatItem("Total Resumes:", totalUnfilteredCount)}

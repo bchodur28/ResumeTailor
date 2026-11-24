@@ -101,15 +101,6 @@
     position: relative;
   }
 
-  .dropdown-container {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    transform: none;
-    width: 100%;
-    margin-top: 0.5rem;
-  }
-
   .btn__label--hidden {
     display: none;
   }

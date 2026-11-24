@@ -1,15 +1,8 @@
-import type { UseFormRegisterReturn } from "react-hook-form";
 import BulletEditor from "./components/BulletEditor";
 import { useEffect, useState } from "react";
 import Card from "../../components/ui/Card";
 import { useLibraryExperience } from "../../hooks/useLibraryExperience";
-import {
-  Controller,
-  FormProvider,
-  get,
-  useFieldArray,
-  useForm,
-} from "react-hook-form";
+import { FormProvider, useFieldArray, useForm } from "react-hook-form";
 import {
   ExperienceType,
   getExperienceTypeLabel,
@@ -21,27 +14,15 @@ import type { LibraryBulletResponse } from "../../api/contracts/library/LibraryB
 import type { LibraryBulletRequest } from "../../api/contracts/library/LibraryBulletRequest";
 import type { LibrarySummaryResponse } from "../../api/contracts/library/LibrarySummaryResponse";
 import type { LibrarySummaryRequest } from "../../api/contracts/library/LibrarySummaryRequest";
-import Input from "../../components/forms/Input";
-import Select from "../../components/forms/Select";
 import {
   PlusCircle,
-  ChevronDown,
-  ChevronUp,
-  Trash3,
   ArrowCounterclockwise,
-  Floppy,
-  ExclamationCircle,
-  CheckCircle,
   Briefcase,
-  Calendar2,
   Calendar2X,
-  Eyeglasses,
   Pen,
 } from "react-bootstrap-icons";
-import TextArea from "../../components/forms/TextArea";
 import Button from "../../components/ui/buttons/Button";
-import Checkbox from "../../components/forms/Checkbox";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Message from "../../components/ui/feedback/Message";
 import { useParams } from "react-router-dom";
 import SummaryEditor from "./components/SummaryEditor";
@@ -51,6 +32,8 @@ import InputView from "./components/InputView";
 import CheckboxView from "./components/CheckboxView";
 import TextAreaView from "./components/TextAreaView";
 import { useDateFormat } from "../../hooks/useDateFormat";
+import { useAuth0 } from "@auth0/auth0-react";
+import { updateLibraryExperience } from "../../api/experienceApi";
 
 const mapExperienceResponseToRequest = (
   experience: LibraryExperienceResponse,
@@ -159,13 +142,15 @@ const LibraryExperienceEditPage = () => {
   const { experienceId } = useParams();
   const id = Number(experienceId);
 
+  const { getAccessTokenSilently } = useAuth0();
+  const queryClient = useQueryClient();
+
   const { formatDate } = useDateFormat();
 
   const { data: experience, isLoading, error } = useLibraryExperience(id);
 
   const [isEditing, setIsEditing] = useState(false);
 
-  const [allowSummaryByDefault, setAllowSummaryByDefault] = useState(false);
   const [hideEndDate, setHideEndDate] = useState(false);
   const [successfulSave, setSuccessfulSave] = useState<boolean | null>(null);
 
@@ -196,15 +181,6 @@ const LibraryExperienceEditPage = () => {
   useEffect(() => {
     if (experience) {
       reset(mapExperienceResponseToRequest(experience));
-
-      const recommendedSummary = [
-        ExperienceType.PersonalProject,
-        ExperienceType.AcademicProject,
-        ExperienceType.OpenSourceProject,
-        ExperienceType.Research,
-      ].some((type) => type === experience.type);
-
-      setAllowSummaryByDefault(recommendedSummary);
 
       if (experience.ended === null) {
         setHideEndDate(true);
@@ -273,9 +249,6 @@ const LibraryExperienceEditPage = () => {
 
     if (summary?.id == null) {
       removeSummary(index);
-      if (summaryFields.length === 1) {
-        setAllowSummaryByDefault(false);
-      }
       return;
     }
 
@@ -286,23 +259,46 @@ const LibraryExperienceEditPage = () => {
 
   const editLibraryExperienceMutation = useMutation({
     mutationFn: async (request: LibraryExperienceRequest) => {
-      console.log("REQUEST", request);
+      const token = await getAccessTokenSilently({
+        authorizationParams: {
+          audience: import.meta.env.VITE_AUTH0_AUDIENCE,
+        },
+      });
+
+      await updateLibraryExperience(id, request, token);
     },
-    onError: (error: any) => {
+
+    onError: (error) => {
       console.error("Error editing library experience:", error);
       setSuccessfulSave(false);
     },
-    onSuccess: () => {
-      console.log("Library experience edited successfully");
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["library-experiences-list-items"],
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: ["library-experience", id],
+      });
+
+      setIsEditing(false);
       setSuccessfulSave(true);
     },
   });
 
   const onSubmit = (data: LibraryExperienceRequest) => {
-    if (!data.letAiChooseBullets) {
-      data.maxBulletsToChoose = null;
-    }
-    editLibraryExperienceMutation.mutate(data);
+    setSuccessfulSave(null);
+
+    const request: LibraryExperienceRequest = {
+      ...data,
+      maxBulletsToChoose: data.letAiChooseBullets
+        ? data.maxBulletsToChoose
+        : null,
+      ended: hideEndDate ? null : data.ended,
+    };
+
+    editLibraryExperienceMutation.mutate(request);
   };
 
   return (
@@ -373,15 +369,6 @@ const LibraryExperienceEditPage = () => {
                     isInput={isEditing}
                     isRequired={true}
                   />
-                  {/* <Input
-                    id="title"
-                    label="Title"
-                    registration={register("title", {
-                      required: "Title is required",
-                    })}
-                    error={errors.title?.message}
-                    isValid={!errors.title}
-                  /> */}
                   <InputView
                     id="title"
                     label="Title"
@@ -491,11 +478,6 @@ const LibraryExperienceEditPage = () => {
                     watch("type") === ExperienceType.Freelance ||
                     watch("type") === ExperienceType.Contract) && (
                     <>
-                      {/* <Checkbox
-                        id="letAiChooseBullets"
-                        label="Let AI Choose Bullets"
-                        registration={register("letAiChooseBullets")}
-                      /> */}
                       <CheckboxView
                         id="letAiChooseBullets"
                         label="Let AI Choose Bullets"
@@ -529,12 +511,11 @@ const LibraryExperienceEditPage = () => {
                 </div>
               </CollapsibleSection>
 
-              {!allowSummaryByDefault && (
+              {summaryFields.length === 0 && (
                 <Button
                   label="Add Summaries"
                   onClick={() => {
                     appendSummary(createEmptySummary(experience.id));
-                    setAllowSummaryByDefault(true);
                   }}
                   styleType="plain"
                   optionalWarning={
@@ -542,9 +523,10 @@ const LibraryExperienceEditPage = () => {
                       ? `Summaries are generally unnecessary for ${watch("type")} experience. Bullet points are usually sufficient.`
                       : undefined
                   }
+                  grow
                 />
               )}
-              {summaryFields.length > 0 && allowSummaryByDefault && (
+              {summaryFields.length > 0 && (
                 <CollapsibleSection
                   title="Summaries"
                   optionalMessage={`(${summaryFields.length} out of 3)`}
@@ -588,6 +570,7 @@ const LibraryExperienceEditPage = () => {
                       onClick: () => {
                         appendBullet(createEmptyBullet(experience.id));
                       },
+
                       expandOnClick: true,
                     },
                   ]}

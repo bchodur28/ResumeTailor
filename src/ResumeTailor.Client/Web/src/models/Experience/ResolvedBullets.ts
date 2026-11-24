@@ -7,4 +7,5 @@ export type ResolvedBullet = {
   sortOrder: number;
   isSourceDeleted: boolean;
   useInResume: boolean;
+  useAiAlternative: boolean;
 };

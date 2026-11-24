@@ -12,14 +12,14 @@
     --small-shadow-dark: 0px 2px 3px 0px hsl(0, 0%, 50%);
 
     
-    --applied-color: hsl(201, 100%, 41%);
-    --interested-color: hsla(276, 100%, 41%);
-    --interviewed-color: hsl(54, 100%, 50%);
+    --applied-color: oklch(68.5% 0.169 237.323);
+    --interested-color: oklch(70.2% 0.183 293.541);
+    --interviewed-color: oklch(76.9% 0.188 70.08);
 
-    --offer-received-color: hsl(137, 33%, 52%);
+    --offer-received-color: oklch(72.3% 0.219 149.579);
     --offer-accepted-color: hsl(137, 33%, 32%);
 
-    --rejected-color: hsl(0, 83%, 44%);
+    --rejected-color: oklch(63.7% 0.237 25.331);
 }
 
 .applied-color{

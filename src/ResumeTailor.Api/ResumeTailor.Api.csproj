@@ -22,10 +22,12 @@
   <ItemGroup>
     <ProjectReference Include="..\ResumeTailor.Application\ResumeTailor.Application.csproj" />
     <ProjectReference Include="..\ResumeTailor.Infrastructure\ResumeTailor.Infrastructure.csproj" />
+    <Content Include="Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Models\" />
+    <Folder Include="NewFolder\" />
   </ItemGroup>
 
 </Project>

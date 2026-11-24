@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using QuestPDF.Drawing;
 using ResumeTailor.Api.ErrorHandling;
 using ResumeTailor.Api.OpenApi;
 using ResumeTailor.Application;
@@ -92,5 +93,18 @@ if (app.Environment.IsDevelopment())
 app.UseCors();
 
 app.MapControllers();
+
+var fontsPath = Path.Combine(
+    AppContext.BaseDirectory,
+    "Fonts"
+);
+
+if (!Directory.Exists(fontsPath))
+{
+    throw new DirectoryNotFoundException(
+        $"PDF fonts directory not found: {fontsPath}");
+}
+
+FontManager.RegisterFontsFromDirectory(fontsPath);
 
 app.Run();

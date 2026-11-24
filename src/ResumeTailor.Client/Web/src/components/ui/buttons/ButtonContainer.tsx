@@ -28,6 +28,10 @@ const ButtonContainer = ({
   const [openId, setOpenId] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const isDragging = useRef(false);
+  const hasMoved = useRef(false);
+  const startX = useRef(0);
+  const scrollLeft = useRef(0);
 
   const toggle = (id: string) => {
     setOpenId((prevOpenId) => (prevOpenId === id ? null : id));
@@ -37,14 +41,64 @@ const ButtonContainer = ({
     setOpenId(null);
   };
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+
+    const container = containerRef.current;
+    if (!container) return;
+    if (container.scrollWidth <= container.clientWidth) return;
+
+    isDragging.current = true;
+    hasMoved.current = false;
+    startX.current = e.clientX;
+    scrollLeft.current = container.scrollLeft;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const container = containerRef.current;
+
+    if (!isDragging.current || !container) return;
+
+    const distance = e.clientX - startX.current;
+
+    if (Math.abs(distance) > 5 && !hasMoved.current) {
+      hasMoved.current = true;
+      container.setPointerCapture(e.pointerId);
+      container.classList.add("btn-container--dragging");
+    }
+
+    if (hasMoved.current) {
+      container.scrollLeft = scrollLeft.current - distance;
+    }
+  };
+
+  const stopDragging = () => {
+    isDragging.current = false;
+    containerRef.current?.classList.remove("btn-container--dragging");
+  };
+
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (hasMoved.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      hasMoved.current = false;
+    }
+  };
+
   useEffect(() => {
     if (openId === null) return;
 
     const handleClickOutside = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !containerRef.current?.contains(event.target)
-      ) {
+      if (!(event.target instanceof Element)) return;
+
+      const isInsideContainer = containerRef.current?.contains(event.target);
+
+      const isInsideDropdown =
+        event.target
+          .closest("[data-dropdown-id]")
+          ?.getAttribute("data-dropdown-id") === openId;
+
+      if (!isInsideContainer && !isInsideDropdown) {
         close();
       }
     };
@@ -61,6 +115,12 @@ const ButtonContainer = ({
       <div
         ref={containerRef}
         className={`btn-container ${hasStyle ? "btn-container--styled" : ""} ${getAlignmentClass(align)} ${isRelative ? "btn-container--relative" : "btn-container--absolute"}`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={stopDragging}
+        onPointerLeave={stopDragging}
+        onPointerCancel={stopDragging}
+        onClickCapture={handleClickCapture}
       >
         {children}
       </div>

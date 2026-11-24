@@ -6,4 +6,5 @@ export type ResumeBulletResponse = {
   aiReasoning: string | null;
   sortOrder: number;
   isSourceDeleted: boolean;
+  useAiAlternative: boolean;
 };

@@ -98,12 +98,11 @@ public sealed class ResumeUpdater : IResumeUpdater
                 {
                     if (bulletRequest.Id is int bulletId)
                     {
-                        var existingBullet = existingExperience.Bullets
-                            .FirstOrDefault(b => b.Id == bulletId)
-                            ?? throw new NotFoundException(
-                                $"Resume bullet {bulletId} was not found.");
+                        var existingBullet = existingExperience.Bullets.FirstOrDefault(b => b.Id == bulletId)
+                            ?? throw new NotFoundException($"Resume bullet {bulletId} was not found.");
 
-                        if (existingBullet.LibraryBulletId != bulletRequest.LibraryBulletId)
+                        if (existingBullet.LibraryBulletId != bulletRequest.LibraryBulletId ||
+                            existingBullet.UseAiAlternative != bulletRequest.UseAiAlternative)
                         {
                             resume.MarkAiScoreStale(AiScoreStaleness.High);
                         } else if (existingBullet.SortOrder != bulletRequest.SortOrder)
@@ -113,7 +112,8 @@ public sealed class ResumeUpdater : IResumeUpdater
 
                         existingBullet.Update(
                             bulletRequest.LibraryBulletId,
-                            bulletRequest.SortOrder
+                            bulletRequest.SortOrder,
+                            bulletRequest.UseAiAlternative
                         );
                     } else
                     {

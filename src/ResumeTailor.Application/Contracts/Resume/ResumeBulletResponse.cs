@@ -7,5 +7,6 @@ public sealed record ResumeBulletResponse(
     string? AiAlternativeValue,
     string? AiReasoning,
     int? SortOrder,
-    bool IsSourceDeleted);
+    bool IsSourceDeleted,
+    bool UseAiAlternative);
 

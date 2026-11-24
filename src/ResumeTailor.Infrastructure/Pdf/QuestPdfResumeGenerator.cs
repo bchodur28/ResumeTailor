@@ -346,7 +346,7 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
             .Text(title)
             .FontSize(appearance.SectionHeaderFontSize)
             .FontColor(Color.FromHex(appearance.FontColor))
-            .SemiBold();
+            .Bold();
     }
 
     private static void TwoColumn(ColumnDescriptor column,string? left,string? right,bool bold = false, bool isHeading = false)
@@ -404,16 +404,14 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
     private static string GetFontFamily(string fontFamily)
     {
-        // Your React value may be something like:
-        //
-        // "calibri, sans-serif"
-        //
-        // QuestPDF wants an actual registered font family,
-        // not a CSS font stack.
-        return fontFamily
+        var family = fontFamily
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
             .First()
             .Trim()
             .Trim('\'', '"');
+
+        return family.Equals("Calibri", StringComparison.OrdinalIgnoreCase)
+            ? "Carlito"
+            : family;
     }
 }

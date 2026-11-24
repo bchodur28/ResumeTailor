@@ -3,21 +3,22 @@ import { Navigate, useNavigate } from "react-router-dom";
 import {
   useForm,
   useFieldArray,
-  Controller,
   type FieldErrors,
+  Controller,
 } from "react-hook-form";
 import type { AccountSetupForm } from "../models/forms/AccountSetupForm";
 import Card from "../components/ui/Card";
 import Input from "../components/forms/Input";
-import SearchableSelect from "../components/forms/SearchableSelect";
-import { stateOptions } from "../data/states";
-import { countryOptions } from "../data/countries";
 import { PlusLg, Trash3 } from "react-bootstrap-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth0 } from "@auth0/auth0-react";
 import { createAccount } from "../api/accountsApi";
 import { useState } from "react";
 import type { AccountRequest } from "../api/contracts/accounts/AccountRequest";
+import { DateFormat, dateFormatOptions } from "../models/common/DateFormat";
+import Select from "../components/forms/Select";
+import TextArea from "../components/forms/TextArea";
+import Button from "../components/ui/buttons/Button";
 
 const AccountSetup = () => {
   const { getAccessTokenSilently } = useAuth0();
@@ -38,9 +39,9 @@ const AccountSetup = () => {
     defaultValues: {
       email: "",
       displayName: "",
-      city: "",
-      state: undefined,
-      country: undefined,
+      location: "",
+      dateFormat: DateFormat.MMM_YYYY, // or any default value you prefer
+      summary: "",
       primaryWebsiteDisplay: "",
       primaryWebsiteUrl: "",
       primaryTitle: "",
@@ -98,13 +99,14 @@ const AccountSetup = () => {
   });
 
   const onSubmit = (data: AccountSetupForm) => {
-    console.log("Form submitted:", data);
     const request: AccountRequest = {
       email: data.email,
       displayName: data.displayName,
-      city: data.city,
-      state: data.state!.label,
-      country: data.country!.label,
+      location: data.location,
+      dateFormat: data.dateFormat,
+
+      summary: data.summary.trim() || null,
+
       personalLinks: [
         {
           displayName: data.primaryWebsiteDisplay,
@@ -115,6 +117,7 @@ const AccountSetup = () => {
           url: website.url,
         })),
       ],
+
       titles: [
         {
           value: data.primaryTitle,
@@ -126,6 +129,7 @@ const AccountSetup = () => {
         })),
       ],
     };
+
     createAccountMutation.mutate(request);
   };
 
@@ -190,47 +194,44 @@ const AccountSetup = () => {
                     : undefined
                 }
               />
-              <Controller
-                name="country"
-                control={control}
-                rules={{ required: "This field is required." }}
-                render={({ field, fieldState }) => (
-                  <SearchableSelect
-                    id="country"
-                    label="Country*"
-                    options={countryOptions}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    isRequired={true}
-                    error={fieldState.error?.message}
-                  />
-                )}
-              />
-              <Controller
-                name="state"
-                control={control}
-                rules={{ required: "This field is required." }}
-                render={({ field, fieldState }) => (
-                  <SearchableSelect
-                    id="state"
-                    label="State*"
-                    options={stateOptions}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    isRequired={true}
-                    error={fieldState.error?.message}
-                  />
-                )}
-              />
               <Input
-                id="city"
-                label="City*"
-                registration={register("city", {
+                id="location"
+                label="Location*"
+                registration={register("location", {
                   required: "This field is required.",
                 })}
-                error={touchedFields.city ? errors.city?.message : undefined}
+                error={
+                  touchedFields.location ? errors.location?.message : undefined
+                }
+              />
+              <Controller
+                name="dateFormat"
+                control={control}
+                rules={{ required: "This field is required." }}
+                render={({ field, fieldState }) => (
+                  <Select
+                    id="dateFormat"
+                    label="Date Format*"
+                    options={dateFormatOptions}
+                    value={dateFormatOptions.find(
+                      (option) => option.id === field.value,
+                    )}
+                    onChange={(option) => field.onChange(option?.id)}
+                    onBlur={field.onBlur}
+                    isRequired={true}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+              <TextArea
+                id="summary"
+                label="Summary"
+                registration={register("summary")}
+                error={
+                  touchedFields.summary ? errors.summary?.message : undefined
+                }
+                placeholder="Write a brief summary about yourself."
+                rows={4}
               />
               <Input
                 id="website-display"
@@ -309,22 +310,24 @@ const AccountSetup = () => {
                     Up to 10 websites
                   </p>
                   {websiteFields.length !== 0 && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
+                    <Button
+                      label="Remove"
                       onClick={() => removeWebsite(websiteFields.length - 1)}
-                    >
-                      <Trash3 />
-                    </button>
+                      iconComponent={Trash3}
+                      styleType="danger"
+                      labelSlideOut={true}
+                      hideLabelOnMobile={true}
+                    />
                   )}
                   {websiteFields.length < 9 && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
+                    <Button
+                      label="Add"
                       onClick={() => appendWebsite({ display: "", url: "" })}
-                    >
-                      <PlusLg />
-                    </button>
+                      iconComponent={PlusLg}
+                      styleType="plain"
+                      labelSlideOut={true}
+                      hideLabelOnMobile={true}
+                    />
                   )}
                 </div>
               </div>
@@ -360,35 +363,37 @@ const AccountSetup = () => {
                     Up to 5 titles
                   </p>
                   {titleFields.length !== 0 && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
+                    <Button
+                      label="Remove"
                       onClick={() => removeTitle(titleFields.length - 1)}
-                    >
-                      <Trash3 />
-                    </button>
+                      iconComponent={Trash3}
+                      styleType="plain"
+                      labelSlideOut={true}
+                      hideLabelOnMobile={true}
+                    />
                   )}
                   {titleFields.length < 4 && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
+                    <Button
+                      label="Add"
                       onClick={() => appendTitle({ value: "" })}
-                    >
-                      <PlusLg />
-                    </button>
+                      iconComponent={PlusLg}
+                      styleType="plain"
+                      labelSlideOut={true}
+                      hideLabelOnMobile={true}
+                    />
                   )}
                 </div>
               </div>
 
-              <button
+              <Button
+                label={
+                  createAccountMutation.isPending
+                    ? "Creating..."
+                    : "Create Account"
+                }
                 type="submit"
-                className="btn"
                 disabled={!isValid || createAccountMutation.isPending}
-              >
-                {createAccountMutation.isPending
-                  ? "Creating..."
-                  : "Create Account"}
-              </button>
+              />
             </form>
           </Card>
         </div>

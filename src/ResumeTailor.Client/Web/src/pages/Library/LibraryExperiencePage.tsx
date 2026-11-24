@@ -9,16 +9,12 @@ import {
 import { restoreLibraryExperience } from "../../api/experienceApi";
 import type { ExperienceTypeValue } from "../../models/resumes/ExperienceType";
 import Button from "../../components/ui/buttons/Button";
-import {
-  Archive,
-  ArrowCounterclockwise,
-  Plus,
-  Trash3,
-} from "react-bootstrap-icons";
+import { Archive, ArrowCounterclockwise, Trash3 } from "react-bootstrap-icons";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { LibraryExperienceListItemResponse } from "../../api/contracts/library/LibraryExperienceListItemResponse";
 import Message from "../../components/ui/feedback/Message";
+import LoadingBlock from "../../components/ui/LoadingBlock";
 
 type ExperienceAction = "archive" | "delete" | "restore";
 
@@ -160,105 +156,116 @@ const LibraryExperiencePage = () => {
               onClose={() => setFeedbackMessage(null)}
             />
           )}
-          {isLoading && <p>Loading...</p>}
-          {error && <p>Error loading experiences</p>}
-          {experiences && experiences.length === 0 && (
-            <div className="text-center text-gray-500 border border-gray-300 p-4 rounded-lg">
-              <p>
-                {showArchived
-                  ? "No archived experiences found"
-                  : "No experiences found"}
-              </p>
-            </div>
-          )}
-          {experiences && experiences.length > 0 && (
-            <ul className="w-full flex flex-col gap-2">
-              {experiences.map((experience) => (
-                <li
-                  className="primary-border p-2 rounded-lg cursor-pointer hover:bg-gray-50 hover:border-gray-400 hover:shadow-sm transition-colors duration-300"
-                  key={experience.id}
-                  onClick={() =>
-                    navigate(`/app/library/experience/${experience.id}/edit`)
-                  }
-                >
-                  <div className="flex justify-between">
-                    <h4 className="text-base font-bold primary-color-dark">
-                      {experience.organization
-                        ? experience.organization
-                        : experience.title}
-                    </h4>
-                    <p className="primary-color text-sm font-semibold">
-                      {getExperienceTypeLabel(experience.type)}
-                    </p>
-                  </div>
-                  <div className="flex justify-between">
-                    <div>
-                      <p className="text-gray-600 text-sm font-medium">
-                        Bullet Count:{" "}
-                        <span className="text-base font-medium text-gray-700">
-                          {experience.bulletCount}
-                        </span>
-                      </p>
-                      <p className="text-gray-600 text-sm font-medium">
-                        Summary Count:{" "}
-                        <span className="text-base font-medium text-gray-700">
-                          {experience.summaryCount}
-                        </span>
-                      </p>
-                      <p className="text-gray-600 text-sm font-medium">
-                        Resume Count:{" "}
-                        <span className="text-base font-medium text-gray-700">
-                          {experience.resumeCount}
-                        </span>
-                      </p>
-                    </div>
-                    <div className="flex items-end gap-2">
-                      <Button
-                        label={
-                          showArchived
-                            ? "Restore"
-                            : experience.resumeCount > 0
-                              ? "Archive"
-                              : "Delete"
-                        }
-                        iconComponent={
-                          showArchived
-                            ? ArrowCounterclockwise
-                            : experience.resumeCount > 0
-                              ? Archive
-                              : Trash3
-                        }
-                        labelSlideOut={true}
-                        styleType={
-                          showArchived
-                            ? "plain"
-                            : experience.resumeCount > 0
-                              ? "plain"
-                              : "danger"
-                        }
-                        onClick={() => handleExperienceAction(experience)}
-                      />
-                    </div>
-                  </div>
-                </li>
+          {isLoading ? (
+            <div className="flex flex-col gap-2">
+              {Array.from({ length: 4 }, (_, index) => (
+                <LoadingBlock key={index} />
               ))}
-            </ul>
+            </div>
+          ) : (
+            <>
+              {error && <p>Error loading experiences</p>}
+              {experiences && experiences.length === 0 && (
+                <div className="text-center text-gray-500 border border-gray-300 p-4 rounded-lg">
+                  <p>
+                    {showArchived
+                      ? "No archived experiences found"
+                      : "No experiences found"}
+                  </p>
+                </div>
+              )}
+              {experiences && experiences.length > 0 && (
+                <ul className="w-full flex flex-col gap-2">
+                  {experiences.map((experience) => (
+                    <li
+                      className="primary-border p-2 rounded-lg cursor-pointer hover:bg-gray-50 hover:border-gray-400 hover:shadow-sm transition-colors duration-300"
+                      key={experience.id}
+                      onClick={() =>
+                        navigate(
+                          `/app/library/experience/${experience.id}/edit`,
+                        )
+                      }
+                    >
+                      <div className="flex justify-between">
+                        <h4 className="text-base font-bold primary-color-dark">
+                          {experience.organization
+                            ? experience.organization
+                            : experience.title}
+                        </h4>
+                        <p className="primary-color text-sm font-semibold">
+                          {getExperienceTypeLabel(experience.type)}
+                        </p>
+                      </div>
+                      <div className="flex justify-between">
+                        <div>
+                          <p className="text-gray-600 text-sm font-medium">
+                            Bullet Count:{" "}
+                            <span className="text-base font-medium text-gray-700">
+                              {experience.bulletCount}
+                            </span>
+                          </p>
+                          <p className="text-gray-600 text-sm font-medium">
+                            Summary Count:{" "}
+                            <span className="text-base font-medium text-gray-700">
+                              {experience.summaryCount}
+                            </span>
+                          </p>
+                          <p className="text-gray-600 text-sm font-medium">
+                            Resume Count:{" "}
+                            <span className="text-base font-medium text-gray-700">
+                              {experience.resumeCount}
+                            </span>
+                          </p>
+                        </div>
+                        <div className="flex items-end gap-2">
+                          <Button
+                            label={
+                              showArchived
+                                ? "Restore"
+                                : experience.resumeCount > 0
+                                  ? "Archive"
+                                  : "Delete"
+                            }
+                            iconComponent={
+                              showArchived
+                                ? ArrowCounterclockwise
+                                : experience.resumeCount > 0
+                                  ? Archive
+                                  : Trash3
+                            }
+                            labelSlideOut={true}
+                            styleType={
+                              showArchived
+                                ? "plain"
+                                : experience.resumeCount > 0
+                                  ? "plain"
+                                  : "danger"
+                            }
+                            onClick={() => handleExperienceAction(experience)}
+                          />
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex flex-1 justify-between gap-2">
+                <Button
+                  label={showArchived ? "Show Active" : "Show Archived"}
+                  onClick={() => setShowArchived((prev) => !prev)}
+                  labelSlideOut={false}
+                  styleType="plain"
+                  grow
+                />
+                <Button
+                  label="Create Experience"
+                  onClick={() => navigate("/app/library/experience/create")}
+                  labelSlideOut={false}
+                  grow
+                />
+              </div>
+            </>
           )}
-          <div className="flex flex-1 justify-between gap-2">
-            <Button
-              label={showArchived ? "Show Active" : "Show Archived"}
-              onClick={() => setShowArchived((prev) => !prev)}
-              labelSlideOut={false}
-              styleType="plain"
-              grow
-            />
-            <Button
-              label="Create Experience"
-              onClick={() => {}}
-              labelSlideOut={false}
-              grow
-            />
-          </div>
         </div>
       </Card>
     </div>

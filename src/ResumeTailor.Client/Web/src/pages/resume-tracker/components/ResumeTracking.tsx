@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import ResumeTable from "./ResumeTable";
 
 import TrackingToolBar from "./TrackingToolBar";
+import Loading from "../../../components/ui/Loading";
 
 export type ResumeTrackingProps = {
   accountId: number;
@@ -76,7 +77,7 @@ const ResumeTracking = ({ accountId }: ResumeTrackingProps) => {
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold self-center">Resumes</h1>
 
-      <div className="flex justify-between self-center sticky top-0  z-20 pt-4">
+      <div className="flex justify-center self-center sticky top-0 z-20 pt-4 w-full min-w-0 max-w-full">
         <TrackingToolBar
           query={query}
           setQuery={setQuery}
@@ -95,7 +96,7 @@ const ResumeTracking = ({ accountId }: ResumeTrackingProps) => {
       </div>
 
       {isLoading ? (
-        <div>Loading resume list items...</div>
+        <Loading />
       ) : error ? (
         <div>Error loading resume list items.</div>
       ) : totalUnfilteredCount === 0 ? (

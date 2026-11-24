@@ -1,11 +1,11 @@
-import type { Option } from "./Option";
+import type { DateFormatValue } from "../common/DateFormat";
 
 export type AccountSetupForm = {
   email: string;
   displayName: string;
-  city: string;
-  state?: Option;
-  country?: Option;
+  location: string;
+  dateFormat: DateFormatValue;
+  summary: string;
 
   primaryWebsiteDisplay: string;
   primaryWebsiteUrl: string;

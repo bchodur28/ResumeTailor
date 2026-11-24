@@ -11,6 +11,8 @@ import LibraryEducationItem from "./components/LibraryEducationItem";
 import Button from "../../components/ui/buttons/Button";
 import Message from "../../components/ui/feedback/Message";
 import DropdownActions from "../../components/ui/dropdowns/DropdownActions";
+import ButtonContainer from "../../components/ui/buttons/ButtonContainer";
+import LoadingBlock from "../../components/ui/LoadingBlock";
 
 type NewEducation = {
   key: string;
@@ -60,7 +62,6 @@ const LibraryEducationPage = () => {
     setSuccessMessage(messages[action]);
   };
 
-  if (isLoading) return <div>Loading Education...</div>;
   if (isError) return <div>Failed to load education.</div>;
 
   return (
@@ -79,58 +80,65 @@ const LibraryEducationPage = () => {
             onClose={() => setSuccessMessage(null)}
           />
         )}
-        {education?.map((item) => (
-          <LibraryEducationItem
-            key={item.id}
-            education={item}
-            archived={showArchived}
-            onSuccess={handleEducationSuccess}
-          />
-        ))}
-
-        {!showArchived &&
-          newEducation.map((item) => (
-            <LibraryEducationItem
-              key={item.key}
-              educationType={item.type}
-              onRemove={() => removeNewEducation(item.key)}
-              onCreated={() => removeNewEducation(item.key)}
-              onSuccess={handleEducationSuccess}
-            />
-          ))}
-
-        {education?.length === 0 && newEducation.length === 0 && (
-          <div className="flex justify-center rounded-lg bg-gray-200 border border-gray-300 p-4">
-            <p className="text-gray-700 font-semibold">No education entries.</p>
+        {isLoading ? (
+          <div className="flex flex-col gap-2">
+            {Array.from({ length: 3 }, (_, index) => (
+              <LoadingBlock key={index} />
+            ))}
           </div>
-        )}
-
-        <div className="flex gap-2">
-          <Button
-            label={showArchived ? "Show Active" : "Show Archived"}
-            styleType="plain"
-            onClick={() => {
-              setShowArchived(!showArchived);
-              setSuccessMessage(null);
-            }}
-            grow
-          />
-          {!showArchived && (
-            <DropdownButton
-              label="Add"
-              closeOnClick
-              grow
-              positionRelativeTo="container"
-            >
-              <DropdownActions
-                actions={Object.values(EducationType).map((type) => ({
-                  label: getEducationTypeLabel(type),
-                  onClick: () => handleAddEducation(type),
-                }))}
+        ) : (
+          <>
+            {education?.map((item) => (
+              <LibraryEducationItem
+                key={item.id}
+                education={item}
+                archived={showArchived}
+                onSuccess={handleEducationSuccess}
               />
-            </DropdownButton>
-          )}
-        </div>
+            ))}
+
+            {!showArchived &&
+              newEducation.map((item) => (
+                <LibraryEducationItem
+                  key={item.key}
+                  educationType={item.type}
+                  onRemove={() => removeNewEducation(item.key)}
+                  onCreated={() => removeNewEducation(item.key)}
+                  onSuccess={handleEducationSuccess}
+                />
+              ))}
+
+            {education?.length === 0 && newEducation.length === 0 && (
+              <div className="flex justify-center rounded-lg bg-gray-200 border border-gray-300 p-4">
+                <p className="text-gray-700 font-semibold">
+                  No education entries.
+                </p>
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              <Button
+                label={showArchived ? "Show Active" : "Show Archived"}
+                styleType="plain"
+                onClick={() => {
+                  setShowArchived(!showArchived);
+                  setSuccessMessage(null);
+                }}
+                grow
+              />
+              {!showArchived && (
+                <DropdownButton label="Add" closeOnClick grow>
+                  <DropdownActions
+                    actions={Object.values(EducationType).map((type) => ({
+                      label: getEducationTypeLabel(type),
+                      onClick: () => handleAddEducation(type),
+                    }))}
+                  />
+                </DropdownButton>
+              )}
+            </div>
+          </>
+        )}
       </Card>
     </div>
   );

@@ -13,16 +13,23 @@ import { useResumeEdit } from "../../contexts/ResumeEditContext";
 import ButtonContainer from "../ui/buttons/ButtonContainer";
 import Button from "../ui/buttons/Button";
 import SearchDropdown from "../ui/dropdowns/SearchableDropdownActions";
+import SearchableDropdownActions from "../ui/dropdowns/SearchableDropdownActions";
 
 type EditableBulletProps = {
   item: ResolvedBullet;
   additionalBullets: ResolvedBullet[];
+  libraryExperienceId: number;
   companyIndex: number;
   bulletIndex: number;
   isLastBullet: boolean;
   isFirstBullet: boolean;
 
   onBulletReplace: (newLibraryBulletId: number) => void;
+  onBulletAlternativeChange: (
+    libraryExperienceId: number,
+    libraryBulletId: number,
+    useAiAlternative: boolean,
+  ) => void;
 
   onBulletMoveUp: () => void;
   onBulletMoveDown: () => void;
@@ -32,6 +39,7 @@ type EditableBulletProps = {
 const EditableBullet = ({
   item,
   additionalBullets,
+  libraryExperienceId,
   companyIndex,
   bulletIndex,
   isLastBullet,
@@ -40,6 +48,7 @@ const EditableBullet = ({
   onBulletMoveUp,
   onBulletMoveDown,
   onBulletRemove,
+  onBulletAlternativeChange,
 }: EditableBulletProps) => {
   const { activeEditorId, toggleEditor, closeEditor } = useResumeEdit();
 
@@ -61,13 +70,12 @@ const EditableBullet = ({
     }
   }, [isEditing]);
 
-  const handleBulletSwapWithAlternative = (alternativeValue: string) => {
-    // onBulletReplace(
-    //   companyIndex,
-    //   bulletIndex,
-    //   item.libraryBulletId,
-    //   alternativeValue,
-    // );
+  const handleBulletSwapWithAlternative = () => {
+    onBulletAlternativeChange(
+      libraryExperienceId,
+      item.libraryBulletId,
+      !item.useAiAlternative,
+    );
   };
 
   return (
@@ -136,9 +144,11 @@ const EditableBullet = ({
 
             {hasAlternative && (
               <Button
-                label="Use Alternative"
+                label={
+                  item.useAiAlternative ? "Use Original" : "Use Alternative"
+                }
                 iconComponent={() => <ArrowRepeat size={20} />}
-                onClick={() => {}}
+                onClick={() => handleBulletSwapWithAlternative()}
                 styleType="filter"
                 labelSlideOut={true}
               />
@@ -167,7 +177,7 @@ const EditableBullet = ({
 
           {isReplaceOpen && (
             <div className={styles.editControlsDropdown} data-resume-dropdown>
-              <SearchDropdown
+              <SearchableDropdownActions
                 actions={additionalBullets.map((bullet) => ({
                   label: bullet.value,
                   onClick: () => {

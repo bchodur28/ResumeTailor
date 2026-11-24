@@ -21,7 +21,7 @@ const DropdownContainer = ({
       onClick={handleClick}
       className={
         matchParentWidth
-          ? "dropdown-container-parent-width"
+          ? "dropdown-container--parent-width"
           : "dropdown-container"
       }
     >

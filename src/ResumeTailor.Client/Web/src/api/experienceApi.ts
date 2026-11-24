@@ -279,6 +279,47 @@ export const getLibraryExperience = async (
   return await response.json();
 };
 
+import type { LibraryExperienceRequest } from "./contracts/library/LibraryExperienceRequest";
+
+export const createLibraryExperience = async (
+  request: LibraryExperienceRequest,
+  token: string,
+): Promise<number> => {
+  const response = await fetch("/api/experiences", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to create library experience.");
+  }
+
+  return response.json() as Promise<number>;
+};
+
+export const updateLibraryExperience = async (
+  experienceId: number,
+  request: LibraryExperienceRequest,
+  token: string,
+): Promise<void> => {
+  const response = await fetch(`/api/experiences/${experienceId}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update library experience.");
+  }
+};
+
 export const deleteLibraryExperience = async (
   id: number,
   token: string,

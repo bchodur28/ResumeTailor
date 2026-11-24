@@ -45,6 +45,12 @@ type ResumeProps = {
 
   onRemoveExperience: (libraryExperienceId: number) => void;
 
+  onBulletAlternativeChange: (
+    libraryExperienceId: number,
+    libraryBulletId: number,
+    useAiAlternative: boolean,
+  ) => void;
+
   onTopHeaderAlignmentChange: (alignment: "left" | "center" | "right") => void;
   onHideCertificationIssuerChange: (hide: boolean) => void;
   hideCertificationIssuer: boolean;
@@ -60,6 +66,7 @@ const Resume = ({
   onRemoveEducation,
   onUpdateEducation,
   onRemoveExperience,
+  onBulletAlternativeChange,
   onTopHeaderAlignmentChange,
   onHideCertificationIssuerChange,
   hideCertificationIssuer,
@@ -242,6 +249,7 @@ const Resume = ({
                   onBulletMoveUp={onBulletMoveUp}
                   onBulletMoveDown={onBulletMoveDown}
                   onBulletRemove={onBulletRemove}
+                  onBulletAlternativeChange={onBulletAlternativeChange}
                   availableBullets={availableBullets}
                 />
               </EditableInnerSection>

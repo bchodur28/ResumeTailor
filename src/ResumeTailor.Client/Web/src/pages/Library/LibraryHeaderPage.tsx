@@ -16,11 +16,12 @@ import InputView from "./components/InputView";
 import ControllerView from "./components/ControllerView";
 import { dateFormatOptions } from "../../models/common/DateFormat";
 import TextAreaView from "./components/TextAreaView";
+import LoadingBlock from "../../components/ui/LoadingBlock";
 
 const LibraryHeaderPage = () => {
   const { getAccessTokenSilently } = useAuth0();
 
-  const { account, refreshAccount } = useAccount();
+  const { account, refreshAccount, isLoadingAccount } = useAccount();
 
   const [isAccountUpdateSuccess, setIsAccountUpdateSuccess] = useState<
     boolean | null
@@ -165,254 +166,272 @@ const LibraryHeaderPage = () => {
             />
           </div>
         )}
-        <h4 className="text-lg font-semibold primary-color-dark mb-4">
-          Main Header Information
-        </h4>
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={handleAccountSubmit(onSubmitAccount)}
-        >
-          <div className={"flex flex-col gap-4"}>
-            <div
-              className={`flex flex-col ${isEditingAccount ? "gap-4" : "gap-0.5"}`}
-            >
-              <InputView
-                id="email"
-                label="Email"
-                isInput={isEditingAccount}
-                valueToDisplay={watchAccount.email}
-                registration={registerAccount("email", {
-                  required: "This field is required.",
-                  validate: (value) =>
-                    value?.toString().includes("@") || "Invalid email address",
-                })}
-                error={errors.email?.message}
-              />
-              <InputView
-                id="displayName"
-                label="Display Name"
-                isInput={isEditingAccount}
-                valueToDisplay={watchAccount.displayName}
-                registration={registerAccount("displayName", {
-                  required: "This field is required.",
-                })}
-                error={errors.displayName?.message}
-              />
-              <InputView
-                id="location"
-                label="Location"
-                isInput={isEditingAccount}
-                valueToDisplay={watchAccount.location}
-                registration={registerAccount("location", {
-                  required: "This field is required.",
-                })}
-                error={errors.location?.message}
-              />
-              <ControllerView
-                name="dateFormat"
-                label="Date Format"
-                options={dateFormatOptions}
-                control={accountControl}
-                isInput={isEditingAccount}
-                isRequired={true}
-              />
-              <InputView
-                id="primaryTitle"
-                label="Primary Title"
-                isInput={isEditingAccount}
-                valueToDisplay={watchAccount.primaryTitle?.value}
-                registration={registerAccount("primaryTitle.value", {
-                  required: "This field is required.",
-                })}
-                error={errors.primaryTitle?.value?.message}
-              />
-              <TextAreaView
-                id="summary"
-                label="Summary"
-                isInput={isEditingAccount}
-                valueToDisplay={watchAccount.summary}
-                registration={registerAccount("summary")}
-                error={errors.summary?.message}
-                textOnNextRow
-              />
-            </div>
-            <Button
-              styleType="plain"
-              label={isEditingAccount ? "View Header Info" : "Edit Header Info"}
-              onClick={() => setIsEditingAccount(!isEditingAccount)}
-              grow
-            />
-            {/* Additional Titles Section */}
-            <CollapsibleSection
-              title="Additional Titles"
-              optionalMessage={`(${titleFields.length} out of 4)`}
-              openByDefault={true}
-              actions={[
-                ...(titleFields.length <= 3
-                  ? [
-                      {
-                        label: "Add",
-                        iconComponent: PlusCircle,
-                        onClick: () => {
-                          if (!isEditingTitles) {
-                            setIsEditingTitles(true);
-                          }
-                          appendTitle({ value: "" });
-                        },
-                        expandOnClick: true,
-                      },
-                    ]
-                  : []),
-                {
-                  label: isEditingTitles ? "View" : "Edit",
-                  iconComponent: isEditingTitles ? Eyeglasses : Pen,
-                  onClick: () => setIsEditingTitles(!isEditingTitles),
-                  expandOnClick: true,
-                  hideLabelOnMobile: true,
-                },
-              ]}
-            >
-              <div className="flex flex-col gap-2">
-                {titleFields.map((title, index) => (
-                  <div key={title.id} className="flex gap-2">
-                    <InputView
-                      id={`additionalTitles.${index}.value`}
-                      label={`Title ${index + 1}`}
-                      isInput={isEditingTitles}
-                      valueToDisplay={
-                        watchAccount.additionalTitles?.[index]?.value
-                      }
-                      registration={registerAccount(
-                        `additionalTitles.${index}.value`,
-                        {
-                          required: "This field is required.",
-                        },
-                      )}
-                      error={errors.additionalTitles?.[index]?.value?.message}
-                    />
-                    {isEditingTitles && (
-                      <div className="flex items-end">
-                        <Button
-                          label="Remove"
-                          iconComponent={Trash3}
-                          styleType="danger"
-                          onClick={() => handleRemoveTitle(index)}
-                          labelSlideOut={true}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </CollapsibleSection>
-            {/* Personal Websites Section */}
-            <CollapsibleSection
-              title="Links"
-              optionalMessage={`(${personalLinkFields.length} out of 4)`}
-              openByDefault={true}
-              actions={[
-                ...(personalLinkFields.length <= 3
-                  ? [
-                      {
-                        label: "Add",
-                        iconComponent: PlusCircle,
-                        onClick: () => {
-                          if (!isEditingPersonalLinks) {
-                            setIsEditingPersonalLinks(true);
-                          }
-                          appendPersonalLink({ displayName: "", url: "" });
-                        },
-                        expandOnClick: true,
-                      },
-                    ]
-                  : []),
-                {
-                  label: isEditingPersonalLinks ? "View" : "Edit",
-                  iconComponent: isEditingPersonalLinks ? Eyeglasses : Pen,
-                  onClick: () =>
-                    setIsEditingPersonalLinks(!isEditingPersonalLinks),
-                  expandOnClick: true,
-                  hideLabelOnMobile: true,
-                },
-              ]}
-            >
-              <div className="flex flex-col gap-2 mt-2">
-                {personalLinkFields.map((link, index) => (
-                  <div key={link.id} className="flex flex-col gap-2">
-                    <div className="flex flex-col gap-2 primary-border p-4 rounded-lg">
-                      <InputView
-                        id={`personalLinks.${index}.displayName`}
-                        label="Name"
-                        isInput={isEditingPersonalLinks}
-                        valueToDisplay={
-                          watchAccount.personalLinks?.[index]?.displayName
-                        }
-                        registration={registerAccount(
-                          `personalLinks.${index}.displayName`,
-                          {
-                            required: "Website cannot be blank.",
-                          },
-                        )}
-                        error={
-                          errors.personalLinks?.[index]?.displayName?.message
-                        }
-                      />
-                      <InputView
-                        id={`personalLinks.${index}.url`}
-                        label="URL"
-                        isInput={isEditingPersonalLinks}
-                        valueToDisplay={
-                          watchAccount.personalLinks?.[index]?.url
-                        }
-                        registration={registerAccount(
-                          `personalLinks.${index}.url`,
-                          {
-                            required: "Website URL cannot be blank.",
-                          },
-                        )}
-                        error={errors.personalLinks?.[index]?.url?.message}
-                      />
-                      {isEditingPersonalLinks && (
-                        <div className="flex justify-end">
-                          <Button
-                            label="Remove"
-                            iconComponent={Trash3}
-                            styleType="edit"
-                            onClick={() => handleRemovePersonalLink(index)}
-                            labelSlideOut={true}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CollapsibleSection>
+        {isLoadingAccount ? (
+          <div className="flex flex-col gap-2">
+            {Array.from({ length: 1 }, (_, index) => (
+              <LoadingBlock key={index} />
+            ))}
           </div>
-          {isDirty && (
-            <Button
-              type="submit"
-              label={
-                updateAccountMutation.isPending ? "Saving..." : "Save Changes"
-              }
-              grow
-            />
-          )}
-          {isAccountUpdateSuccess === true && (
-            <Message
-              type="success"
-              message="Account profile updated successfully."
-              onClose={() => setIsAccountUpdateSuccess(null)}
-            />
-          )}
-          {isAccountUpdateSuccess === false && (
-            <Message
-              type="error"
-              message="Failed to update account profile."
-              onClose={() => setIsAccountUpdateSuccess(null)}
-            />
-          )}
-        </form>
+        ) : (
+          <>
+            <h4 className="text-lg font-semibold primary-color-dark mb-4">
+              Main Header Information
+            </h4>
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={handleAccountSubmit(onSubmitAccount)}
+            >
+              <div className={"flex flex-col gap-4"}>
+                <div
+                  className={`flex flex-col ${isEditingAccount ? "gap-4" : "gap-0.5"}`}
+                >
+                  <InputView
+                    id="email"
+                    label="Email"
+                    isInput={isEditingAccount}
+                    valueToDisplay={watchAccount.email}
+                    registration={registerAccount("email", {
+                      required: "This field is required.",
+                      validate: (value) =>
+                        value?.toString().includes("@") ||
+                        "Invalid email address",
+                    })}
+                    error={errors.email?.message}
+                  />
+                  <InputView
+                    id="displayName"
+                    label="Display Name"
+                    isInput={isEditingAccount}
+                    valueToDisplay={watchAccount.displayName}
+                    registration={registerAccount("displayName", {
+                      required: "This field is required.",
+                    })}
+                    error={errors.displayName?.message}
+                  />
+                  <InputView
+                    id="location"
+                    label="Location"
+                    isInput={isEditingAccount}
+                    valueToDisplay={watchAccount.location}
+                    registration={registerAccount("location", {
+                      required: "This field is required.",
+                    })}
+                    error={errors.location?.message}
+                  />
+                  <ControllerView
+                    name="dateFormat"
+                    label="Date Format"
+                    options={dateFormatOptions}
+                    control={accountControl}
+                    isInput={isEditingAccount}
+                    isRequired={true}
+                  />
+                  <InputView
+                    id="primaryTitle"
+                    label="Primary Title"
+                    isInput={isEditingAccount}
+                    valueToDisplay={watchAccount.primaryTitle?.value}
+                    registration={registerAccount("primaryTitle.value", {
+                      required: "This field is required.",
+                    })}
+                    error={errors.primaryTitle?.value?.message}
+                  />
+                  <TextAreaView
+                    id="summary"
+                    label="Summary"
+                    isInput={isEditingAccount}
+                    valueToDisplay={watchAccount.summary}
+                    registration={registerAccount("summary")}
+                    error={errors.summary?.message}
+                    textOnNextRow
+                  />
+                </div>
+                <Button
+                  styleType="plain"
+                  label={
+                    isEditingAccount ? "View Header Info" : "Edit Header Info"
+                  }
+                  onClick={() => setIsEditingAccount(!isEditingAccount)}
+                  grow
+                />
+                {/* Additional Titles Section */}
+                <CollapsibleSection
+                  title="Additional Titles"
+                  optionalMessage={`(${titleFields.length} out of 4)`}
+                  openByDefault={true}
+                  actions={[
+                    ...(titleFields.length <= 3
+                      ? [
+                          {
+                            label: "Add",
+                            iconComponent: PlusCircle,
+                            onClick: () => {
+                              if (!isEditingTitles) {
+                                setIsEditingTitles(true);
+                              }
+                              appendTitle({ value: "" });
+                            },
+                            expandOnClick: true,
+                          },
+                        ]
+                      : []),
+                    {
+                      label: isEditingTitles ? "View" : "Edit",
+                      iconComponent: isEditingTitles ? Eyeglasses : Pen,
+                      onClick: () => setIsEditingTitles(!isEditingTitles),
+                      expandOnClick: true,
+                      hideLabelOnMobile: true,
+                    },
+                  ]}
+                >
+                  <div className="flex flex-col gap-2">
+                    {titleFields.map((title, index) => (
+                      <div key={title.id} className="flex gap-2">
+                        <InputView
+                          id={`additionalTitles.${index}.value`}
+                          label={`Title ${index + 1}`}
+                          isInput={isEditingTitles}
+                          valueToDisplay={
+                            watchAccount.additionalTitles?.[index]?.value
+                          }
+                          registration={registerAccount(
+                            `additionalTitles.${index}.value`,
+                            {
+                              required: "This field is required.",
+                            },
+                          )}
+                          error={
+                            errors.additionalTitles?.[index]?.value?.message
+                          }
+                        />
+                        {isEditingTitles && (
+                          <div className="flex items-end">
+                            <Button
+                              label="Remove"
+                              iconComponent={Trash3}
+                              styleType="danger"
+                              onClick={() => handleRemoveTitle(index)}
+                              labelSlideOut={true}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </CollapsibleSection>
+                {/* Personal Websites Section */}
+                <CollapsibleSection
+                  title="Links"
+                  optionalMessage={`(${personalLinkFields.length} out of 4)`}
+                  openByDefault={true}
+                  actions={[
+                    ...(personalLinkFields.length <= 3
+                      ? [
+                          {
+                            label: "Add",
+                            iconComponent: PlusCircle,
+                            onClick: () => {
+                              if (!isEditingPersonalLinks) {
+                                setIsEditingPersonalLinks(true);
+                              }
+                              appendPersonalLink({ displayName: "", url: "" });
+                            },
+                            expandOnClick: true,
+                          },
+                        ]
+                      : []),
+                    {
+                      label: isEditingPersonalLinks ? "View" : "Edit",
+                      iconComponent: isEditingPersonalLinks ? Eyeglasses : Pen,
+                      onClick: () =>
+                        setIsEditingPersonalLinks(!isEditingPersonalLinks),
+                      expandOnClick: true,
+                      hideLabelOnMobile: true,
+                    },
+                  ]}
+                >
+                  <div className="flex flex-col gap-2 mt-2">
+                    {personalLinkFields.map((link, index) => (
+                      <div key={link.id} className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-2 primary-border p-4 rounded-lg">
+                          <InputView
+                            id={`personalLinks.${index}.displayName`}
+                            label="Name"
+                            isInput={isEditingPersonalLinks}
+                            valueToDisplay={
+                              watchAccount.personalLinks?.[index]?.displayName
+                            }
+                            registration={registerAccount(
+                              `personalLinks.${index}.displayName`,
+                              {
+                                required: "Website cannot be blank.",
+                              },
+                            )}
+                            error={
+                              errors.personalLinks?.[index]?.displayName
+                                ?.message
+                            }
+                          />
+                          <InputView
+                            id={`personalLinks.${index}.url`}
+                            label="URL"
+                            isInput={isEditingPersonalLinks}
+                            valueToDisplay={
+                              watchAccount.personalLinks?.[index]?.url
+                            }
+                            registration={registerAccount(
+                              `personalLinks.${index}.url`,
+                              {
+                                required: "Website URL cannot be blank.",
+                              },
+                            )}
+                            error={errors.personalLinks?.[index]?.url?.message}
+                          />
+                          {isEditingPersonalLinks && (
+                            <div className="flex justify-end">
+                              <Button
+                                label="Remove"
+                                iconComponent={Trash3}
+                                styleType="edit"
+                                onClick={() => handleRemovePersonalLink(index)}
+                                labelSlideOut={true}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CollapsibleSection>
+              </div>
+              {isDirty && (
+                <Button
+                  type="submit"
+                  label={
+                    updateAccountMutation.isPending
+                      ? "Saving..."
+                      : "Save Changes"
+                  }
+                  grow
+                />
+              )}
+              {isAccountUpdateSuccess === true && (
+                <Message
+                  type="success"
+                  message="Account profile updated successfully."
+                  onClose={() => setIsAccountUpdateSuccess(null)}
+                />
+              )}
+              {isAccountUpdateSuccess === false && (
+                <Message
+                  type="error"
+                  message="Failed to update account profile."
+                  onClose={() => setIsAccountUpdateSuccess(null)}
+                />
+              )}
+            </form>
+          </>
+        )}
       </Card>
     </div>
   );

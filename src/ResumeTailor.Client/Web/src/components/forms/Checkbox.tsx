@@ -5,6 +5,7 @@ type InputProps = {
   label: string;
   checked?: boolean;
   onChange?: (checked: boolean) => void;
+  onClick?: (event: any) => void;
   registration?: UseFormRegisterReturn;
   labelOnLeft?: boolean;
 };
@@ -15,6 +16,7 @@ const Checkbox = ({
   checked,
   registration,
   onChange,
+  onClick,
   labelOnLeft = false,
 }: InputProps) => {
   return (
@@ -34,6 +36,7 @@ const Checkbox = ({
           registration?.onChange?.(e);
           onChange?.(e.target.checked);
         }}
+        onClick={onClick}
       />
       {labelOnLeft == false && (
         <label className="mr-1 text-gray-500 text-sm font-medium" htmlFor={id}>

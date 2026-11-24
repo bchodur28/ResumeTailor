@@ -10,12 +10,12 @@ const ResumeGrid = ({
   return (
     <div
       className={`
-        grid grid-cols-1 gap-4
+        grid w-full grid-cols-1 gap-4
         min-[1200px]:grid-cols-2
         min-[1600px]:grid-cols-3
         min-[2200px]:grid-cols-4
-        self-center
-        ${className}
+        [&>.resume-card]:max-[1199px]:max-w-md
+        ${className ?? ""}
       `}
     >
       {children}

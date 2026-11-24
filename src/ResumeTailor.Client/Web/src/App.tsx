@@ -4,6 +4,8 @@ import {
   Route,
   RouterProvider,
 } from "react-router-dom";
+import LibraryExperienceCreatePage from "./pages/library/LibraryExperienceCreatePage";
+import HelpPage from "./pages/public/HelpPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import LibraryExperienceEditPage from "./pages/library/LibraryExperienceEditPage";
 import AccountSetup from "./pages/AccountSetup";
@@ -27,6 +29,7 @@ const router = createBrowserRouter(
     <Route element={<SiteLayout />}>
       {/* Public pages */}
       <Route path="/" element={<LandingPage />} />
+      <Route path="help" element={<HelpPage />} />
 
       {/* Authenticated pages */}
       <Route element={<ProtectedRoute />}>
@@ -44,6 +47,10 @@ const router = createBrowserRouter(
             <Route path="library" element={<LibraryLayout />}>
               <Route index element={<LibraryHeaderPage />} />
               <Route path="experience" element={<LibraryExperiencePage />} />
+              <Route
+                path="experience/create"
+                element={<LibraryExperienceCreatePage />}
+              />
               <Route
                 path="experience/:experienceId/edit"
                 element={<LibraryExperienceEditPage />}

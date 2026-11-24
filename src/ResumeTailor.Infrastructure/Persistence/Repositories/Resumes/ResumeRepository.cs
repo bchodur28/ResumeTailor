@@ -195,11 +195,15 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                                 (
                                     Id: b.Id,
                                     LibraryBulletId: b.LibraryBulletId,
-                                    Value: b.LibraryBullet.Value,
+                                    Value: b.UseAiAlternative && b.Alternative != null
+                                        ? b.Alternative
+                                        : b.LibraryBullet.Value,
                                     AiAlternativeValue: b.Alternative,
                                     AiReasoning: b.Reasoning,
                                     SortOrder: b.SortOrder,
-                                    IsSourceDeleted: b.LibraryBullet.DeletedDate != null
+                                    IsSourceDeleted: b.LibraryBullet.DeletedDate != null,
+                                    UseAiAlternative: b.UseAiAlternative
+                                    
                                 ))
                                 .ToList(),
                             TechStack: e.LibraryExperience.TechStack,

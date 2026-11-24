@@ -120,3 +120,4 @@ settings.local.json
 *.tmp
 *.bak
 *.cache
+/certs/

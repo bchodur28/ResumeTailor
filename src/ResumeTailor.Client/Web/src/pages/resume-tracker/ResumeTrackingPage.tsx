@@ -1,3 +1,4 @@
+import Loading from "../../components/ui/Loading";
 import { useAccount } from "../../contexts/AccountContext";
 import ResumeTracking from "./components/ResumeTracking";
 
@@ -9,7 +10,7 @@ const ResumeTrackingPage = () => {
   }
 
   if (isLoadingAccount) {
-    return <div>Loading account...</div>;
+    return <Loading />;
   }
 
   return <ResumeTracking accountId={account.id} />;

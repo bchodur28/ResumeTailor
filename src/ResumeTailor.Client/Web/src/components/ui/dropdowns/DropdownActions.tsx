@@ -11,7 +11,7 @@ const DropdownActions = ({ actions }: DropdownProps) => {
             <button
               type="button"
               onClick={(e) => {
-                e.stopPropagation();
+                // e.stopPropagation();
                 action.onClick();
               }}
             >

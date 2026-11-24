@@ -5,6 +5,8 @@ const ProfileMenu = () => {
   const { account } = useAccount();
   const { logout } = useAuth0();
 
+  console.log("OPENNING PROFILE MENU");
+
   if (!account) return null;
 
   const handleLogout = () => {
@@ -18,8 +20,14 @@ const ProfileMenu = () => {
   return (
     <div
       className="
-        absolute right-0 top-full z-50 mt-2
-        w-80
+        fixed top-1/2 left-1/2
+        -translate-x-1/2 -translate-y-1/2
+        z-[400]
+        w-80 max-w-[calc(100vw-2rem)]
+
+        lg:absolute lg:top-full lg:right-0 lg:left-auto
+        lg:translate-x-0 lg:translate-y-0 lg:mt-2
+
         overflow-hidden
         rounded-xl
         border border-gray-200

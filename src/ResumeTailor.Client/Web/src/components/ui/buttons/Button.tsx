@@ -11,6 +11,7 @@ export type ButtonProps = {
   labelSlideOut?: boolean;
   optionalWarning?: string;
   hideLabelOnMobile?: boolean;
+  hideIconOnMobile?: boolean;
   disabled?: boolean;
   btnClassName?: string;
   grow?: boolean;
@@ -43,6 +44,7 @@ const Button = ({
   isActive = false,
   labelSlideOut = false,
   hideLabelOnMobile = false,
+  hideIconOnMobile = false,
   disabled = false,
   optionalWarning,
   grow,
@@ -65,8 +67,14 @@ const Button = ({
       disabled={disabled}
     >
       <div className="flex flex-col items-center">
-        <div className="btn__content">
-          {Icon && <div className="btn__icon">{<Icon size={20} />}</div>}
+        <div className={`btn__content ${!hideLabel ? "" : ""}`}>
+          {Icon && (
+            <div
+              className={`${hideIconOnMobile ? "btn__icon--mobile-hidden" : "btn__icon"}`}
+            >
+              {<Icon size={20} />}
+            </div>
+          )}
           <p
             className={`
               ${labelSlideOut ? "btn__label--slide-out" : "btn__label"} 

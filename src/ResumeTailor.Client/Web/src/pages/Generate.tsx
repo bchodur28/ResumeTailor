@@ -117,15 +117,22 @@ const Generate = () => {
             )}
           />
 
-          <Button
-            label={
-              generateResumeMutation.isPending
-                ? "Generating resume..."
-                : "Generate Resume"
-            }
-            type="submit"
-            disabled={!isValid || generateResumeMutation.isPending}
-          />
+          {!(account.creditWallet?.availableCredits <= 0) && (
+            <Button
+              label={
+                generateResumeMutation.isPending
+                  ? "Generating resume..."
+                  : "Generate Resume"
+              }
+              type="submit"
+              disabled={!isValid || generateResumeMutation.isPending}
+            />
+          )}
+          {account.creditWallet?.availableCredits <= 0 && (
+            <p className="text-red-600 font-semibold">
+              You do not have enough credits to generate a resume.
+            </p>
+          )}
         </form>
       </Card>
     </div>

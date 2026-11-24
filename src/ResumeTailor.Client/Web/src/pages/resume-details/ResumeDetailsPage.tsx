@@ -8,14 +8,7 @@ import RatingBar from "../../components/ui/feedback/RatingBar";
 import type { ResumeResponse } from "../../api/contracts/resumes/ResumeResponse";
 import type { ResumeEducationRequest } from "../../api/contracts/resumes/ResumeEducationRequest";
 import { useLibraryEducation } from "../../hooks/useLibraryEducation";
-import {
-  Book,
-  Folder2Open,
-  TypeH2,
-  TypeH1,
-  Paragraph,
-  PatchCheck,
-} from "react-bootstrap-icons";
+import { Book, Folder2Open, PatchCheck } from "react-bootstrap-icons";
 import { getResumePdf } from "../../api/resumeApi";
 import { useUpdateResume } from "../../hooks/useUpdateResume";
 import Message from "../../components/ui/feedback/Message";
@@ -23,7 +16,6 @@ import ListItem from "../../components/ui/lists/ListItem";
 import ScaledResumePreview from "./components/ScaledResumePreview";
 import ButtonContainer from "../../components/ui/buttons/ButtonContainer";
 import DropdownButton from "../../components/ui/buttons/DropdownButton";
-import SearchDropdown from "../../components/ui/dropdowns/SearchableDropdownActions";
 import type { UpdateResumeRequest } from "../../api/contracts/resumes/UpdateResumeRequest";
 import type { ResumeExperienceRequest } from "../../api/contracts/resumes/ResumeExperienceRequest";
 import { useLibraryExperiences } from "../../hooks/useLibraryExperiences";
@@ -38,6 +30,7 @@ import type { SkillResponse } from "../../api/contracts/accounts/SkillResponse";
 import Button from "../../components/ui/buttons/Button";
 import DropdownActions from "../../components/ui/dropdowns/DropdownActions";
 import { useAuth0 } from "@auth0/auth0-react";
+import Loading from "../../components/ui/Loading";
 
 const mapResumeToRequest = (resume: ResumeResponse): UpdateResumeRequest => ({
   name: resume.resumeName ?? "",
@@ -57,6 +50,7 @@ const mapResumeToRequest = (resume: ResumeResponse): UpdateResumeRequest => ({
       id: bullet.id,
       libraryBulletId: bullet.libraryBulletId,
       sortOrder: bullet.sortOrder ?? index + 1,
+      useAiAlternative: bullet.useAiAlternative,
     })),
   })),
 
@@ -92,6 +86,7 @@ const resolveLibraryExperience = (
       sortOrder: 0,
       isSourceDeleted: false,
       useInResume: false,
+      useAiAlternative: false,
     })),
   };
 };
@@ -187,12 +182,12 @@ const ResumeDetailsPage = () => {
         return {
           ...bullet,
           resumeBulletId: selected.id,
-          value: selected.value,
           aiAlternativeValue: selected.aiAlternativeValue,
           aiReasoning: selected.aiReasoning,
           sortOrder: selected.sortOrder,
           isSourceDeleted: selected.isSourceDeleted,
           useInResume: true,
+          useAiAlternative: selected.useAiAlternative,
         };
       });
     });
@@ -311,8 +306,36 @@ const ResumeDetailsPage = () => {
     }
 
     setValue(
-      `experiences.${experienceIndex}.bullets.${bulletIndex}.libraryBulletId`,
-      newLibraryBulletId,
+      `experiences.${experienceIndex}.bullets.${bulletIndex}`,
+      {
+        ...bullets[bulletIndex],
+        libraryBulletId: newLibraryBulletId,
+        useAiAlternative: false,
+      },
+      { shouldDirty: true },
+    );
+  };
+
+  const handleBulletAlternativeChange = (
+    libraryExperienceId: number,
+    libraryBulletId: number,
+    useAiAlternative: boolean,
+  ) => {
+    const experienceIndex = getExperienceIndex(libraryExperienceId);
+
+    if (experienceIndex === -1) return;
+
+    const bullets = getValues(`experiences.${experienceIndex}.bullets`);
+
+    const bulletIndex = bullets.findIndex(
+      (bullet) => bullet.libraryBulletId === libraryBulletId,
+    );
+
+    if (bulletIndex === -1) return;
+
+    setValue(
+      `experiences.${experienceIndex}.bullets.${bulletIndex}.useAiAlternative`,
+      useAiAlternative,
       { shouldDirty: true },
     );
   };
@@ -337,6 +360,7 @@ const ResumeDetailsPage = () => {
           id: null,
           libraryBulletId,
           sortOrder: bullets.length + 1,
+          useAiAlternative: false,
         },
       ],
       { shouldDirty: true },
@@ -451,6 +475,10 @@ const ResumeDetailsPage = () => {
   };
 
   const handleAppendEducation = (libraryEducationId: number) => {
+    console.log(
+      "Appending education with libraryEducationId:",
+      libraryEducationId,
+    );
     appendEducation({
       id: null,
       libraryEducationId,
@@ -660,7 +688,7 @@ const ResumeDetailsPage = () => {
   console.log("Library experience IDs:", [...experienceMapping.keys()]);
 
   if (isLoading) {
-    return <div>Loading resume details...</div>;
+    return <Loading />;
   }
 
   if (error) {
@@ -731,11 +759,18 @@ const ResumeDetailsPage = () => {
         bullets: experience.bullets.map((bullet) => {
           const selectedBullet = selectedBullets.get(bullet.libraryBulletId);
 
+          const useAiAlternative = selectedBullet?.useAiAlternative ?? false;
+
           return {
             ...bullet,
             resumeBulletId: selectedBullet?.id ?? null,
             sortOrder: selectedBullet?.sortOrder ?? 0,
             useInResume: !!selectedBullet,
+            useAiAlternative,
+            value:
+              useAiAlternative && bullet.aiAlternativeValue !== null
+                ? bullet.aiAlternativeValue
+                : bullet.value,
           };
         }),
       };
@@ -799,7 +834,7 @@ const ResumeDetailsPage = () => {
           />
         )}
 
-        <div className="flex justify-center gap-4">
+        <div className="flex justify-center gap-4 w-full">
           <ButtonContainer
             hasStyle={true}
             isRelative={true}
@@ -810,14 +845,16 @@ const ResumeDetailsPage = () => {
                 label="Add Education"
                 iconComponent={() => <Book size={20} />}
                 styleType="filter"
-                labelSlideOut={true}
+                labelSlideOut
+                closeOnClick
               >
-                <SearchDropdown
+                <DropdownActions
                   actions={availableEducationButExcludingCurrent.map(
                     (education) => ({
                       label: education.institutionName,
-                      onClick: () =>
-                        handleAppendEducation(education.libraryEducationId),
+                      onClick: () => {
+                        handleAppendEducation(education.libraryEducationId);
+                      },
                     }),
                   )}
                 />
@@ -828,7 +865,7 @@ const ResumeDetailsPage = () => {
                 label="Add Certification"
                 iconComponent={() => <PatchCheck size={20} />}
                 styleType="filter"
-                labelSlideOut={true}
+                labelSlideOut
               >
                 <DropdownActions
                   actions={availableCertificationsButExcludingCurrent.map(
@@ -846,7 +883,7 @@ const ResumeDetailsPage = () => {
                 label="Add Project"
                 iconComponent={() => <Folder2Open size={20} />}
                 styleType="filter"
-                labelSlideOut={true}
+                labelSlideOut
               >
                 <DropdownActions
                   actions={availableProjectsButExcludingCurrent.map(
@@ -861,9 +898,8 @@ const ResumeDetailsPage = () => {
             )}
             <DropdownButton
               label={`Title (${formValues.appearance?.titleFontSize ?? 16}pt)`}
-              iconComponent={() => <TypeH1 size={20} />}
+              // iconComponent={() => <TypeH1 size={20} />}
               styleType="filter"
-              labelSlideOut={true}
             >
               <DropdownActions
                 actions={[16, 17, 18, 19, 20].map((size) => ({
@@ -874,9 +910,8 @@ const ResumeDetailsPage = () => {
             </DropdownButton>
             <DropdownButton
               label={`Sections (${formValues.appearance?.sectionHeaderFontSize ?? 14}pt)`}
-              iconComponent={() => <TypeH2 size={20} />}
+              // iconComponent={() => <TypeH2 size={20} />}
               styleType="filter"
-              labelSlideOut={true}
             >
               <DropdownActions
                 actions={[14, 15, 16, 17, 18, 19, 20].map((size) => ({
@@ -887,9 +922,8 @@ const ResumeDetailsPage = () => {
             </DropdownButton>
             <DropdownButton
               label={`Main (${formValues.appearance?.mainBodyFontSize ?? 10}pt)`}
-              iconComponent={() => <Paragraph size={20} />}
+              // iconComponent={() => <Paragraph size={20} />}
               styleType="filter"
-              labelSlideOut={true}
             >
               <DropdownActions
                 actions={[10, 11, 12].map((size) => ({
@@ -913,6 +947,7 @@ const ResumeDetailsPage = () => {
                 onRemoveEducation={handleRemoveEducation}
                 onUpdateEducation={handleUpdateEducation}
                 onRemoveExperience={handleRemoveExperience}
+                onBulletAlternativeChange={handleBulletAlternativeChange}
                 onTopHeaderAlignmentChange={handleTopHeaderAlignmentChange}
                 onHideCertificationIssuerChange={
                   handleHideCertificationIssuerChange

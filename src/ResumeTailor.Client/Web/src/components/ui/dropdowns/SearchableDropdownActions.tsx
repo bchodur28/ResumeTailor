@@ -27,10 +27,10 @@ const SearchableDropdownActions = ({
         />
       </div>
 
-      <DropdownActions actions={filteredActions} />
-
-      {filteredActions.length === 0 && (
-        <div className="dropdown-actions-search__no-results">
+      {filteredActions.length > 0 ? (
+        <DropdownActions actions={filteredActions} />
+      ) : (
+        <div className="dropdown-actions-search__no-results bg-red-200 text-sm font-semibold text-gray-800">
           No results found
         </div>
       )}

@@ -1,5 +1,4 @@
 import type { ResolvedBullet } from "../../models/Experience/ResolvedBullets";
-import type { ResumeBulletViewModel } from "../../models/forms/ResumeViewModel";
 import EditableBullet from "./EditableBullet";
 import styles from "./Resume.module.css";
 
@@ -27,6 +26,11 @@ type BulletListProps = {
     libraryExperienceId: number,
     libraryBulletId: number,
   ) => void;
+  onBulletAlternativeChange: (
+    libraryExperienceId: number,
+    libraryBulletId: number,
+    useAiAlternative: boolean,
+  ) => void;
 };
 
 const BulletList = ({
@@ -40,6 +44,7 @@ const BulletList = ({
   onBulletMoveUp,
   onBulletMoveDown,
   onBulletRemove,
+  onBulletAlternativeChange,
 }: BulletListProps) => {
   return (
     <ul
@@ -58,6 +63,7 @@ const BulletList = ({
           }
           item={item}
           additionalBullets={availableBullets}
+          libraryExperienceId={libraryExperienceId}
           companyIndex={companyIndex}
           bulletIndex={index}
           onBulletReplace={(newLibraryBulletId) =>
@@ -78,6 +84,7 @@ const BulletList = ({
           }
           isLastBullet={index === bullets.length - 1}
           isFirstBullet={index === 0}
+          onBulletAlternativeChange={onBulletAlternativeChange}
         />
       ))}
     </ul>

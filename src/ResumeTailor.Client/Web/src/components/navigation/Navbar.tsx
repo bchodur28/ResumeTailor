@@ -2,9 +2,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import {
   Book,
   CardList,
+  Lightbulb,
   List,
   Openai,
-  Pen,
   PersonCircle,
   X,
 } from "react-bootstrap-icons";
@@ -17,6 +17,7 @@ const navItems = [
   { to: "/app/generate", label: "Generate", Icon: Openai },
   { to: "/app", label: "Tracker", Icon: CardList },
   { to: "/app/library", label: "Library", Icon: Book },
+  { to: "/help", label: "Help", Icon: Lightbulb },
 ];
 
 const Navbar = () => {
@@ -44,7 +45,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="root-nav box-shadow relative z-50">
+    <header className="root-nav box-shadow sticky top-0 z-300">
       <div className="flex items-center justify-between mx-auto px-4 lg:px-0 w-10/12 max-[1800px]:w-11/12">
         <Link to="/" className="primary-color text-2xl font-bold">
           Resumade
@@ -128,7 +129,7 @@ const Navbar = () => {
           aria-label="Mobile navigation"
           className="lg:hidden absolute top-full left-0 w-full
             bg-white border-t border-gray-200
-            shadow-xl rounded-b-xl p-3"
+            shadow-xl rounded-b-xl p-3 z-50"
         >
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 py-2">
             Navigation
@@ -156,16 +157,31 @@ const Navbar = () => {
           ))}
 
           <div className="border-t border-gray-200 mt-2 pt-2">
-            <NavLink
-              to="/app/profile"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsProfileOpen(true);
+              }}
+              className="profile-btn"
             >
-              <PersonCircle size={20} />
-              Profile
-            </NavLink>
+              <PersonCircle size={24} />
+              Me
+            </button>
           </div>
         </nav>
+      )}
+
+      {/* Mobile profile menu */}
+      {showAppNav && isProfileOpen && (
+        <div className="lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/30 z-40"
+            onClick={() => setIsProfileOpen(false)}
+          />
+
+          <ProfileMenu />
+        </div>
       )}
     </header>
   );

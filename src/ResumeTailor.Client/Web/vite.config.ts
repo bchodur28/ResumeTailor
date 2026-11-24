@@ -1,26 +1,40 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import { defineConfig } from "vite";
+import fs from "node:fs";
+import { defineConfig, loadEnv } from "vite";
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: {
-    host: "0.0.0.0",
-    port: 5173,
-    allowedHosts: ["switch-webcast-maria-elect.trycloudflare.com"],
-    proxy: {
-      "/api": {
-        target: "https://localhost:7139",
-        changeOrigin: true,
-        secure: false,
+export default defineConfig(({ mode, command }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+
+  return {
+    plugins: [react(), tailwindcss()],
+    server: {
+      host: "0.0.0.0",
+      port: 5173,
+      https:
+        command === "serve"
+          ? {
+              key: fs.readFileSync(
+                path.resolve(__dirname, "certs/dev-key.pem"),
+              ),
+              cert: fs.readFileSync(
+                path.resolve(__dirname, "certs/dev-cert.pem"),
+              ),
+            }
+          : undefined,
+      proxy: {
+        "/api": {
+          target: env.API_PROXY_TARGET || "https://localhost:7139",
+          changeOrigin: true,
+          secure: env.API_PROXY_TARGET ? true : false,
+        },
       },
     },
-  },
-  resolve: {
-    alias: {
-      "@shared": path.resolve(__dirname, "../Shared"),
+    resolve: {
+      alias: {
+        "@shared": path.resolve(__dirname, "../Shared"),
+      },
     },
-  },
+  };
 });
