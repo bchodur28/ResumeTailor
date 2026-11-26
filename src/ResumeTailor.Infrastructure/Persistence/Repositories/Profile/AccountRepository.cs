@@ -29,6 +29,13 @@ internal class AccountRepository(ResumeTailorDbContext dbContext) : IAccountRepo
         return accountId;
     }
 
+    public async Task<bool> IsAdminAsync(string auth0UserId, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Accounts
+            .AnyAsync(a => a.Auth0UserId == auth0UserId && a.Role == AccountRole.Admin);
+            
+    }
+
     public async Task<Account?> GetAccountForUpdatingAsync(string auth0UserId, CancellationToken cancellationToken = default)
     {
         return await dbContext.Accounts

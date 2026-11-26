@@ -12,8 +12,8 @@ namespace ResumeTailor.Infrastructure.AI;
 
 public sealed class OpenAiGenerator<T>(ResponsesClient client, IOptions<OpenAIOptions> options) : IAiGenerator<T>
 {
-    private const decimal InputCostPerMillionTokens = 2.00m;
-    private const decimal OutputCostPerMillionTokens = 12.00m;
+    private const decimal InputCostPerMillionTokens = .10m;
+    private const decimal OutputCostPerMillionTokens = 0.50m;
 
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
@@ -52,7 +52,7 @@ public sealed class OpenAiGenerator<T>(ResponsesClient client, IOptions<OpenAIOp
         return new AiResult<T>(MetaData: CreateAiMetaData(response),Value: aiResponse);
     }
 
-    private static AiMetaData CreateAiMetaData(ClientResult<ResponseResult> response)
+    private AiMetaData CreateAiMetaData(ClientResult<ResponseResult> response)
     {
         var inputTokens = response.Value.Usage.InputTokenCount;
         var outputTokens = response.Value.Usage.OutputTokenCount;
@@ -69,13 +69,13 @@ public sealed class OpenAiGenerator<T>(ResponsesClient client, IOptions<OpenAIOp
         );
     }
 
-    private static decimal CalculateEstimatedCost(int inputTokens,int outputTokens)
+    private decimal CalculateEstimatedCost(int inputTokens, int outputTokens)
     {
         var inputCost =
-            inputTokens / 1_000_000m * InputCostPerMillionTokens;
+            inputTokens / 1_000_000m * options.Value.InputCostPerMillionTokens;
 
         var outputCost =
-            outputTokens / 1_000_000m * OutputCostPerMillionTokens;
+            outputTokens / 1_000_000m * options.Value.OutputCostPerMillionTokens;
 
         return inputCost + outputCost;
     }

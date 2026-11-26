@@ -23,6 +23,7 @@ import LibraryHeaderPage from "./pages/library/LibraryHeaderPage";
 import AccountSetupRoute from "./components/routes/AccountSetupRoute";
 import LandingPage from "./pages/public/LandingPage";
 import SiteLayout from "./layouts/SiteLayout";
+import { AdminPage } from "./pages/admin/AdminPage";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -43,6 +44,9 @@ const router = createBrowserRouter(
             <Route path="generate" element={<Generate />} />
             <Route path="resumes/:id" element={<ResumeDetailsPage />} />
             <Route path="profile" element={<Profile />} />
+
+            {/* Admin pages */}
+            <Route path="admin" element={<AdminPage />} />
 
             <Route path="library" element={<LibraryLayout />}>
               <Route index element={<LibraryHeaderPage />} />

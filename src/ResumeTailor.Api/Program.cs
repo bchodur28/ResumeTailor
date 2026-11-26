@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using QuestPDF.Drawing;
+using ResumeTailor.Api.Authorization;
 using ResumeTailor.Api.ErrorHandling;
 using ResumeTailor.Api.OpenApi;
 using ResumeTailor.Application;
@@ -46,7 +48,16 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddScoped<IAuthorizationHandler, AdminAuthorizationHandler>();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new AdminRequirement());
+    });
+});
 
 builder.Services.AddInfrastructure(builder.Configuration);
 

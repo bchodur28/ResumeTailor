@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using ResumeTailor.Application.Admin;
+using ResumeTailor.Application.Admin.Interfaces;
 using ResumeTailor.Application.Extraction;
 using ResumeTailor.Application.Extraction.Interfaces;
 using ResumeTailor.Application.GeneratedResumes.Management.Interfaces;
@@ -29,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<IResumeUpdater, ResumeUpdater>();
         services.AddScoped<IResumeCreator, ResumeCreator>();
         services.AddScoped<ILibraryExperienceService, LibraryExperienceService>();
+        services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
 
         return services;
     }

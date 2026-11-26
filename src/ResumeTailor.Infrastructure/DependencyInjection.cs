@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OpenAI.Responses;
 using QuestPDF.Infrastructure;
+using ResumeTailor.Application.Admin.Interfaces;
 using ResumeTailor.Application.Common.Interfaces;
 using ResumeTailor.Application.Extraction.Interfaces;
 using ResumeTailor.Application.GeneratedResumes.Management.Interfaces;
@@ -16,6 +17,7 @@ using ResumeTailor.Infrastructure.AI;
 using ResumeTailor.Infrastructure.Pdf;
 using ResumeTailor.Infrastructure.Persistence;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Accounts;
+using ResumeTailor.Infrastructure.Persistence.Repositories.Admin;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Extraction;
 using ResumeTailor.Infrastructure.Persistence.Repositories.GeneratedResumes;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Profile;
@@ -74,6 +76,7 @@ public static class DependencyInjection
         services.AddScoped<ICreditReservationRecoveryService, CreditReservationRecoveryService>();
         services.AddScoped<IResumeGenerationOperationService, ResumeGenerationOperationService>();
         services.AddScoped<IResumeGenerationOperationRepository, ResumeGenerationOperationRepository>();
+        services.AddScoped<IAdminAnalyticsRepository, AdminAnalyticsRepository>();
 
         return services;
     }
