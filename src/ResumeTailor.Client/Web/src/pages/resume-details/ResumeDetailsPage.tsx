@@ -19,96 +19,19 @@ import DropdownButton from "../../components/ui/buttons/DropdownButton";
 import type { UpdateResumeRequest } from "../../api/contracts/resumes/UpdateResumeRequest";
 import type { ResumeExperienceRequest } from "../../api/contracts/resumes/ResumeExperienceRequest";
 import { useLibraryExperiences } from "../../hooks/useLibraryExperiences";
-import type { ResolvedEducation } from "../../models/education/ResolvedEducation";
-import type { LibraryEducationResponse } from "../../api/contracts/education/LibraryEducationResponse";
 import type { ResolvedResume } from "../../models/resumes/ResolvedResume";
 import type { ResolvedExperience } from "../../models/Experience/ResolvedExperience";
-import type { LibraryExperienceResponse } from "../../api/contracts/library/LibraryExperienceResponse";
 import Resume from "../../components/resume/Resume";
 import { ResumeEditProvider } from "../../contexts/ResumeEditContext";
-import type { SkillResponse } from "../../api/contracts/accounts/SkillResponse";
 import Button from "../../components/ui/buttons/Button";
 import DropdownActions from "../../components/ui/dropdowns/DropdownActions";
 import { useAuth0 } from "@auth0/auth0-react";
 import Loading from "../../components/ui/Loading";
-
-const mapResumeToRequest = (resume: ResumeResponse): UpdateResumeRequest => ({
-  name: resume.resumeName ?? "",
-
-  education: resume.education.map((education, index) => ({
-    id: education.id,
-    libraryEducationId: education.libraryEducationId,
-    sortOrder: index + 1,
-  })),
-
-  experiences: resume.experiences.map((experience, index) => ({
-    id: experience.id,
-    libraryExperienceId: experience.libraryExperienceId,
-    librarySummaryId: experience.primarySummary?.librarySummaryId ?? null,
-    sortOrder: index + 1,
-    bullets: experience.bullets.map((bullet, index) => ({
-      id: bullet.id,
-      libraryBulletId: bullet.libraryBulletId,
-      sortOrder: bullet.sortOrder ?? index + 1,
-      useAiAlternative: bullet.useAiAlternative,
-    })),
-  })),
-
-  appearance: resume.appearance,
-});
-
-const resolveLibraryExperience = (
-  experience: LibraryExperienceResponse,
-): ResolvedExperience => {
-  return {
-    ...experience,
-    resumeExperienceId: null,
-    libraryExperienceId: experience.id,
-    sortOrder: 0,
-    useInResume: false,
-
-    summaries: (experience.summaries ?? []).map((summary) => ({
-      ...summary,
-      resumeSummaryId: null,
-      librarySummaryId: summary.id,
-      wasManuallyChanged: false,
-      aiReasoning: null,
-      sortOrder: 0,
-      useInResume: false,
-    })),
-
-    bullets: (experience.bullets ?? []).map((bullet) => ({
-      ...bullet,
-      resumeBulletId: null,
-      libraryBulletId: bullet.id,
-      aiAlternativeValue: null,
-      aiReasoning: null,
-      sortOrder: 0,
-      isSourceDeleted: false,
-      useInResume: false,
-      useAiAlternative: false,
-    })),
-  };
-};
-
-const resolveLibraryEducation = (
-  education: LibraryEducationResponse,
-): ResolvedEducation => {
-  return {
-    resumeEducationId: null,
-    libraryEducationId: education.id,
-    type: education.type,
-    institutionName: education.institutionName,
-    qualification: education.qualification,
-    fieldOfStudy: education.fieldOfStudy,
-    gpa: education.gpa,
-    location: education.location,
-    started: education.started,
-    ended: education.ended,
-    sortOrder: 0,
-    useInResume: false,
-  };
-};
+import { mapResumeToRequest } from "../../features/resume-editor/mappers/mapResumeToRequest";
+import { resolveEducation } from "../../features/resume-editor/resolvers/resolveEducation";
+import { resolveExperiences } from "../../features/resume-editor/resolvers/resolveExperience";
+import { orderSkills } from "../../features/resume-editor/utils/orderSkills";
+import { resolveResume } from "../../features/resume-editor/resolvers/resolveResume";
 
 const ResumeDetailsPage = () => {
   const { id } = useParams();
@@ -125,75 +48,16 @@ const ResumeDetailsPage = () => {
   const [savedResume, setSavedResume] = useState<ResumeResponse | null>(null);
   const baseResume = savedResume ?? resumeDetails?.resume;
 
-  const educationMapping = useMemo(() => {
-    return new Map<number, ResolvedEducation>(
-      availableEducation.map((education) => [
-        education.id,
-        resolveLibraryEducation(education),
-      ]),
-    );
-  }, [availableEducation]);
+  const educationMapping = useMemo(
+    () => resolveEducation(availableEducation),
+    [availableEducation],
+  );
 
-  const experienceMapping = useMemo(() => {
-    const map = new Map<number, ResolvedExperience>();
-
-    // 1. Start with all library experiences
-    availableLibraryExperiences.forEach((lib) => {
-      map.set(lib.id, resolveLibraryExperience(lib));
-    });
-
-    // 2. Merge saved resume selections and AI metadata
-    baseResume?.experiences.forEach((resume) => {
-      const experience = map.get(resume.libraryExperienceId);
-
-      if (!experience) return;
-
-      experience.resumeExperienceId = resume.id;
-      experience.sortOrder = resume.sortOrder;
-      experience.useInResume = true;
-
-      // Merge selected summary information
-      if (resume.primarySummary) {
-        experience.summaries = experience.summaries.map((summary) =>
-          summary.librarySummaryId === resume.primarySummary?.librarySummaryId
-            ? {
-                ...summary,
-                resumeSummaryId: resume.primarySummary.id,
-                wasManuallyChanged: resume.primarySummary.wasManuallyChanged,
-                aiReasoning: resume.primarySummary.aiReasoning,
-                sortOrder: resume.primarySummary.sortOrder,
-                value: resume.primarySummary.value,
-                useInResume: true,
-              }
-            : summary,
-        );
-      }
-
-      // Merge selected bullet information
-      const resumeBullets = new Map(
-        resume.bullets.map((bullet) => [bullet.libraryBulletId, bullet]),
-      );
-
-      experience.bullets = experience.bullets.map((bullet) => {
-        const selected = resumeBullets.get(bullet.libraryBulletId);
-
-        if (!selected) return bullet;
-
-        return {
-          ...bullet,
-          resumeBulletId: selected.id,
-          aiAlternativeValue: selected.aiAlternativeValue,
-          aiReasoning: selected.aiReasoning,
-          sortOrder: selected.sortOrder,
-          isSourceDeleted: selected.isSourceDeleted,
-          useInResume: true,
-          useAiAlternative: selected.useAiAlternative,
-        };
-      });
-    });
-
-    return map;
-  }, [availableLibraryExperiences, baseResume?.experiences]);
+  const experienceMapping = useMemo(
+    () =>
+      resolveExperiences(availableLibraryExperiences, baseResume?.experiences),
+    [availableLibraryExperiences, baseResume?.experiences],
+  );
 
   const updateResumeMutation = useUpdateResume(resumeId);
 
@@ -573,74 +437,6 @@ const ResumeDetailsPage = () => {
     reset(structuredClone(lastSavedRef.current));
   };
 
-  const orderSkills = (
-    skills: SkillResponse[],
-    experiences: ResolvedExperience[],
-  ): SkillResponse[] => {
-    const orderedSkills: SkillResponse[] = [];
-    const usedSkillIds = new Set<number>();
-
-    const addSkillsFromText = (text: string) => {
-      const normalizedText = text.toLowerCase();
-
-      for (const skill of skills) {
-        if (usedSkillIds.has(skill.id)) continue;
-
-        if (normalizedText.includes(skill.value.toLowerCase())) {
-          orderedSkills.push(skill);
-          usedSkillIds.add(skill.id);
-        }
-      }
-    };
-
-    const selectedExperiences = experiences
-      .filter((exp) => exp.useInResume)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
-
-    const employment = selectedExperiences.filter(
-      (exp) => exp.type === "employment",
-    );
-
-    const projects = selectedExperiences.filter(
-      (exp) => exp.type === "personalProject",
-    );
-
-    for (const company of employment) {
-      const bullets = company.bullets
-        .filter((bullet) => bullet.useInResume)
-        .sort((a, b) => a.sortOrder - b.sortOrder);
-
-      for (const bullet of bullets) {
-        addSkillsFromText(bullet.value);
-      }
-    }
-
-    for (const project of projects) {
-      const bullets = project.bullets
-        .filter((bullet) => bullet.useInResume)
-        .sort((a, b) => a.sortOrder - b.sortOrder);
-
-      const summary = project.summaries.find((s) => s.useInResume);
-
-      for (const bullet of bullets) {
-        addSkillsFromText(bullet.value);
-      }
-
-      addSkillsFromText(project.title ?? "");
-      addSkillsFromText(summary?.value ?? "");
-      addSkillsFromText(project.techStack ?? "");
-    }
-
-    // Append skills that weren't found in the resume content
-    for (const skill of skills) {
-      if (!usedSkillIds.has(skill.id)) {
-        orderedSkills.push(skill);
-      }
-    }
-
-    return orderedSkills;
-  };
-
   const onSubmit = async (values: UpdateResumeRequest) => {
     try {
       const previousSavedVersion = lastSavedRef.current
@@ -721,68 +517,12 @@ const ResumeDetailsPage = () => {
     URL.revokeObjectURL(url);
   };
 
-  const resolvedResume: ResolvedResume = {
-    ...baseResume,
-    education: [...educationMapping.values()].map((education) => {
-      const selected = selectedEducations.get(education.libraryEducationId);
-
-      return {
-        ...education,
-        resumeEducationId: selected?.id ?? null,
-        sortOrder: selected?.sortOrder ?? 0,
-        useInResume: !!selected,
-      };
-    }),
-
-    experiences: [...experienceMapping.values()].map((experience) => {
-      const selected = selectedExperiences.get(experience.libraryExperienceId);
-
-      const selectedBullets = new Map(
-        (selected?.bullets ?? [])
-          .filter((bullet) => bullet.libraryBulletId != null)
-          .map((bullet) => [bullet.libraryBulletId!, bullet]),
-      );
-
-      return {
-        ...experience,
-        resumeExperienceId: selected?.id ?? null,
-        sortOrder: selected?.sortOrder ?? 0,
-        useInResume: !!selected,
-
-        summaries: experience.summaries.map((summary) => ({
-          ...summary,
-          useInResume:
-            !!selected &&
-            selected.librarySummaryId === summary.librarySummaryId,
-        })),
-
-        bullets: experience.bullets.map((bullet) => {
-          const selectedBullet = selectedBullets.get(bullet.libraryBulletId);
-
-          const useAiAlternative = selectedBullet?.useAiAlternative ?? false;
-
-          return {
-            ...bullet,
-            resumeBulletId: selectedBullet?.id ?? null,
-            sortOrder: selectedBullet?.sortOrder ?? 0,
-            useInResume: !!selectedBullet,
-            useAiAlternative,
-            value:
-              useAiAlternative && bullet.aiAlternativeValue !== null
-                ? bullet.aiAlternativeValue
-                : bullet.value,
-          };
-        }),
-      };
-    }),
-
-    appearance: {
-      // Keep your existing appearance mapping here
-      ...baseResume.appearance,
-      ...formValues.appearance,
-      id: baseResume.appearance.id,
-    },
-  };
+  const resolvedResume = resolveResume(
+    baseResume,
+    educationMapping,
+    experienceMapping,
+    formValues,
+  );
 
   resolvedResume.skills = orderSkills(
     resolvedResume.skills ?? [],
