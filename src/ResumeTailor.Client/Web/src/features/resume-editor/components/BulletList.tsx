@@ -1,6 +1,7 @@
-import type { ResolvedBullet } from "../../models/Experience/ResolvedBullets";
+import type { ResolvedBullet } from "../../../models/Experience/ResolvedBullets";
+import { useResumeBulletActions } from "../hooks/actions/useResumeBulletActions";
 import EditableBullet from "./EditableBullet";
-import styles from "./Resume.module.css";
+import styles from "../../../components/resume/Resume.module.css";
 
 type BulletListProps = {
   bullets: ResolvedBullet[];
@@ -9,28 +10,6 @@ type BulletListProps = {
   verticalItemPtSpacing: number;
   companyIndex: number;
   libraryExperienceId: number;
-  onBulletReplace: (
-    libraryExperienceId: number,
-    currentBulletId: number,
-    newLibraryBulletId: number,
-  ) => void;
-  onBulletMoveUp: (
-    libraryExperienceId: number,
-    libraryBulletId: number,
-  ) => void;
-  onBulletMoveDown: (
-    libraryExperienceId: number,
-    libraryBulletId: number,
-  ) => void;
-  onBulletRemove: (
-    libraryExperienceId: number,
-    libraryBulletId: number,
-  ) => void;
-  onBulletAlternativeChange: (
-    libraryExperienceId: number,
-    libraryBulletId: number,
-    useAiAlternative: boolean,
-  ) => void;
 };
 
 const BulletList = ({
@@ -40,12 +19,15 @@ const BulletList = ({
   verticalItemPtSpacing = 1,
   companyIndex,
   libraryExperienceId,
-  onBulletReplace,
-  onBulletMoveUp,
-  onBulletMoveDown,
-  onBulletRemove,
-  onBulletAlternativeChange,
 }: BulletListProps) => {
+  const {
+    replaceBullet,
+    moveBulletUp,
+    moveBulletDown,
+    removeBullet,
+    changeBulletAlternative,
+  } = useResumeBulletActions();
+
   return (
     <ul
       className={styles.resumeBulletList}
@@ -67,24 +49,24 @@ const BulletList = ({
           companyIndex={companyIndex}
           bulletIndex={index}
           onBulletReplace={(newLibraryBulletId) =>
-            onBulletReplace(
+            replaceBullet(
               libraryExperienceId,
               item.libraryBulletId,
               newLibraryBulletId,
             )
           }
           onBulletMoveUp={() =>
-            onBulletMoveUp(libraryExperienceId, item.libraryBulletId)
+            moveBulletUp(libraryExperienceId, item.libraryBulletId)
           }
           onBulletMoveDown={() =>
-            onBulletMoveDown(libraryExperienceId, item.libraryBulletId)
+            moveBulletDown(libraryExperienceId, item.libraryBulletId)
           }
           onBulletRemove={() =>
-            onBulletRemove(libraryExperienceId, item.libraryBulletId)
+            removeBullet(libraryExperienceId, item.libraryBulletId)
           }
           isLastBullet={index === bullets.length - 1}
           isFirstBullet={index === 0}
-          onBulletAlternativeChange={onBulletAlternativeChange}
+          onBulletAlternativeChange={changeBulletAlternative}
         />
       ))}
     </ul>

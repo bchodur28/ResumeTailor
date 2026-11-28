@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import styles from "./Resume.module.css";
-import { useResumeEdit } from "../../contexts/ResumeEditContext";
-import ButtonContainer from "../ui/buttons/ButtonContainer";
-import SearchableDropdownActions from "../ui/dropdowns/SearchableDropdownActions";
+import styles from "../../components/resume/Resume.module.css";
+import ButtonContainer from "../../components/ui/buttons/ButtonContainer";
+import SearchableDropdownActions from "../../components/ui/dropdowns/SearchableDropdownActions";
 import type { Icon } from "react-bootstrap-icons";
-import Button from "../ui/buttons/Button";
+import Button from "../../components/ui/buttons/Button";
+import { useResumeEditorInteraction } from "./contexts/ResumeEditorInteractionContext";
 
 export type EditableInnerSectionAction = {
   label: string;
@@ -30,7 +30,8 @@ const EditableInnerSection = ({
   children,
   actions,
 }: EditableInnerSectionProps) => {
-  const { activeEditorId, toggleEditor, closeEditor } = useResumeEdit();
+  const { activeEditorId, toggleEditor, closeEditor } =
+    useResumeEditorInteraction();
 
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 

@@ -1,0 +1,38 @@
+import { Book } from "react-bootstrap-icons";
+
+import DropdownButton from "../../../../components/ui/buttons/DropdownButton";
+import DropdownActions from "../../../../components/ui/dropdowns/DropdownActions";
+
+import { useResumeEditorActions } from "../../contexts/ResumeEditorActionsContext";
+import { useAvailableEducation } from "../../hooks/selectors/useResumeEducation";
+
+const AddEducationDropdown = () => {
+  const availableEducation = useAvailableEducation();
+
+  const {
+    education: { addEducation },
+  } = useResumeEditorActions();
+
+  if (availableEducation.length === 0) {
+    return null;
+  }
+
+  return (
+    <DropdownButton
+      label="Add Education"
+      iconComponent={() => <Book size={20} />}
+      styleType="filter"
+      labelSlideOut
+      closeOnClick
+    >
+      <DropdownActions
+        actions={availableEducation.map((education) => ({
+          label: education.institutionName,
+          onClick: () => addEducation(education.libraryEducationId),
+        }))}
+      />
+    </DropdownButton>
+  );
+};
+
+export default AddEducationDropdown;

@@ -7,13 +7,12 @@ import {
   ArrowLeftRight,
   ExclamationTriangle,
 } from "react-bootstrap-icons";
-import type { ResolvedBullet } from "../../models/Experience/ResolvedBullets";
-import styles from "./Resume.module.css";
-import { useResumeEdit } from "../../contexts/ResumeEditContext";
-import ButtonContainer from "../ui/buttons/ButtonContainer";
-import Button from "../ui/buttons/Button";
-import SearchDropdown from "../ui/dropdowns/SearchableDropdownActions";
-import SearchableDropdownActions from "../ui/dropdowns/SearchableDropdownActions";
+import styles from "../../../components/resume/Resume.module.css";
+import type { ResolvedBullet } from "../../../models/Experience/ResolvedBullets";
+import { useResumeEditorInteraction } from "../contexts/ResumeEditorInteractionContext";
+import ButtonContainer from "../../../components/ui/buttons/ButtonContainer";
+import Button from "../../../components/ui/buttons/Button";
+import SearchableDropdownActions from "../../../components/ui/dropdowns/SearchableDropdownActions";
 
 type EditableBulletProps = {
   item: ResolvedBullet;
@@ -50,7 +49,8 @@ const EditableBullet = ({
   onBulletRemove,
   onBulletAlternativeChange,
 }: EditableBulletProps) => {
-  const { activeEditorId, toggleEditor, closeEditor } = useResumeEdit();
+  const { activeEditorId, toggleEditor, closeEditor } =
+    useResumeEditorInteraction();
 
   const bulletId = item.resumeBulletId ?? item.libraryBulletId ?? bulletIndex;
 
