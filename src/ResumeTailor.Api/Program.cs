@@ -110,6 +110,8 @@ var fontsPath = Path.Combine(
     "Fonts"
 );
 
+FontManager.RegisterFontsFromDirectory(fontsPath);
+
 if (!Directory.Exists(fontsPath))
 {
     throw new DirectoryNotFoundException(

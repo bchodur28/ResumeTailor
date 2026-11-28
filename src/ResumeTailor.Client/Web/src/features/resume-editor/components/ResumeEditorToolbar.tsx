@@ -4,6 +4,7 @@ import AddEducationDropdown from "./toolbar/AddEducationDropdown";
 import AddCertificationDropdown from "./toolbar/AddCertificationDropdown";
 import AddProjectDropdown from "./toolbar/AddProjectDropdown";
 import FontSizeDropdown from "./toolbar/FontSizeDropdown";
+import FontFamilyDropdown from "./toolbar/FontFamilyDropdown";
 
 const ResumeEditorToolbar = () => {
   return (
@@ -35,6 +36,8 @@ const ResumeEditorToolbar = () => {
           sizes={[10, 11, 12]}
           fallbackSize={10}
         />
+
+        <FontFamilyDropdown />
       </ButtonContainer>
     </div>
   );

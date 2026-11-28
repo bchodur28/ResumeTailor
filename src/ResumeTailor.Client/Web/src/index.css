@@ -13,19 +13,110 @@ body,
   margin: 0;
 }
 
+/* carlito-regular - latin */
 @font-face {
-    font-family: "Carlito";
-    src: url("./assets/fonts/carlito-latin-400-normal.woff2") format("woff2");
+  font-display: swap; 
+  font-family: 'Carlito';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./assets/fonts/carlito/carlito-v4-latin-regular.woff2') format('woff2'); 
+}
+
+/* carlito-700 - latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Carlito';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./assets/fonts/carlito/carlito-v4-latin-700.woff2') format('woff2'); 
+}
+
+/* lato-regular - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./assets/fonts/lato/lato-v25-latin-regular.woff2') format('woff2'); 
+}
+
+/* lato-700 - latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./assets/fonts/lato/lato-v25-latin-700.woff2') format('woff2');
+}
+
+/* inter-regular - latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./assets/fonts/inter/inter-v20-latin-regular.woff2') format('woff2'); 
+}
+
+/* inter-700 - latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./assets/fonts/inter/inter-v20-latin-700.woff2') format('woff2'); 
+}
+
+/* caladea-regular - latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Caladea';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./assets/fonts/caladea/caladea-v10-latin-regular.woff2') format('woff2');
+}
+
+/* caladea-700 - latin */
+@font-face {
+  font-display: swap; 
+  font-family: 'Caladea';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./assets/fonts/caladea/caladea-v10-latin-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap; 
+    font-family: "Liberation Sans";
+    src: url("./assets/fonts/liberation-sans/liberationsans-regular-webfont.woff2") format("woff2");
     font-style: normal;
     font-weight: 400;
 }
 
 @font-face {
-    font-family: "Carlito";
-    src: url("./assets/fonts/carlito-latin-700-normal.woff2") format("woff2");
+    font-display: swap; 
+    font-family: "Liberation Sans";
+    src: url("./assets/fonts/liberation-sans/liberationsans-bold-webfont.woff2") format("woff2");
     font-style: normal;
     font-weight: 700;
 }
+
+@font-face {
+    font-display: swap; 
+    font-family: "Liberation Serif";
+    src: url("./assets/fonts/liberation-serif/liberation-serif-regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+}
+
+@font-face {
+    font-display: swap; 
+    font-family: "Liberation Serif";
+    src: url("./assets/fonts/liberation-serif/liberation-serif-bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+}
+
 
 body {
   min-width: 0;

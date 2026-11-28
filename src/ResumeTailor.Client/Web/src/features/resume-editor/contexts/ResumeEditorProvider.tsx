@@ -24,7 +24,7 @@ export const ResumeEditorProvider = ({
         titleFontSize: 11,
         sectionHeaderFontSize: 10,
         mainBodyFontSize: 11,
-        fontFamily: "calibri, sans-serif",
+        fontFamily: "Carlito",
         fontColor: "#000000",
         topHeaderAlignment: "left",
         hideCertificationIssuer: false,
