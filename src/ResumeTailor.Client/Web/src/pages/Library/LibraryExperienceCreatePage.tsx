@@ -27,8 +27,8 @@ import { createLibraryExperience } from "../../api/experienceApi";
 import Radio from "../../components/forms/Radio";
 import Checkbox from "../../components/forms/Checkbox";
 import type { LibrarySummaryRequest } from "../../api/contracts/library/LibrarySummaryRequest";
-import CollapsibleSection from "./components/CollapsibleSection";
-import SummaryEditor from "./components/SummaryEditor";
+import CollapsibleSection from "../../components/ui/CollapsibleSection";
+import SummaryEditor from "../../features/library/components/SummaryEditor";
 import { Check, PlusCircle } from "react-bootstrap-icons";
 
 const experienceTypeOptions = Object.values(ExperienceType).map((type) => ({

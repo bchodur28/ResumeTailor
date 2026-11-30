@@ -6,6 +6,7 @@ import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "");
+  const isAzure = mode === "azure";
 
   return {
     plugins: [react(), tailwindcss()],
@@ -27,7 +28,7 @@ export default defineConfig(({ mode, command }) => {
         "/api": {
           target: env.API_PROXY_TARGET || "https://localhost:7139",
           changeOrigin: true,
-          secure: env.API_PROXY_TARGET ? true : false,
+          secure: isAzure,
         },
       },
     },

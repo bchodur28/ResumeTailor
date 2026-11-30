@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useAccount } from "../../contexts/AccountContext";
+import Loading from "../ui/feedback/Loading";
 
 const AccountRequiredRoute = () => {
   const { account, isLoadingAccount, accountError, refreshAccount } =
@@ -9,7 +10,12 @@ const AccountRequiredRoute = () => {
   const { loginWithRedirect } = useAuth0();
 
   if (isLoadingAccount) {
-    return <div>Loading...</div>;
+    return (
+      <Loading
+        message="Loading your account"
+        delayedMessage="Still connecting to yor account"
+      />
+    );
   }
 
   if (accountError) {
@@ -28,7 +34,11 @@ const AccountRequiredRoute = () => {
     );
   }
 
-  if (!account) {
+  if (isLoadingAccount || account === undefined) {
+    return <Loading message="Loading your account" />;
+  }
+
+  if (account === null) {
     return <Navigate to="/account/setup" replace />;
   }
 

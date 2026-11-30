@@ -41,7 +41,10 @@ public static class DependencyInjection
                 "Database connection string is missing.");
 
         services.AddDbContextFactory<ResumeTailorDbContext>(
-            options => options.UseSqlServer(connectionString),
+            options => options.UseSqlServer(connectionString, sqlOptions =>
+            {
+                sqlOptions.EnableRetryOnFailure();
+            }),
             ServiceLifetime.Scoped);
 
         var openAiApiKey = configuration["OpenAI:ApiKey"];

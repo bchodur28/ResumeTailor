@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -5,18 +6,26 @@ using ResumeTailor.Application.Common.Interfaces;
 
 namespace ResumeTailor.Infrastructure.BackgroundServices
 {
-    public class CreditReservationRecoveryWorker(IServiceScopeFactory scopeFactory, ILogger<CreditReservationRecoveryWorker> logger) : BackgroundService
+    public class CreditReservationRecoveryWorker(IServiceScopeFactory scopeFactory, ILogger<CreditReservationRecoveryWorker> logger, IConfiguration configuration) : BackgroundService
     {
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
+            var intervalMinutes = configuration.GetValue<int>("CreditReservationRecovery:IntervalMinutes", 15);
+
+            if (intervalMinutes <= 0)
+            {
+                throw new InvalidOperationException("Credit reservation recovery interval must be positive.");
+            }
+
+            logger.LogInformation("Credit reservation recovery worker started with an interval of {IntervalMinutes} minutes.", intervalMinutes);
+
+            using var timer = new PeriodicTimer(TimeSpan.FromMinutes(intervalMinutes));
 
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
                 try
                 {
-                    await using var scope =
-                        scopeFactory.CreateAsyncScope();
+                    await using var scope = scopeFactory.CreateAsyncScope();
 
                     var recoveryService = scope.ServiceProvider
                         .GetRequiredService<ICreditReservationRecoveryService>();
@@ -28,9 +37,7 @@ namespace ResumeTailor.Infrastructure.BackgroundServices
                     break;
                 } catch (Exception ex)
                 {
-                    logger.LogError(
-                        ex,
-                        "Credit reservation recovery failed.");
+                    logger.LogError(ex, "Credit reservation recovery failed.");
                 }
             }
         }

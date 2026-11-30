@@ -18,6 +18,7 @@ import {
   SummaryGenerationMode,
   SummaryGenerationModeOptions,
 } from "../models/resumes/SummaryGenerationMode";
+import Loading from "../components/ui/feedback/Loading";
 
 const Generate = () => {
   const { account, isLoadingAccount, refreshAccount } = useAccount();
@@ -73,7 +74,7 @@ const Generate = () => {
   };
 
   if (isLoadingAccount) {
-    return <div>Loading account...</div>;
+    return <Loading message="Loading account" />;
   }
 
   if (!account) {

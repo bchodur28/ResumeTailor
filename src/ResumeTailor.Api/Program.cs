@@ -61,7 +61,10 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddHostedService<CreditReservationRecoveryWorker>();
+if (builder.Configuration.GetValue<bool>("CreditReservationRecovery:Enabled"))
+{
+    builder.Services.AddHostedService<CreditReservationRecoveryWorker>();
+}
 
 builder.Services.AddApplication();
 builder.Services

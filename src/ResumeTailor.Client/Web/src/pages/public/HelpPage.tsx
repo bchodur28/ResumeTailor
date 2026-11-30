@@ -13,9 +13,16 @@ import {
   Lightbulb,
   ListUl,
   PatchCheck,
+  Pen,
   PencilSquare,
   Stars,
 } from "react-bootstrap-icons";
+import Card from "../../components/ui/Card";
+import CollapsibleSection from "../../components/ui/CollapsibleSection";
+import InputView from "../../components/forms/InputView";
+import ControllerView from "../../components/forms/ControllerView";
+import CheckboxView from "../../components/forms/CheckboxView";
+import DemoEditExperience from "../../features/landing/components/DemoEditExperience";
 
 type TourStep = "library" | "generate" | "editor" | "tracker";
 type DemoStatus =
@@ -148,13 +155,14 @@ function LibraryPreview() {
         <p className="mb-4 text-center text-xs leading-relaxed text-slate-500">
           Capture the experience AI can choose from when tailoring your resume.
         </p>
-        <div className="space-y-3 rounded-2xl bg-white p-4 shadow-md sm:p-5">
+        <DemoEditExperience />
+        {/* <div className="space-y-3 rounded-2xl bg-white p-4 shadow-md sm:p-5">
           <div className="rounded-xl border border-blue-200 p-4">
             <div className="mb-4 flex items-center justify-between">
               <h5 className="text-base font-semibold text-blue-900">
                 Experience Details
               </h5>
-              <PencilSquare
+              <Pen
                 className="primary-color-dark primary-color-dark"
                 size={18}
               />
@@ -215,7 +223,7 @@ function LibraryPreview() {
               </ul>
             )}
           </div>
-        </div>
+        </div> */}
       </div>
     </DemoFrame>
   );

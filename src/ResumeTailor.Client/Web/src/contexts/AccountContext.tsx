@@ -11,7 +11,7 @@ import { getAccount } from "../api/accountsApi";
 import type { AccountResponse } from "../api/contracts/accounts/AccountResponse";
 
 type AccountContextType = {
-  account: AccountResponse | null;
+  account: AccountResponse | null | undefined;
   isLoadingAccount: boolean;
   accountError: string | null;
   refreshAccount: () => Promise<void>;
@@ -26,16 +26,13 @@ export const AccountProvider = ({ children }: PropsWithChildren) => {
     getAccessTokenSilently,
   } = useAuth0();
 
-  const [account, setAccount] = useState<AccountResponse | null>(null);
+  const [account, setAccount] = useState<AccountResponse | null | undefined>(
+    undefined,
+  );
   const [isLoadingAccount, setIsLoadingAccount] = useState<boolean>(true);
   const [accountError, setAccountError] = useState<string | null>(null);
 
   const loadAccount = useCallback(async () => {
-    console.log("loadAccount called:", {
-      isAuthenticated,
-      isLoadingAuth0,
-    });
-
     if (isLoadingAuth0) {
       setIsLoadingAccount(true);
       setAccountError(null);
@@ -43,8 +40,7 @@ export const AccountProvider = ({ children }: PropsWithChildren) => {
     }
 
     if (!isAuthenticated) {
-      console.log("Not authenticated, clearing account");
-      setAccount(null);
+      setAccount(undefined);
       setAccountError(null);
       setIsLoadingAccount(false);
       return;
@@ -54,26 +50,16 @@ export const AccountProvider = ({ children }: PropsWithChildren) => {
     setAccountError(null);
 
     try {
-      console.log("1. Getting Auth0 token");
-
       const token = await getAccessTokenSilently();
-
-      console.log("2. Auth0 token acquired");
 
       const loadedAccount = await getAccount(token);
 
-      console.log("3. Account API response:", loadedAccount);
-
       setAccount(loadedAccount);
-
-      console.log("4. Account state update requested");
     } catch (error) {
-      console.error("Account loading failed:", error);
       setAccountError(
         error instanceof Error ? error.message : "Unable to load account",
       );
     } finally {
-      console.log("5. Account loading finished");
       setIsLoadingAccount(false);
     }
   }, [isAuthenticated, isLoadingAuth0, getAccessTokenSilently]);

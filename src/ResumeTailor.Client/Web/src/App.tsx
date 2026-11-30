@@ -8,7 +8,7 @@ import LibraryExperienceCreatePage from "./pages/library/LibraryExperienceCreate
 import HelpPage from "./pages/public/HelpPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import LibraryExperienceEditPage from "./pages/library/LibraryExperienceEditPage";
-import AccountSetup from "./pages/AccountSetup";
+import AccountSetupPage from "./pages/AccountSetupPage";
 import RootLayout from "./layouts/RootLayout";
 import Generate from "./pages/Generate";
 import LibraryLayout from "./layouts/LibraryLayout";
@@ -16,7 +16,6 @@ import Track from "./pages/resume-tracker/ResumeTrackingPage";
 import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
 import AccountRequiredRoute from "./components/routes/AccountRequiredRoute";
-import ResumeDetailsPage from "./pages/resume-details/ResumeDetailsPage";
 import LibraryExperiencePage from "./pages/library/LibraryExperiencePage";
 import LibraryEducationPage from "./pages/library/LibraryEducationPage";
 import LibraryHeaderPage from "./pages/library/LibraryHeaderPage";
@@ -24,6 +23,7 @@ import AccountSetupRoute from "./components/routes/AccountSetupRoute";
 import LandingPage from "./pages/public/LandingPage";
 import SiteLayout from "./layouts/SiteLayout";
 import { AdminPage } from "./pages/admin/AdminPage";
+import ResumeDetailsPage from "./pages/ResumeDetailsPage";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -35,7 +35,7 @@ const router = createBrowserRouter(
       {/* Authenticated pages */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AccountSetupRoute />}>
-          <Route path="/account/setup" element={<AccountSetup />} />
+          <Route path="/account/setup" element={<AccountSetupPage />} />
         </Route>
 
         <Route element={<AccountRequiredRoute />}>

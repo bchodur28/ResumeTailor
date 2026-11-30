@@ -1,13 +1,13 @@
 import styles from "../../../../components/resume/Resume.module.css";
 import { useResolvedResume } from "../../hooks/selectors/useResolvedResume";
 import { getResumeStyles } from "../../utils/getResumeStyles";
-import ResumeHeader from "./ResumeHeader";
-import ResumeSummarySection from "./ResumeSummarySection";
-import ResumeSkillsSection from "./ResumeSkillsSection";
-import ResumeExperienceSection from "./ResumeExperienceSection";
-import ResumeEducationSection from "./ResumeEducationSection";
-import ResumeCertificationSection from "./ResumeCertificationSection";
-import ResumeProjectSection from "./ResumeProjectSection";
+import ResumeCertificationSection from "./sections/ResumeCertificationSection";
+import ResumeEducationSection from "./sections/ResumeEducationSection";
+import ResumeExperienceSection from "./sections/ResumeExperienceSection";
+import ResumeHeaderSection from "./sections/ResumeHeaderSection";
+import ResumeProjectSection from "./sections/ResumeProjectSection";
+import ResumeSkillsSection from "./sections/ResumeSkillsSection";
+import ResumeSummarySection from "./sections/ResumeSummarySection";
 
 const Resume = () => {
   const resume = useResolvedResume();
@@ -21,7 +21,7 @@ const Resume = () => {
   return (
     <>
       <div className={styles.resume} style={getResumeStyles(resume.appearance)}>
-        <ResumeHeader header={resume} />
+        <ResumeHeaderSection header={resume} />
         <ResumeSummarySection summary={resume.summary} />
         <ResumeSkillsSection skills={resume.skills} />
         <ResumeExperienceSection experiences={resume.experiences} />

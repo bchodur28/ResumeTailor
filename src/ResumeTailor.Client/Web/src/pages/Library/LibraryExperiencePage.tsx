@@ -14,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { LibraryExperienceListItemResponse } from "../../api/contracts/library/LibraryExperienceListItemResponse";
 import Message from "../../components/ui/feedback/Message";
-import LoadingBlock from "../../components/ui/LoadingBlock";
+import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
 
 type ExperienceAction = "archive" | "delete" | "restore";
 

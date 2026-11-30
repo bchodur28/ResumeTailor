@@ -11,12 +11,12 @@ import { useAccount } from "../../contexts/AccountContext";
 import { Eyeglasses, Pen, PlusCircle, Trash3 } from "react-bootstrap-icons";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/buttons/Button";
-import CollapsibleSection from "./components/CollapsibleSection";
-import InputView from "./components/InputView";
-import ControllerView from "./components/ControllerView";
+import CollapsibleSection from "../../components/ui/CollapsibleSection";
+import InputView from "../../components/forms/InputView";
+import ControllerView from "../../components/forms/ControllerView";
 import { dateFormatOptions } from "../../models/common/DateFormat";
-import TextAreaView from "./components/TextAreaView";
-import LoadingBlock from "../../components/ui/LoadingBlock";
+import TextAreaView from "../../components/forms/TextAreaView";
+import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
 
 const LibraryHeaderPage = () => {
   const { getAccessTokenSilently } = useAuth0();

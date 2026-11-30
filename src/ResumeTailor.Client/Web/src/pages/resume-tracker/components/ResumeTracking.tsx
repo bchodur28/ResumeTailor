@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import ResumeTable from "./ResumeTable";
 
 import TrackingToolBar from "./TrackingToolBar";
-import Loading from "../../../components/ui/Loading";
+import Loading from "../../../components/ui/feedback/Loading";
 
 export type ResumeTrackingProps = {
   accountId: number;

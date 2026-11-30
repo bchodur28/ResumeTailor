@@ -1,4 +1,4 @@
-import Loading from "../../components/ui/Loading";
+import Loading from "../../components/ui/feedback/Loading";
 import { useAccount } from "../../contexts/AccountContext";
 import ResumeTracking from "./components/ResumeTracking";
 

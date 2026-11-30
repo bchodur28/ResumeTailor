@@ -12,7 +12,7 @@ import Button from "../../components/ui/buttons/Button";
 import Message from "../../components/ui/feedback/Message";
 import DropdownActions from "../../components/ui/dropdowns/DropdownActions";
 import ButtonContainer from "../../components/ui/buttons/ButtonContainer";
-import LoadingBlock from "../../components/ui/LoadingBlock";
+import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
 
 type NewEducation = {
   key: string;
