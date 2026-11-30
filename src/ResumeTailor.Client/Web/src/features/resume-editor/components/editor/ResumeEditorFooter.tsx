@@ -1,7 +1,6 @@
-import Button from "../../../components/ui/buttons/Button";
-
-import { useResumeEditorPersistence } from "../contexts/ResumeEditorPersistenceContext";
-import { useResumeEditorInteraction } from "../contexts/ResumeEditorInteractionContext";
+import Button from "@/components/ui/buttons/Button";
+import { useResumeEditorInteraction } from "../../contexts/ResumeEditorInteractionContext";
+import { useResumeEditorPersistence } from "../../contexts/ResumeEditorPersistenceContext";
 
 const ResumeEditorFooter = () => {
   const { closeEditor } = useResumeEditorInteraction();

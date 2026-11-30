@@ -13,15 +13,9 @@ import {
   Lightbulb,
   ListUl,
   PatchCheck,
-  Pen,
   PencilSquare,
   Stars,
 } from "react-bootstrap-icons";
-import Card from "../../components/ui/Card";
-import CollapsibleSection from "../../components/ui/CollapsibleSection";
-import InputView from "../../components/forms/InputView";
-import ControllerView from "../../components/forms/ControllerView";
-import CheckboxView from "../../components/forms/CheckboxView";
 import DemoEditExperience from "../../features/landing/components/DemoEditExperience";
 
 type TourStep = "library" | "generate" | "editor" | "tracker";
@@ -134,7 +128,6 @@ function DemoFrame({
 }
 
 function LibraryPreview() {
-  const [showBullets, setShowBullets] = useState(true);
   return (
     <DemoFrame title="Experience Library">
       <div className="mx-auto max-w-xl">
@@ -156,74 +149,6 @@ function LibraryPreview() {
           Capture the experience AI can choose from when tailoring your resume.
         </p>
         <DemoEditExperience />
-        {/* <div className="space-y-3 rounded-2xl bg-white p-4 shadow-md sm:p-5">
-          <div className="rounded-xl border border-blue-200 p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <h5 className="text-base font-semibold text-blue-900">
-                Experience Details
-              </h5>
-              <Pen
-                className="primary-color-dark primary-color-dark"
-                size={18}
-              />
-            </div>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs sm:text-sm">
-              <dt className="text-slate-600">Type:</dt>
-              <dd className="font-medium text-slate-900">Employment</dd>
-              <dt className="text-slate-600">Title:</dt>
-              <dd className="font-medium text-slate-900">Software Engineer</dd>
-              <dt className="text-slate-600">Organization:</dt>
-              <dd className="font-medium text-slate-900">Acme Technologies</dd>
-              <dt className="text-slate-600">Dates:</dt>
-              <dd className="font-medium text-slate-900">Jan 2021 – Present</dd>
-              <dt className="text-slate-600">AI bullet selection:</dt>
-              <dd className="font-medium text-slate-900">Enabled</dd>
-              <dt className="text-slate-600">Max bullets:</dt>
-              <dd className="font-medium text-slate-900">5</dd>
-            </dl>
-          </div>
-          <div className="rounded-xl border border-blue-100 bg-slate-50 px-4 py-3 text-center">
-            <p className="text-sm font-semibold primary-color-dark">
-              Add Summaries
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Optional for many employment experiences
-            </p>
-          </div>
-          <div className="overflow-hidden rounded-xl border border-blue-200">
-            <button
-              type="button"
-              aria-expanded={showBullets}
-              onClick={() => setShowBullets((current) => !current)}
-              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left font-semibold text-blue-900 hover:bg-blue-50"
-            >
-              <span>
-                Bullets{" "}
-                <span className="text-xs font-normal text-slate-500">
-                  (3 examples)
-                </span>
-              </span>
-              <ChevronDown
-                size={16}
-                className={`shrink-0 transition-transform ${showBullets ? "rotate-180" : ""}`}
-              />
-            </button>
-            {showBullets && (
-              <ul className="space-y-2 border-t border-blue-100 px-5 py-4 text-xs leading-relaxed text-slate-700 sm:text-sm">
-                <li className="list-disc">
-                  Built and maintained .NET services for enterprise
-                  applications.
-                </li>
-                <li className="list-disc">
-                  Integrated external platforms through REST APIs.
-                </li>
-                <li className="list-disc">
-                  Improved query performance to reduce response times.
-                </li>
-              </ul>
-            )}
-          </div>
-        </div> */}
       </div>
     </DemoFrame>
   );

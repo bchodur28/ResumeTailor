@@ -1,8 +1,7 @@
+import type { UpdateResumeRequest } from "@/api/contracts/resumes/UpdateResumeRequest";
+import DropdownButton from "@/components/ui/buttons/DropdownButton";
+import DropdownActions from "@/components/ui/dropdowns/DropdownActions";
 import { useFormContext, useWatch } from "react-hook-form";
-
-import type { UpdateResumeRequest } from "../../../../api/contracts/resumes/UpdateResumeRequest";
-import DropdownButton from "../../../../components/ui/buttons/DropdownButton";
-import DropdownActions from "../../../../components/ui/dropdowns/DropdownActions";
 
 type FontSizeField =
   | "appearance.titleFontSize"

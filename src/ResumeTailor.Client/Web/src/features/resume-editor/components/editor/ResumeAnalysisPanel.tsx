@@ -1,6 +1,6 @@
-import Card from "../../../../components/ui/Card";
-import RatingBar from "../../../../components/ui/feedback/RatingBar";
-import ListItem from "../../../../components/ui/lists/ListItem";
+import Card from "@/components/ui/Card";
+import RatingBar from "@/components/ui/feedback/RatingBar";
+import ListItem from "@/components/ui/lists/ListItem";
 import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
 
 const ResumeAnalysisPanel = () => {

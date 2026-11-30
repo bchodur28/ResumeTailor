@@ -1,7 +1,7 @@
 import EditableBullet from "./EditableBullet";
-import styles from "../../../components/resume/Resume.module.css";
-import type { ResolvedBullet } from "../../../../../models/Experience/ResolvedBullets";
-import { useResumeBulletActions } from "../../../hooks/actions/useResumeBulletActions";
+import styles from "../Resume.module.css";
+import { useResumeBulletActions } from "@/features/resume-editor/hooks/actions/useResumeBulletActions";
+import type { ResolvedBullet } from "@/models/Experience/ResolvedBullets";
 
 type BulletListProps = {
   bullets: ResolvedBullet[];

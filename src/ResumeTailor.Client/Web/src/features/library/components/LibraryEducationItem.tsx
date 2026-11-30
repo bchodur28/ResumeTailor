@@ -15,7 +15,6 @@ import {
   type EducationTypeValue,
 } from "../../../models/education/EducationType";
 import type { EducationRequest } from "../../../api/contracts/education/EducationRequest";
-import { getEducationFieldConfig } from "../EducationConfiguration";
 import {
   archiveLibraryEducation,
   createEducation,
@@ -27,6 +26,7 @@ import Button from "../../../components/ui/buttons/Button";
 import Message from "../../../components/ui/feedback/Message";
 import CheckboxView from "../../../components/forms/CheckboxView";
 import InputView from "../../../components/forms/InputView";
+import { getEducationFieldConfig } from "../../../pages/library/EducationConfiguration";
 
 type EducationAction = "archived" | "restored" | "deleted" | "saved";
 
@@ -72,14 +72,7 @@ const LibraryEducationItem = ({
     handleSubmit,
     reset,
     watch,
-    formState: {
-      errors,
-      isDirty,
-      isValid,
-      isSubmitting,
-      touchedFields,
-      isSubmitted,
-    },
+    formState: { errors, isDirty, touchedFields, isSubmitted },
   } = useForm<EducationRequest>({
     mode: "onChange",
     defaultValues: {

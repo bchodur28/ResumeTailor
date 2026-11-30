@@ -1,6 +1,6 @@
-import styles from "../../../../components/resume/Resume.module.css";
 import { useResolvedResume } from "../../hooks/selectors/useResolvedResume";
 import { getResumeStyles } from "../../utils/getResumeStyles";
+import styles from "./Resume.module.css";
 import ResumeCertificationSection from "./sections/ResumeCertificationSection";
 import ResumeEducationSection from "./sections/ResumeEducationSection";
 import ResumeExperienceSection from "./sections/ResumeExperienceSection";

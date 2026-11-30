@@ -1,8 +1,8 @@
 import { JustifyLeft, Justify, JustifyRight } from "react-bootstrap-icons";
-import styles from "../../../../components/resume/Resume.module.css";
-import type { ResolvedResume } from "../../../../../models/resumes/ResolvedResume";
-import EditableInnerSection from "../../../EditableInnerSection";
-import { useResumeAppearanceActions } from "../../../hooks/actions/useResumeAppearanceActions";
+import styles from "../Resume.module.css";
+import { useResumeAppearanceActions } from "@/features/resume-editor/hooks/actions/useResumeAppearanceActions";
+import type { ResolvedResume } from "@/models/resumes/ResolvedResume";
+import EditableInnerSection from "../parts/EditableInnerSection";
 
 type ResumeHeaderSectionProps = {
   header: Pick<

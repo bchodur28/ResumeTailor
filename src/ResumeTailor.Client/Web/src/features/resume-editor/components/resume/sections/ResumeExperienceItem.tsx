@@ -1,10 +1,9 @@
+import { useResumeBulletActions } from "@/features/resume-editor/hooks/actions/useResumeBulletActions";
+import { useDateFormat } from "@/hooks/useDateFormat";
+import type { ResolvedExperience } from "@/models/Experience/ResolvedExperience";
 import { Plus } from "react-bootstrap-icons";
-
-import BulletList from "../BulletList";
-import { useDateFormat } from "../../../../../hooks/useDateFormat";
-import type { ResolvedExperience } from "../../../../../models/Experience/ResolvedExperience";
-import EditableInnerSection from "../../../EditableInnerSection";
-import { useResumeBulletActions } from "../../../hooks/actions/useResumeBulletActions";
+import BulletList from "../parts/BulletList";
+import EditableInnerSection from "../parts/EditableInnerSection";
 import TwoColumn from "../parts/TwoColumn";
 
 type ResumeExperienceItemProps = {

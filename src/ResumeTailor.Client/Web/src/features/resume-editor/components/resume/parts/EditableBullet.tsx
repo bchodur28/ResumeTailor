@@ -7,12 +7,12 @@ import {
   ArrowLeftRight,
   ExclamationTriangle,
 } from "react-bootstrap-icons";
-import styles from "../../../components/resume/Resume.module.css";
-import type { ResolvedBullet } from "../../../../../models/Experience/ResolvedBullets";
-import { useResumeEditorInteraction } from "../../../contexts/ResumeEditorInteractionContext";
-import ButtonContainer from "../../../../../components/ui/buttons/ButtonContainer";
-import Button from "../../../../../components/ui/buttons/Button";
-import SearchableDropdownActions from "../../../../../components/ui/dropdowns/SearchableDropdownActions";
+import styles from "../Resume.module.css";
+import Button from "@/components/ui/buttons/Button";
+import ButtonContainer from "@/components/ui/buttons/ButtonContainer";
+import SearchableDropdownActions from "@/components/ui/dropdowns/SearchableDropdownActions";
+import { useResumeEditorInteraction } from "@/features/resume-editor/contexts/ResumeEditorInteractionContext";
+import type { ResolvedBullet } from "@/models/Experience/ResolvedBullets";
 
 type EditableBulletProps = {
   item: ResolvedBullet;

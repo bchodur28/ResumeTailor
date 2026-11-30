@@ -1,8 +1,8 @@
+import { useResumeEditorActions } from "@/features/resume-editor/contexts/ResumeEditorActionsContext";
+import { useDateFormat } from "@/hooks/useDateFormat";
+import type { ResolvedExperience } from "@/models/Experience/ResolvedExperience";
 import { Trash3 } from "react-bootstrap-icons";
-import { useDateFormat } from "../../../../../hooks/useDateFormat";
-import type { ResolvedExperience } from "../../../../../models/Experience/ResolvedExperience";
-import { useResumeEditorActions } from "../../../contexts/ResumeEditorActionsContext";
-import EditableInnerSection from "../../../EditableInnerSection";
+import EditableInnerSection from "../parts/EditableInnerSection";
 import InnerSection from "../parts/InnerSection";
 import Section from "../parts/Section";
 import TwoColumn from "../parts/TwoColumn";

@@ -1,10 +1,8 @@
+import DropdownButton from "@/components/ui/buttons/DropdownButton";
+import DropdownActions from "@/components/ui/dropdowns/DropdownActions";
+import { useResumeEditorActions } from "@/features/resume-editor/contexts/ResumeEditorActionsContext";
+import { useAvailableProjects } from "@/features/resume-editor/hooks/selectors/useResumeExperience";
 import { Folder2Open } from "react-bootstrap-icons";
-
-import DropdownButton from "../../../../components/ui/buttons/DropdownButton";
-import DropdownActions from "../../../../components/ui/dropdowns/DropdownActions";
-
-import { useResumeEditorActions } from "../../contexts/ResumeEditorActionsContext";
-import { useAvailableProjects } from "../../hooks/selectors/useResumeExperience";
 
 const AddProjectDropdown = () => {
   const availableProjects = useAvailableProjects();

@@ -1,4 +1,4 @@
-import styles from "./Resume.module.css";
+import styles from "../Resume.module.css";
 
 type TwoColumnProps = {
   left: string;

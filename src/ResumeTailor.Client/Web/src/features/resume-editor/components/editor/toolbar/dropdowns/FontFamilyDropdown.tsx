@@ -1,8 +1,7 @@
+import type { UpdateResumeRequest } from "@/api/contracts/resumes/UpdateResumeRequest";
+import DropdownButton from "@/components/ui/buttons/DropdownButton";
+import { RESUME_FONTS } from "@/features/resume-editor/constants/resumeFonts";
 import { useFormContext, useWatch } from "react-hook-form";
-import DropdownButton from "../../../../components/ui/buttons/DropdownButton";
-import DropdownActions from "../../../../components/ui/dropdowns/DropdownActions";
-import type { UpdateResumeRequest } from "../../../../api/contracts/resumes/UpdateResumeRequest";
-import { RESUME_FONTS } from "../../constants/resumeFonts";
 
 const FontFamilyDropdown = () => {
   const { control, setValue } = useFormContext<UpdateResumeRequest>();

@@ -7,12 +7,11 @@ import {
 } from "../../models/education/EducationType";
 import Card from "../../components/ui/Card";
 import DropdownButton from "../../components/ui/buttons/DropdownButton";
-import LibraryEducationItem from "./components/LibraryEducationItem";
 import Button from "../../components/ui/buttons/Button";
 import Message from "../../components/ui/feedback/Message";
 import DropdownActions from "../../components/ui/dropdowns/DropdownActions";
-import ButtonContainer from "../../components/ui/buttons/ButtonContainer";
 import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
+import LibraryEducationItem from "@/features/library/components/LibraryEducationItem";
 
 type NewEducation = {
   key: string;

@@ -10,8 +10,7 @@ const DropdownActions = ({ actions }: DropdownProps) => {
           <li key={action.label}>
             <button
               type="button"
-              onClick={(e) => {
-                // e.stopPropagation();
+              onClick={() => {
                 action.onClick();
               }}
             >

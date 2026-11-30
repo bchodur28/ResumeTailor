@@ -1,4 +1,4 @@
-import type { ResolvedResume } from "../../../../../models/resumes/ResolvedResume";
+import type { ResolvedResume } from "@/models/resumes/ResolvedResume";
 import InnerSection from "../parts/InnerSection";
 import Section from "../parts/Section";
 

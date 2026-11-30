@@ -37,7 +37,7 @@ const LibraryHeaderPage = () => {
     register: registerAccount,
     handleSubmit: handleAccountSubmit,
     reset,
-    formState: { errors, isValid, isDirty },
+    formState: { errors, isDirty },
   } = useForm<AccountEditForm>({
     mode: "onChange",
   });

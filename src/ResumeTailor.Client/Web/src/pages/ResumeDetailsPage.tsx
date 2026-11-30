@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
-import { ResumeEditorProvider } from "../../features/resume-editor/contexts/ResumeEditorProvider";
-import ResumeEditorLayout from "../../features/resume-editor/components/ResumeEditorLayout";
+import ResumeEditorLayout from "../features/resume-editor/components/editor/ResumeEditorLayout";
+import { ResumeEditorProvider } from "../features/resume-editor/contexts/ResumeEditorProvider";
 
 const ResumeDetailsPage = () => {
   const { id } = useParams();

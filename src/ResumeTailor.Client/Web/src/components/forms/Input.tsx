@@ -1,6 +1,5 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
-import { useState } from "react";
-import { Check2Circle, CheckCircleFill } from "react-bootstrap-icons";
+import { Check2Circle } from "react-bootstrap-icons";
 
 type InputProps = {
   id: string;

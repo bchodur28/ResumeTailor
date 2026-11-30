@@ -2,7 +2,6 @@ import Button from "./Button";
 import { useId, useRef, useState } from "react";
 import { useDropdownContext } from "../../../contexts/DropdownContext";
 import type { ButtonProps } from "./Button";
-import DropdownContainer from "../dropdowns/DropdownContainer";
 import { createPortal } from "react-dom";
 
 export type DropdownButtonProps = Omit<ButtonProps, "onClick"> & {

@@ -1,10 +1,8 @@
+import DropdownButton from "@/components/ui/buttons/DropdownButton";
+import DropdownActions from "@/components/ui/dropdowns/DropdownActions";
+import { useResumeEditorActions } from "@/features/resume-editor/contexts/ResumeEditorActionsContext";
+import { useAvailableEducation } from "@/features/resume-editor/hooks/selectors/useResumeEducation";
 import { Book } from "react-bootstrap-icons";
-
-import DropdownButton from "../../../../components/ui/buttons/DropdownButton";
-import DropdownActions from "../../../../components/ui/dropdowns/DropdownActions";
-
-import { useResumeEditorActions } from "../../contexts/ResumeEditorActionsContext";
-import { useAvailableEducation } from "../../hooks/selectors/useResumeEducation";
 
 const AddEducationDropdown = () => {
   const availableEducation = useAvailableEducation();

@@ -1,4 +1,4 @@
-import type { ResolvedExperience } from "../../../../../models/Experience/ResolvedExperience";
+import type { ResolvedExperience } from "@/models/Experience/ResolvedExperience";
 import Section from "../parts/Section";
 import ResumeExperienceItem from "./ResumeExperienceItem";
 

@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import styles from "../../components/resume/Resume.module.css";
-import ButtonContainer from "../../components/ui/buttons/ButtonContainer";
-import SearchableDropdownActions from "../../components/ui/dropdowns/SearchableDropdownActions";
+import styles from "../Resume.module.css";
+import Button from "@/components/ui/buttons/Button";
+import ButtonContainer from "@/components/ui/buttons/ButtonContainer";
+import SearchableDropdownActions from "@/components/ui/dropdowns/SearchableDropdownActions";
+import { useResumeEditorInteraction } from "@/features/resume-editor/contexts/ResumeEditorInteractionContext";
 import type { Icon } from "react-bootstrap-icons";
-import Button from "../../components/ui/buttons/Button";
-import { useResumeEditorInteraction } from "./contexts/ResumeEditorInteractionContext";
 
 export type EditableInnerSectionAction = {
   label: string;

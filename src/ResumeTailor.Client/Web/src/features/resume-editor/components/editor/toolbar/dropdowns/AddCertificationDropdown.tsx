@@ -1,10 +1,8 @@
+import DropdownButton from "@/components/ui/buttons/DropdownButton";
+import DropdownActions from "@/components/ui/dropdowns/DropdownActions";
+import { useResumeEditorActions } from "@/features/resume-editor/contexts/ResumeEditorActionsContext";
+import { useAvailableCertifications } from "@/features/resume-editor/hooks/selectors/useResumeEducation";
 import { PatchCheck } from "react-bootstrap-icons";
-
-import DropdownButton from "../../../../components/ui/buttons/DropdownButton";
-import DropdownActions from "../../../../components/ui/dropdowns/DropdownActions";
-
-import { useResumeEditorActions } from "../../contexts/ResumeEditorActionsContext";
-import { useAvailableCertifications } from "../../hooks/selectors/useResumeEducation";
 
 const AddCertificationDropdown = () => {
   const availableCertifications = useAvailableCertifications();

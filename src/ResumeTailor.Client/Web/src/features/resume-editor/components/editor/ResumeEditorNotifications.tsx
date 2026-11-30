@@ -1,9 +1,7 @@
+import Message from "@/components/ui/feedback/Message";
 import { useState } from "react";
-
-import Message from "../../../components/ui/feedback/Message";
-
-import { useResumeEditorData } from "../contexts/ResumeEditorDataContext";
-import { useResumeEditorPersistence } from "../contexts/ResumeEditorPersistenceContext";
+import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
+import { useResumeEditorPersistence } from "../../contexts/ResumeEditorPersistenceContext";
 
 const ResumeEditorNotifications = () => {
   const { baseResume } = useResumeEditorData();

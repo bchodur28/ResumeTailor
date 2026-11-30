@@ -1,12 +1,12 @@
-import ResumeEditorNotifications from "./ResumeEditorNotifications";
-import ResumeEditorToolbar from "./toolbar/ResumeEditorToolbar";
-import ResumeEditorFooter from "./ResumeEditorFooter";
-import ResumeAnalysisPanel from "./ResumeAnalysisPanel";
-import ScaledResumePreview from "./ScaledResumePreview";
+import Loading from "@/components/ui/feedback/Loading";
 import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
 import { useResumeEditorPersistence } from "../../contexts/ResumeEditorPersistenceContext";
-import Loading from "../../../../components/ui/feedback/Loading";
 import Resume from "../resume/Resume";
+import ResumeAnalysisPanel from "./ResumeAnalysisPanel";
+import ResumeEditorFooter from "./ResumeEditorFooter";
+import ResumeEditorNotifications from "./ResumeEditorNotifications";
+import ScaledResumePreview from "./ScaledResumePreview";
+import ResumeEditorToolbar from "./toolbar/ResumeEditorToolbar";
 
 const ResumeEditorLayout = () => {
   const { resumeDetails, baseResume, isLoading, error } = useResumeEditorData();
