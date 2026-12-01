@@ -73,7 +73,9 @@ const EditableInnerSection = ({
       </div>
 
       {isEditing && actions.length > 0 && (
-        <div className={styles.editControls}>
+        <div
+          className={`${styles.editControls} ${styles.resumeEditorControls}`}
+        >
           <ButtonContainer
             hasStyle={true}
             isRelative={true}

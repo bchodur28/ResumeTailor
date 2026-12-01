@@ -12,13 +12,15 @@ import {
 } from "react-bootstrap-icons";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
+import Text from "@/components/ui/typography/Text";
+import Heading from "@/components/ui/typography/Heading";
 
 const features = [
   {
     icon: Book,
     title: "Build Your Experience Library",
     description:
-      "Your career is more than a two-page resume. Store all your experiences, projects, and accomplishments in one place, giving Resumade a rich collection of bullet points to choose from when tailoring each resume.",
+      "Your career is more than a two-page resume. Store all your experiences, projects, and accomplishments in one place, giving Liex a rich collection of bullet points to choose from when tailoring each resume.",
   },
   {
     icon: Stars,
@@ -51,7 +53,7 @@ const steps = [
     number: "02",
     title: "Generate a Tailored Resume",
     description:
-      "Paste a job description and let Resumade select your most relevant experience and bullet points, while keeping your original accomplishments intact.",
+      "Paste a job description and let Liex select your most relevant experience and bullet points, while keeping your original accomplishments intact.",
   },
   {
     number: "03",
@@ -110,23 +112,23 @@ const LandingPage = () => {
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-2 lg:py-32">
           <div className="max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium primary-color">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium primary-color-300">
               <Stars size={16} />A smarter way to build resumes
             </div>
 
-            <h1 className="text-5xl font-bold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="text-5xl font-bold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl mb-4">
               Your experience.
               <br />
-              <span className="primary-color">The right resume.</span>
+              <span className="primary-color-300">The right resume.</span>
               <br />
               Every time.
             </h1>
 
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-600">
+            <Text variant="lead">
               Stop rebuilding your resume for every job. Build your experience
               library once, tailor resumes to each opportunity, and manage your
               job search in one place.
-            </p>
+            </Text>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <GetStartedButton />
@@ -142,11 +144,11 @@ const LandingPage = () => {
 
             <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600">
               <span className="flex items-center gap-2">
-                <CheckCircleFill className="primary-color" />
+                <CheckCircleFill className="primary-color-300" />
                 Reusable experience library
               </span>
               <span className="flex items-center gap-2">
-                <CheckCircleFill className="primary-color" />
+                <CheckCircleFill className="primary-color-300" />
                 PDF resume exports
               </span>
             </div>
@@ -154,9 +156,9 @@ const LandingPage = () => {
 
           {/* PRODUCT PREVIEW */}
           <div className="relative">
-            <p className="mt-3 text-center text-xs text-slate-600 mb-1">
+            <Text variant="caption" className="mt-3 mb-1">
               Illustrative preview · Sample resume and AI analysis
-            </p>
+            </Text>
             <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-blue-200/60 to-indigo-100/50 blur-2xl" />
 
             <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-300/40">
@@ -165,7 +167,7 @@ const LandingPage = () => {
                 <span className="h-3 w-3 rounded-full bg-yellow-300" />
                 <span className="h-3 w-3 rounded-full bg-green-300" />
                 <span className="ml-4 text-xs font-medium text-slate-400">
-                  Resumade / Resume Editor
+                  Liex / Resume Editor
                 </span>
               </div>
 
@@ -326,7 +328,7 @@ const LandingPage = () => {
 
                   {/* AI Summary */}
                   <div className="rounded-xl border border-slate-100 bg-white p-3 shadow-sm">
-                    <h4 className="primary-color mb-2 text-[10px] font-semibold sm:text-sm">
+                    <h4 className="primary-color-300 mb-2 text-[10px] font-semibold sm:text-sm">
                       AI Summary
                     </h4>
 
@@ -340,7 +342,7 @@ const LandingPage = () => {
 
                   {/* Alternative Bullets */}
                   <div className="rounded-xl border border-slate-100 bg-white p-3 shadow-sm">
-                    <h4 className="primary-color mb-2 text-[10px] font-semibold sm:text-sm">
+                    <h4 className="primary-color-300 mb-2 text-[10px] font-semibold sm:text-sm">
                       Alternative Bullets
                     </h4>
 
@@ -371,7 +373,7 @@ const LandingPage = () => {
             </div>
 
             <div className="absolute -bottom-6 -left-5 hidden items-center gap-3 rounded-xl border border-slate-100 bg-white p-4 shadow-xl sm:flex">
-              <div className="rounded-lg bg-blue-100 p-3 primary-color">
+              <div className="rounded-lg bg-blue-100 p-3 primary-color-300">
                 <LightningCharge size={22} />
               </div>
               <div>
@@ -389,18 +391,18 @@ const LandingPage = () => {
       <section id="features" className="bg-white py-24">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto mb-14 max-w-2xl text-center">
-            <p className="mb-3 text-sm font-bold uppercase tracking-widest primary-color">
+            <Text variant="eyebrow" className="mb-3">
               Everything in one place
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            </Text>
+            <Heading as="h2" variant="page">
               Spend less time formatting.
               <br />
               More time applying.
-            </h2>
-            <p className="mt-5 text-lg text-slate-600">
-              From organizing your experience to tracking applications, Resumade
+            </Heading>
+            <Text variant="lead" className="mt-5">
+              From organizing your experience to tracking applications, Liex
               helps simplify the resume-building process.
-            </p>
+            </Text>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -409,12 +411,14 @@ const LandingPage = () => {
                 key={title}
                 className="group rounded-2xl border border-slate-200 bg-white p-8 transition-all hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/50"
               >
-                <div className="mb-6 inline-flex rounded-xl bg-blue-50 p-4 primary-color transition-colors group-hover:bg-blue-100">
+                <div className="mb-6 inline-flex rounded-xl bg-blue-50 p-4 primary-color-300 transition-colors group-hover:bg-blue-100">
                   <Icon size={26} />
                 </div>
 
-                <h3 className="mb-3 text-xl font-bold">{title}</h3>
-                <p className="leading-relaxed text-slate-600">{description}</p>
+                <Heading as="h3" variant="section" className="mb-3">
+                  {title}
+                </Heading>
+                <Text variant="description">{description}</Text>
               </div>
             ))}
           </div>
@@ -428,15 +432,15 @@ const LandingPage = () => {
       >
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-16 text-center">
-            <p className="mb-3 text-sm font-bold uppercase tracking-widest primary-color">
+            <Text variant="eyebrow" className="mb-3">
               Simple by design
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            </Text>
+            <Heading as="h2" variant="page">
               Three steps to your next resume
-            </h2>
-            <p className="mt-4 text-lg text-slate-600">
+            </Heading>
+            <Text variant="lead" className="mt-4">
               Set up your experience once. Reuse it for every opportunity.
-            </p>
+            </Text>
           </div>
 
           <div className="grid gap-8 md:grid-cols-3">
@@ -445,15 +449,15 @@ const LandingPage = () => {
                 key={step.number}
                 className="relative rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
               >
-                <span className="mb-6 block text-5xl font-bold text-blue-100">
+                <span className="mb-4 block text-3xl font-bold text-blue-100">
                   {step.number}
                 </span>
 
-                <h3 className="mb-3 text-xl font-bold">{step.title}</h3>
+                <Heading as="h3" variant="section" className="mb-3">
+                  {step.title}
+                </Heading>
 
-                <p className="leading-relaxed text-slate-600">
-                  {step.description}
-                </p>
+                <Text variant="description">{step.description}</Text>
               </div>
             ))}
           </div>
@@ -466,7 +470,7 @@ const LandingPage = () => {
           <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50 p-8 sm:p-12">
             <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xl shadow-blue-200/30">
               <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-lg bg-blue-100 p-3 primary-color">
+                <div className="rounded-lg bg-blue-100 p-3 primary-color-300">
                   <FileEarmarkText size={22} />
                 </div>
                 <div>
@@ -489,30 +493,30 @@ const LandingPage = () => {
                   <span className="text-sm font-medium text-slate-700">
                     {item}
                   </span>
-                  <CheckCircleFill size={16} className="primary-color" />
+                  <CheckCircleFill size={16} className="primary-color-300" />
                 </div>
               ))}
             </div>
           </div>
 
           <div>
-            <p className="mb-3 text-sm font-bold uppercase tracking-widest primary-color">
+            <Text variant="eyebrow" className="mb-3">
               Built around your experience
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            </Text>
+            <Heading as="h2" variant="page">
               Your accomplishments deserve more than copy and paste.
-            </h2>
+            </Heading>
 
-            <p className="mt-6 text-lg leading-relaxed text-slate-600">
+            <Text variant="lead" className="mt-6">
               Your career experience doesn't change every time you apply for a
               job. The way you present it does.
-            </p>
+            </Text>
 
-            <p className="mt-4 leading-relaxed text-slate-600">
-              Resumade keeps your original accomplishments in one reusable
-              library, helping you select and present relevant experience
-              without starting from scratch.
-            </p>
+            <Text variant="body" className="mt-4">
+              Liex keeps your original accomplishments in one reusable library,
+              helping you select and present relevant experience without
+              starting from scratch.
+            </Text>
 
             <div className="mt-8 space-y-4">
               {[
@@ -524,9 +528,9 @@ const LandingPage = () => {
                 <div key={item} className="flex items-start gap-3">
                   <CheckCircleFill
                     size={18}
-                    className="mt-1 shrink-0 primary-color"
+                    className="mt-1 shrink-0 primary-color-300"
                   />
-                  <span className="text-slate-700">{item}</span>
+                  <Text>{item}</Text>
                 </div>
               ))}
             </div>
@@ -547,16 +551,19 @@ const LandingPage = () => {
               </div>
             </div>
 
-            <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">
+            <Heading as="h2" variant="page" className="text-white">
               Ready to build your next resume?
-            </h2>
+            </Heading>
 
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+            <Text
+              variant="lead"
+              className="mx-auto mt-6 max-w-xl text-slate-300 bg-transparent"
+            >
               Organize your experience, create resumes tailored to your next
               opportunity, and simplify your job search.
-            </p>
+            </Text>
 
-            <div className="mt-9">
+            <div className="mt-9 bg-transparent">
               <GetStartedButton dark />
             </div>
           </div>

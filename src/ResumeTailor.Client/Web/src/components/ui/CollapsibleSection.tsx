@@ -1,6 +1,7 @@
 import React from "react";
 import Button from "./buttons/Button";
 import { ChevronDown, ChevronUp, type Icon } from "react-bootstrap-icons";
+import Heading from "./typography/Heading";
 
 type CollapsibleSectionProps = {
   title: string;
@@ -31,10 +32,15 @@ const CollapsibleSection = ({
         onClick={() => setIsCollapsed((prev) => !prev)}
         className="flex justify-between items-center px-4 py-2 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors duration-300"
       >
-        <h2 className="text-lg font-semibold primary-color-dark">
+        {/* <h2 className="flex flex-col text-base font-semibold primary-color-dark sm:items-baseline sm:flex-row sm:text-lg sm:font-semibold">
           {title}
-          <span className="text-sm text-gray-600 ml-1">{optionalMessage}</span>
-        </h2>
+          <span className="text-sm font-medium text-gray-600 sm:ml-1 sm:font-semibold">
+            {optionalMessage}
+          </span>
+        </h2> */}
+        <Heading variant="card" className="primary-color-dark">
+          {title}
+        </Heading>
         <div className="flex gap-2">
           {actions?.map((action, index) => (
             <Button

@@ -22,6 +22,7 @@ const AddEducationDropdown = () => {
       styleType="filter"
       labelSlideOut
       closeOnClick
+      hideIconOnMobile
     >
       <DropdownActions
         actions={availableEducation.map((education) => ({

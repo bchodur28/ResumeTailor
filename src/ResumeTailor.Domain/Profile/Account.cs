@@ -31,10 +31,11 @@ public sealed class Account : Entity
 
     private Account() { }
 
-    public Account(string auth0UserId, string email, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
+    public Account(string auth0UserId, string email, string phoneNumber, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
     {
         Auth0UserId = auth0UserId;
         Email = email;
+        PhoneNumber = phoneNumber;
         DisplayName = displayName;
         Location = location;
         DateFormat = dateFormat;
@@ -42,9 +43,10 @@ public sealed class Account : Entity
         CreditWallet = new CreditWallet(this);
     }
 
-    public void Update(string email, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
+    public void Update(string email, string phoneNumber, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
     {
         Email = email;
+        PhoneNumber = phoneNumber;
         DisplayName = displayName;
         Location = location;
         DateFormat = dateFormat;

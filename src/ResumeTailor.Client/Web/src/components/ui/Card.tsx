@@ -8,7 +8,7 @@ const Card = ({
   className?: string;
 }) => {
   return (
-    <div className={`box-shadow p-4 rounded-2xl bg-white ${className ?? ""}`}>
+    <div className={`box-shadow p-4 rounded-xl bg-white ${className ?? ""}`}>
       {children}
     </div>
   );

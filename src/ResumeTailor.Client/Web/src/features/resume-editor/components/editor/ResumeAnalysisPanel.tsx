@@ -2,6 +2,8 @@ import Card from "@/components/ui/Card";
 import RatingBar from "@/components/ui/feedback/RatingBar";
 import ListItem from "@/components/ui/lists/ListItem";
 import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
+import Heading from "@/components/ui/typography/Heading";
+import Text from "@/components/ui/typography/Text";
 
 const ResumeAnalysisPanel = () => {
   const { resumeDetails, baseResume } = useResumeEditorData();
@@ -21,13 +23,17 @@ const ResumeAnalysisPanel = () => {
       </Card>
 
       <Card className="w-full">
-        <h3 className="primary-color text-xl">AI Summary</h3>
+        <Heading as="h3" variant="subsection" className="primary-color-300">
+          AI Summary
+        </Heading>
 
-        <p>{aiAnalysis?.summary}</p>
+        <Text variant="description">{aiAnalysis?.summary}</Text>
       </Card>
 
       <Card className="w-full">
-        <h3 className="primary-color text-xl">Alternative Bullets</h3>
+        <Heading as="h3" variant="subsection" className="primary-color-300">
+          Alternative Bullets
+        </Heading>
 
         <ul>
           {alternativeBullets.map((bullet) => (
@@ -38,7 +44,9 @@ const ResumeAnalysisPanel = () => {
 
       <Card className="w-full flex flex-col gap-6">
         <div>
-          <h3 className="primary-color text-xl">Strengths</h3>
+          <Heading as="h3" variant="subsection" className="primary-color-300">
+            Strengths
+          </Heading>
 
           <ul>
             {aiAnalysis?.strengths?.map((strength, index) => (
@@ -48,7 +56,9 @@ const ResumeAnalysisPanel = () => {
         </div>
 
         <div>
-          <h3 className="primary-color text-xl">Weaknesses</h3>
+          <Heading as="h3" variant="subsection" className="primary-color-300">
+            Weaknesses
+          </Heading>
 
           <ul>
             {aiAnalysis?.weaknesses?.map((weakness, index) => (

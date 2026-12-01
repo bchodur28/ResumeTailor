@@ -1,4 +1,5 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
+import Label from "../ui/typography/Label";
 
 type InputProps = {
   id: string;
@@ -22,9 +23,9 @@ const Checkbox = ({
   return (
     <div className="flex items-center gap-2">
       {labelOnLeft && (
-        <label className="mr-1 text-gray-500 text-sm font-medium" htmlFor={id}>
+        <Label htmlFor={id} className="mr-1">
           {label}
-        </label>
+        </Label>
       )}
       <input
         className="h-4 w-4 cursor-pointer translate-y-0.5"
@@ -39,9 +40,9 @@ const Checkbox = ({
         onClick={onClick}
       />
       {labelOnLeft == false && (
-        <label className="mr-1 text-gray-500 text-sm font-medium" htmlFor={id}>
+        <Label htmlFor={id} className="mr-1">
           {label}
-        </label>
+        </Label>
       )}
     </div>
   );

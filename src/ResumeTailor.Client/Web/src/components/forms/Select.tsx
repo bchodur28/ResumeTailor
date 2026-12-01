@@ -1,5 +1,6 @@
 import type { Option } from "../../models/forms/Option";
 import { useEffect, useRef, useState } from "react";
+import Label from "../ui/typography/Label";
 
 type SelectProps = {
   id: string;
@@ -109,9 +110,7 @@ const Select = ({
       <div
         className={`flex ${visibleError ? "justify-between" : "justify-start"}`}
       >
-        <label className="text-gray-500 text-sm font-medium" htmlFor={id}>
-          {label}
-        </label>
+        <Label htmlFor={id}>{label}</Label>
 
         {visibleError && <span className="text-red-500">{visibleError}</span>}
       </div>
@@ -119,7 +118,7 @@ const Select = ({
       <button
         type="button"
         id={id}
-        className="border p-2 rounded border-gray-300 text-left"
+        className="border p-2 rounded border-gray-300 bg-gray-50 text-sm text-left font-medium md:text-base md:font-normal"
         onClick={() => {
           if (isOpen) {
             setIsOpen(false);
@@ -152,7 +151,7 @@ const Select = ({
           id={`${id}-listbox`}
           role="listbox"
           aria-label={label}
-          className="absolute top-full left-0 right-0 z-10 border border-gray-300 rounded mt-1 max-h-60 overflow-y-auto bg-white"
+          className="absolute top-full left-0 right-0 z-10 border border-gray-300 bg-gray-50 rounded mt-1 max-h-60 overflow-y-auto text-sm font-medium sm:text-base sm:font-normal"
         >
           {options.map((option, index) => (
             <li

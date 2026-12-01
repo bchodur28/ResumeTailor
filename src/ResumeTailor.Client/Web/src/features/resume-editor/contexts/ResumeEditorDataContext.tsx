@@ -6,31 +6,51 @@ import {
   type ReactNode,
 } from "react";
 
-import { useResumeDetails } from "../../../hooks/useResumeDetails";
-import { useLibraryEducation } from "../../../hooks/useLibraryEducation";
-import { useLibraryExperiences } from "../../../hooks/useLibraryExperiences";
-
-import type { ResumeResponse } from "../../../api/contracts/resumes/ResumeResponse";
+import { useResumeDetails } from "@/hooks/useResumeDetails";
+import { useLibraryEducation } from "@/hooks/useLibraryEducation";
+import { useLibraryExperiences } from "@/hooks/useLibraryExperiences";
+import { useDateFormat } from "@/hooks/useDateFormat";
+import { DateFormat, type DateFormatValue } from "@/models/common/DateFormat";
+import type { ResumeDetailsResponse } from "@/api/contracts/resumes/ResumeDetailsResponse";
+import type { ResumeResponse } from "@/api/contracts/resumes/ResumeResponse";
+import type { LibraryEducationResponse } from "@/api/contracts/education/LibraryEducationResponse";
+import type { LibraryExperienceResponse } from "@/api/contracts/library/LibraryExperienceResponse";
 
 import { resolveEducation } from "../resolvers/resolveEducation";
 import { resolveExperiences } from "../resolvers/resolveExperience";
 
-const EMPTY_EDUCATION: NonNullable<
-  ReturnType<typeof useLibraryEducation>["data"]
-> = [];
+const EMPTY_EDUCATION: LibraryEducationResponse[] = [];
+const EMPTY_EXPERIENCES: LibraryExperienceResponse[] = [];
 
-const EMPTY_EXPERIENCES: NonNullable<
-  ReturnType<typeof useLibraryExperiences>["data"]
-> = [];
+export type ResumeEditorDemoData = {
+  resumeDetails: ResumeDetailsResponse;
+  availableEducation: LibraryEducationResponse[];
+  availableLibraryExperiences: LibraryExperienceResponse[];
+};
 
-const useResumeEditorDataValue = (resumeId: number) => {
-  const { data: resumeDetails, isLoading, error } = useResumeDetails(resumeId);
+export type ResumeEditorSource =
+  | { mode?: "standard"; resumeId: number }
+  | { mode: "demo"; demoData: ResumeEditorDemoData };
 
-  const { data: availableEducation = EMPTY_EDUCATION } = useLibraryEducation();
+type EditorData = Omit<ResumeEditorDemoData, "resumeDetails"> & {
+  mode: "standard" | "demo";
+  resumeId: number;
+  resumeDetails: ResumeDetailsResponse | undefined;
+  isLoading: boolean;
+  error: Error | null;
+  dateFormat: DateFormatValue;
+};
 
-  const { data: availableLibraryExperiences = EMPTY_EXPERIENCES } =
-    useLibraryExperiences();
-
+const useResumeEditorDataValue = ({
+  mode,
+  resumeId,
+  resumeDetails,
+  availableEducation,
+  availableLibraryExperiences,
+  isLoading,
+  error,
+  dateFormat,
+}: EditorData) => {
   const [savedResume, setSavedResume] = useState<ResumeResponse | null>(null);
 
   const baseResume = savedResume ?? resumeDetails?.resume;
@@ -48,6 +68,7 @@ const useResumeEditorDataValue = (resumeId: number) => {
 
   return useMemo(
     () => ({
+      mode,
       resumeId,
       resumeDetails,
       baseResume,
@@ -58,8 +79,10 @@ const useResumeEditorDataValue = (resumeId: number) => {
       experienceMapping,
       isLoading,
       error,
+      dateFormat,
     }),
     [
+      mode,
       resumeId,
       resumeDetails,
       baseResume,
@@ -69,6 +92,7 @@ const useResumeEditorDataValue = (resumeId: number) => {
       experienceMapping,
       isLoading,
       error,
+      dateFormat,
     ],
   );
 };
@@ -78,21 +102,71 @@ type ResumeEditorDataContextValue = ReturnType<typeof useResumeEditorDataValue>;
 const ResumeEditorDataContext =
   createContext<ResumeEditorDataContextValue | null>(null);
 
-type ResumeEditorDataProviderProps = {
-  resumeId: number;
-  children: ReactNode;
-};
-
-export const ResumeEditorDataProvider = ({
-  resumeId,
+// The shared provider only receives data; it does not fetch it.
+const ResumeEditorDataStateProvider = ({
   children,
-}: ResumeEditorDataProviderProps) => {
-  const value = useResumeEditorDataValue(resumeId);
+  ...data
+}: EditorData & { children: ReactNode }) => {
+  const value = useResumeEditorDataValue(data);
 
   return (
     <ResumeEditorDataContext.Provider value={value}>
       {children}
     </ResumeEditorDataContext.Provider>
+  );
+};
+
+const ApiResumeEditorDataProvider = ({
+  resumeId,
+  children,
+}: {
+  resumeId: number;
+  children: ReactNode;
+}) => {
+  const { data: resumeDetails, isLoading, error } = useResumeDetails(resumeId);
+  const { data: availableEducation = EMPTY_EDUCATION } = useLibraryEducation();
+  const { data: availableLibraryExperiences = EMPTY_EXPERIENCES } =
+    useLibraryExperiences();
+  const { dateFormat } = useDateFormat();
+
+  return (
+    <ResumeEditorDataStateProvider
+      mode="standard"
+      resumeId={resumeId}
+      resumeDetails={resumeDetails}
+      availableEducation={availableEducation}
+      availableLibraryExperiences={availableLibraryExperiences}
+      isLoading={isLoading}
+      error={error}
+      dateFormat={dateFormat}
+    >
+      {children}
+    </ResumeEditorDataStateProvider>
+  );
+};
+
+export const ResumeEditorDataProvider = (
+  props: ResumeEditorSource & { children: ReactNode },
+) => {
+  if (props.mode === "demo") {
+    return (
+      <ResumeEditorDataStateProvider
+        {...props.demoData}
+        mode="demo"
+        resumeId={props.demoData.resumeDetails.resume.id ?? 0}
+        isLoading={false}
+        error={null}
+        dateFormat={DateFormat.MMM_YYYY}
+      >
+        {props.children}
+      </ResumeEditorDataStateProvider>
+    );
+  }
+
+  return (
+    <ApiResumeEditorDataProvider resumeId={props.resumeId}>
+      {props.children}
+    </ApiResumeEditorDataProvider>
   );
 };
 

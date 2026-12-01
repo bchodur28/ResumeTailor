@@ -354,6 +354,7 @@ public class CreditReservationServiceTests
         var account = new Account(
             auth0UserId: $"test|{uniqueId}",
             email: $"test-{uniqueId}@example.com",
+            phoneNumber: $"123-456-7890",
             displayName: "Integration Test Account",
             location: "Test",
             dateFormat: ResumeDateFormat.MMM_YYYY,

@@ -1,5 +1,6 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { Check2Circle } from "react-bootstrap-icons";
+import Label from "../ui/typography/Label";
 
 type InputProps = {
   id: string;
@@ -31,12 +32,12 @@ const Input = ({
       <div
         className={`flex ${error || isValid ? "justify-between" : "justify-start"}`}
       >
-        <label className="text-sm font-medium text-gray-500" htmlFor={id}>
+        <Label htmlFor={id}>
           {label}
           {optionalText && (
             <span className="ml-1 text-gray-500 text-sm font-regular">{`(${optionalText})`}</span>
           )}
-        </label>
+        </Label>
         {error && (
           <span className="text-red-500 text-sm font-medium">{error}</span>
         )}
@@ -47,7 +48,7 @@ const Input = ({
         )}
       </div>
       <input
-        className={`border p-2 rounded border-gray-300`}
+        className={`border p-2 rounded border-gray-300 bg-gray-50 text-sm font-medium sm:text-base sm:font-normal`}
         placeholder={placeholder}
         type={type}
         id={id}

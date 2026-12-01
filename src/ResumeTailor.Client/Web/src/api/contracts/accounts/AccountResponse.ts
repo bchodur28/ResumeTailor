@@ -6,6 +6,7 @@ import type { DateFormatValue } from "../../../models/common/DateFormat";
 export type AccountResponse = {
   id: number;
   email: string;
+  phoneNumber: string;
   displayName: string;
   location: string;
   dateFormat: DateFormatValue;

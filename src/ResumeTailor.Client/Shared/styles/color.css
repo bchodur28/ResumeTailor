@@ -50,7 +50,11 @@
   background-color: var(--primary-color-400);
 }
 
-.primary-color{
+.primary-color-200{
+  color: var(--primary-color-200);
+}
+
+.primary-color-300{
   color: var(--primary-color-300);
 }
 .primary-color-dark{

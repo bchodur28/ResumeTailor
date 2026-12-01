@@ -1,6 +1,7 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import TextArea from "./TextArea";
 import { useState } from "react";
+import Text from "../ui/typography/Text";
 
 type TextAreaViewProps = {
   id: string;
@@ -58,15 +59,16 @@ const TextAreaView = ({
         <li
           className={`flex ${textOnNextRow ? "flex-col" : "gap-2"}  items-baseline`}
         >
-          <p className="text-sm font-medium text-gray-600">{label}:</p>
-          <p
+          <Text variant="label">{label}:</Text>
+          <Text
+            variant="emphasis"
+            className="cursor-pointer"
             onClick={() => {
               toggleText();
             }}
-            className="text-base font-medium text-gray-700 cursor-pointer"
           >
             {filteredValue}
-          </p>
+          </Text>
         </li>
       )}
     </>

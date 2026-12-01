@@ -1,5 +1,5 @@
 import { useResumeBulletActions } from "@/features/resume-editor/hooks/actions/useResumeBulletActions";
-import { useDateFormat } from "@/hooks/useDateFormat";
+import { useResumeEditorDateFormat } from "@/features/resume-editor/hooks/selectors/useResumeEditorDateFormat";
 import type { ResolvedExperience } from "@/models/Experience/ResolvedExperience";
 import { Plus } from "react-bootstrap-icons";
 import BulletList from "../parts/BulletList";
@@ -15,7 +15,7 @@ const ResumeExperienceItem = ({
   experience,
   index,
 }: ResumeExperienceItemProps) => {
-  const { formatDate } = useDateFormat();
+  const { formatDate } = useResumeEditorDateFormat();
   const { addBullet } = useResumeBulletActions();
 
   const selectedBullets = experience.bullets

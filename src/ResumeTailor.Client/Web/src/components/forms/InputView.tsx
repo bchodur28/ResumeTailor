@@ -1,5 +1,7 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import Input from "./Input";
+import Text from "../ui/typography/Text";
+import DetailItem from "../ui/DetailItem";
 
 type InputViewProps = {
   id: string;
@@ -36,16 +38,7 @@ const InputView = ({
           isValid={isValid}
         />
       )}
-      {!isInput && (
-        <li className="flex gap-2 items-baseline">
-          <p className="text-sm font-medium text-gray-600">{label}:</p>
-          <p className="text-base font-medium text-gray-700">
-            {type === "date" && dateFormatterFn
-              ? dateFormatterFn(valueToDisplay)
-              : (valueToDisplay ?? "")}
-          </p>
-        </li>
-      )}
+      {!isInput && <DetailItem label={label} value={valueToDisplay} />}
     </>
   );
 };

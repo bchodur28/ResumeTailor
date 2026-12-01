@@ -14,7 +14,7 @@ const ResumeEditorFooter = () => {
       pendingAction,
       canRevert,
     },
-    pdf: { downloadPdf, isDownloading },
+    pdf,
   } = useResumeEditorPersistence();
 
   const handleSave = async () => {
@@ -33,7 +33,7 @@ const ResumeEditorFooter = () => {
   };
 
   return (
-    <div className="flex justify-center mx-auto w-full gap-4 max-[1600px]:justify-center">
+    <div className="flex flex-wrap justify-center mx-auto w-full gap-4 max-[1600px]:justify-center">
       <Button
         label="Discard Changes"
         onClick={handleDiscard}
@@ -48,11 +48,13 @@ const ResumeEditorFooter = () => {
         styleType="plain"
       />
 
-      <Button
-        label={isDownloading ? "Downloading..." : "Download PDF"}
-        onClick={downloadPdf}
-        disabled={isSaving || isDownloading}
-      />
+      {pdf && (
+        <Button
+          label={pdf.isDownloading ? "Downloading..." : "Download PDF"}
+          onClick={pdf.downloadPdf}
+          disabled={isSaving || pdf.isDownloading}
+        />
+      )}
 
       <Button
         label={pendingAction === "save" ? "Saving..." : "Save Resume"}

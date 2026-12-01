@@ -1,4 +1,5 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
+import Label from "../ui/typography/Label";
 
 type TextAreaProps = {
   id: string;
@@ -28,16 +29,16 @@ const TextArea = ({
   return (
     <div className="flex flex-col flex-1">
       <div className={`flex ${error ? "justify-between" : "justify-start"}`}>
-        <label className="text-sm font-medium text-gray-500" htmlFor={id}>
+        <Label htmlFor={id}>
           {label}
           {optionalText && (
             <span className="ml-1 text-gray-500 text-sm font-regular">{`(${optionalText})`}</span>
           )}
-        </label>
+        </Label>
         {error && <span className="text-red-500">{error}</span>}
       </div>
       <textarea
-        className={`border p-2 rounded bg-white ${borderColorClass ?? "border-gray-300"}`}
+        className={`border p-2 rounded ${borderColorClass ?? "border-gray-300"} bg-gray-50 text-sm font-medium sm:text-base sm:font-normal`}
         placeholder={placeholder}
         id={id}
         {...registration}

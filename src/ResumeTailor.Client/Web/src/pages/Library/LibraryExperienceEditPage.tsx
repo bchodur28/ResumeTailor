@@ -16,6 +16,8 @@ import type { LibrarySummaryRequest } from "../../api/contracts/library/LibraryS
 
 import Message from "../../components/ui/feedback/Message";
 import LibraryExperienceEditor from "../../features/library/components/LibraryExperienceEditor";
+import Heading from "@/components/ui/typography/Heading";
+import Text from "@/components/ui/typography/Text";
 
 const mapBulletResponseToRequest = (
   experienceId: number,
@@ -112,14 +114,14 @@ const LibraryExperienceEditPage = () => {
 
   return (
     <div className="flex flex-col gap-4 items-center w-xl max-[640px]:w-full">
-      <h1 className="text-2xl font-bold">Edit Experience Library</h1>
+      <Heading variant="page">Edit Experience Library</Heading>
 
-      <p className="text-gray-600">
+      <Text variant="description">
         Edit your experience details below. Add multiple bullets and summaries
         to accurately describe your experience. AI will use this information to
         generate your resume per posting description. You control how many
         bullets are included in resumes.
-      </p>
+      </Text>
 
       {isLoading && <p>Loading...</p>}
 

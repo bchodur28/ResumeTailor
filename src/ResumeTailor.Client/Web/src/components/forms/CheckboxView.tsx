@@ -1,5 +1,7 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import Checkbox from "./Checkbox";
+import Text from "../ui/typography/Text";
+import DetailItem from "../ui/DetailItem";
 
 type CheckboxViewProps = {
   id: string;
@@ -27,14 +29,7 @@ const CheckboxView = ({
           labelOnLeft={true}
         />
       )}
-      {!isInput && (
-        <li className="flex gap-2 items-baseline">
-          <p className="text-sm font-medium text-gray-600">{label}:</p>
-          <p className="text-base font-medium text-gray-700">
-            {valueToDisplay ?? ""}
-          </p>
-        </li>
-      )}
+      {!isInput && <DetailItem label={label} value={valueToDisplay} />}
     </>
   );
 };

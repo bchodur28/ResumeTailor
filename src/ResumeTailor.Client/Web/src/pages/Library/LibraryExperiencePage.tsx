@@ -15,6 +15,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { LibraryExperienceListItemResponse } from "../../api/contracts/library/LibraryExperienceListItemResponse";
 import Message from "../../components/ui/feedback/Message";
 import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
+import Text from "@/components/ui/typography/Text";
+import Heading from "@/components/ui/typography/Heading";
+import EmptyState from "@/components/ui/feedback/EmptyState";
 
 type ExperienceAction = "archive" | "delete" | "restore";
 
@@ -141,12 +144,12 @@ const LibraryExperiencePage = () => {
 
   return (
     <div className="flex flex-col gap-4 items-center w-xl max-[640px]:w-full">
-      <h1 className="text-2xl font-bold">Experience Library</h1>
-      <p className=" text-gray-600">
+      <Heading variant="page">Experience Library</Heading>
+      <Text variant="description">
         Add and manage your professional experiences. You can include multiple
         entries, including jobs, internships, and other relevant work
         experiences.
-      </p>
+      </Text>
       <Card className="w-xl max-[640px]:w-full">
         <div className="flex flex-col gap-2">
           {feedbackMessage && (
@@ -166,13 +169,13 @@ const LibraryExperiencePage = () => {
             <>
               {error && <p>Error loading experiences</p>}
               {experiences && experiences.length === 0 && (
-                <div className="text-center text-gray-500 border border-gray-300 p-4 rounded-lg">
-                  <p>
-                    {showArchived
+                <EmptyState
+                  main={
+                    showArchived
                       ? "No archived experiences found"
-                      : "No experiences found"}
-                  </p>
-                </div>
+                      : "No experiences found"
+                  }
+                />
               )}
               {experiences && experiences.length > 0 && (
                 <ul className="w-full flex flex-col gap-2">
@@ -192,7 +195,7 @@ const LibraryExperiencePage = () => {
                             ? experience.organization
                             : experience.title}
                         </h4>
-                        <p className="primary-color text-sm font-semibold">
+                        <p className="primary-color-300 text-sm font-semibold">
                           {getExperienceTypeLabel(experience.type)}
                         </p>
                       </div>

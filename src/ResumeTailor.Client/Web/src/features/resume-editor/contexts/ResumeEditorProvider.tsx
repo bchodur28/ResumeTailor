@@ -2,18 +2,20 @@ import { type ReactNode } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import type { UpdateResumeRequest } from "../../../api/contracts/resumes/UpdateResumeRequest";
 import { ResumeEditorActionsProvider } from "./ResumeEditorActionsContext";
-import { ResumeEditorDataProvider } from "./ResumeEditorDataContext";
+import {
+  ResumeEditorDataProvider,
+  type ResumeEditorSource,
+} from "./ResumeEditorDataContext";
 import { ResumeEditorPersistenceProvider } from "./ResumeEditorPersistenceContext";
 import { ResumeEditorInteractionProvider } from "./ResumeEditorInteractionContext";
 
-type ResumeEditorProviderProps = {
-  resumeId: number;
+type ResumeEditorProviderProps = ResumeEditorSource & {
   children: ReactNode;
 };
 
 export const ResumeEditorProvider = ({
-  resumeId,
   children,
+  ...source
 }: ResumeEditorProviderProps) => {
   const methods = useForm<UpdateResumeRequest>({
     defaultValues: {
@@ -34,7 +36,7 @@ export const ResumeEditorProvider = ({
 
   return (
     <FormProvider {...methods}>
-      <ResumeEditorDataProvider resumeId={resumeId}>
+      <ResumeEditorDataProvider {...source}>
         <ResumeEditorActionsProvider>
           <ResumeEditorPersistenceProvider>
             <ResumeEditorInteractionProvider>

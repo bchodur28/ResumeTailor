@@ -8,7 +8,11 @@ import ResumeEditorNotifications from "./ResumeEditorNotifications";
 import ScaledResumePreview from "./ScaledResumePreview";
 import ResumeEditorToolbar from "./toolbar/ResumeEditorToolbar";
 
-const ResumeEditorLayout = () => {
+type ResumeEditorLayoutProps = {
+  embedded?: boolean;
+};
+
+const ResumeEditorLayout = ({ embedded = false }: ResumeEditorLayoutProps) => {
   const { resumeDetails, baseResume, isLoading, error } = useResumeEditorData();
 
   const {
@@ -36,29 +40,37 @@ const ResumeEditorLayout = () => {
   }
 
   return (
-    <div className="flex w-full min-w-0 items-start gap-6 max-[1600px]:flex-col">
-      {/* Resume editing area */}
-      <div className="flex flex-col gap-4 justify-center items-center w-full min-w-0">
-        <ResumeEditorNotifications />
+    <div className="@container w-full min-w-0">
+      <div
+        className={`grid w-full min-w-0 items-start gap-6 grid-cols-1 ${
+          embedded
+            ? "@min-[950px]:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]"
+            : "@min-[1200px]:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]"
+        }`}
+      >
+        {/* Resume editing area */}
+        <div className="flex flex-col gap-4 justify-center items-center w-full min-w-0">
+          <ResumeEditorNotifications />
 
-        <div
-          inert={isSaving}
-          className="flex flex-col items-center gap-4 w-full min-w-0"
-        >
-          <ResumeEditorToolbar />
+          <div
+            inert={isSaving}
+            className="flex flex-col items-center gap-4 w-full min-w-0"
+          >
+            <ResumeEditorToolbar />
 
-          <ScaledResumePreview>
-            <div className="resume-preview">
-              <Resume />
-            </div>
-          </ScaledResumePreview>
+            <ScaledResumePreview>
+              <div className="resume-preview">
+                <Resume />
+              </div>
+            </ScaledResumePreview>
+          </div>
+
+          <ResumeEditorFooter />
         </div>
 
-        <ResumeEditorFooter />
+        {/* AI analysis area */}
+        <ResumeAnalysisPanel />
       </div>
-
-      {/* AI analysis area */}
-      <ResumeAnalysisPanel />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import type { DateFormatValue } from "../../../models/common/DateFormat";
 
 export type AccountRequest = {
   email: string;
+  phoneNumber: string;
   displayName: string;
   location: string;
   dateFormat: DateFormatValue;

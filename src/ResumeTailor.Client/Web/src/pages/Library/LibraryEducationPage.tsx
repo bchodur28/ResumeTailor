@@ -6,12 +6,15 @@ import {
   type EducationTypeValue,
 } from "../../models/education/EducationType";
 import Card from "../../components/ui/Card";
+import Text from "@/components/ui/typography/Text";
 import DropdownButton from "../../components/ui/buttons/DropdownButton";
 import Button from "../../components/ui/buttons/Button";
 import Message from "../../components/ui/feedback/Message";
 import DropdownActions from "../../components/ui/dropdowns/DropdownActions";
 import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
 import LibraryEducationItem from "@/features/library/components/LibraryEducationItem";
+import EmptyState from "@/components/ui/feedback/EmptyState";
+import Heading from "@/components/ui/typography/Heading";
 
 type NewEducation = {
   key: string;
@@ -65,11 +68,13 @@ const LibraryEducationPage = () => {
 
   return (
     <div className="flex flex-col gap-4 items-center w-xl max-[640px]:w-full">
-      <h1 className="text-2xl font-bold">Education Library</h1>
+      <Heading variant="page">Education Library</Heading>
 
-      <p className="text-gray-600">
-        Add and manage your educational background.
-      </p>
+      <Text variant="description">
+        Add and manage your educational background. This includes your degrees,
+        certifications, certificates and other relevant educational
+        achievements.
+      </Text>
 
       <Card className="w-xl max-[640px]:w-full flex flex-col gap-4">
         {successMessage && (
@@ -108,11 +113,7 @@ const LibraryEducationPage = () => {
               ))}
 
             {education?.length === 0 && newEducation.length === 0 && (
-              <div className="flex justify-center rounded-lg bg-gray-200 border border-gray-300 p-4">
-                <p className="text-gray-700 font-semibold">
-                  No education entries.
-                </p>
-              </div>
+              <EmptyState main="No education entries." />
             )}
 
             <div className="flex gap-2">

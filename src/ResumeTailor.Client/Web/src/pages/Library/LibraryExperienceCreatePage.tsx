@@ -29,6 +29,8 @@ import type { LibrarySummaryRequest } from "../../api/contracts/library/LibraryS
 import CollapsibleSection from "../../components/ui/CollapsibleSection";
 import SummaryEditor from "../../features/library/components/SummaryEditor";
 import { PlusCircle } from "react-bootstrap-icons";
+import Text from "@/components/ui/typography/Text";
+import Heading from "@/components/ui/typography/Heading";
 
 const experienceTypeOptions = Object.values(ExperienceType).map((type) => ({
   id: type,
@@ -190,12 +192,12 @@ const LibraryExperienceCreatePage = () => {
 
   return (
     <div className="flex flex-col gap-4 items-center w-xl max-[640px]:w-full">
-      <h1 className="text-2xl font-bold">Create Experience</h1>
+      <Heading variant="page">Create Experience</Heading>
 
-      <p className="text-gray-600">
+      <Text variant="description">
         Add an experience to your library. After creating it, you can add
         bullets and summaries.
-      </p>
+      </Text>
 
       <Card className="w-xl max-[640px]:w-full">
         {errorMessage && (

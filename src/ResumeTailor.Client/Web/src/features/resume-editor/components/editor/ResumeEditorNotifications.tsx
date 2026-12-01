@@ -4,11 +4,11 @@ import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
 import { useResumeEditorPersistence } from "../../contexts/ResumeEditorPersistenceContext";
 
 const ResumeEditorNotifications = () => {
-  const { baseResume } = useResumeEditorData();
+  const { baseResume, mode } = useResumeEditorData();
 
   const {
     persistence: { isSavedSuccessfully, dismissSaveStatus },
-    pdf: { downloadError, dismissDownloadError },
+    pdf,
   } = useResumeEditorPersistence();
 
   const [deletedBulletsWarning, setDeletedBulletsWarning] = useState(
@@ -23,7 +23,11 @@ const ResumeEditorNotifications = () => {
       {isSavedSuccessfully === true && (
         <Message
           type="success"
-          message="Your resume has been saved successfully."
+          message={
+            mode === "demo"
+              ? "Demo changes saved for this session."
+              : "Your resume has been saved successfully."
+          }
           onClose={dismissSaveStatus}
         />
       )}
@@ -36,11 +40,11 @@ const ResumeEditorNotifications = () => {
         />
       )}
 
-      {downloadError && (
+      {pdf?.downloadError && (
         <Message
           type="error"
-          message={downloadError}
-          onClose={dismissDownloadError}
+          message={pdf.downloadError}
+          onClose={pdf.dismissDownloadError}
         />
       )}
 

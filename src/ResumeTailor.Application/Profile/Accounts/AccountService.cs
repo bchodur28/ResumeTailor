@@ -31,7 +31,13 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
         var account = await accountRepository.GetAccountForUpdatingAsync(auth0UserId, cancellationToken)
             ?? throw new NotFoundException($"Account was not found when updating.");
 
-        account.Update(request.Email, request.DisplayName, request.Location, request.DateFormat, request.Summary);
+        account.Update(
+            email: request.Email,
+            phoneNumber: request.PhoneNumber,
+            displayName: request.DisplayName,
+            location: request.Location,
+            dateFormat: request.DateFormat,
+            summary: request.Summary);
 
         UpdateTitles(account, request.Titles);
         UpdatePersonalLinks(account, request.PersonalLinks);
@@ -108,6 +114,7 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
             Id: account.Id,
             Auth0UserId: account.Auth0UserId,
             Email: account.Email,
+            PhoneNumber: account.PhoneNumber,
             DisplayName: account.DisplayName,
             Location: account.Location,
             DateFormat: account.DateFormat,
@@ -135,10 +142,11 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
         var account = new Account(
             auth0UserId: auth0UserId,
             email: request.Email,
+            phoneNumber: request.PhoneNumber,
             displayName: request.DisplayName,
             location: request.Location,
             dateFormat: request.DateFormat,
-            summary:request.Summary
+            summary: request.Summary
         );
 
         foreach (var personalLinkRequest in request.PersonalLinks)

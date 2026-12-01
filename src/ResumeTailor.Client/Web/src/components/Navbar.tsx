@@ -60,8 +60,8 @@ const Navbar = () => {
   return (
     <header className="root-nav box-shadow sticky top-0 z-300">
       <div className="flex items-center justify-between mx-auto px-4 lg:px-0 w-10/12 max-[1800px]:w-11/12">
-        <Link to="/" className="primary-color text-2xl font-bold">
-          Resumade
+        <Link to="/" className="primary-color-200 text-2xl font-bold">
+          Li<span className="text-gray-500">ex</span>
         </Link>
 
         {!isLoading && (

@@ -115,7 +115,9 @@ const EditableBullet = ({
       </button>
 
       {isEditing && (
-        <div className={`${styles.editControls} ${styles.editControlsBullet}`}>
+        <div
+          className={`${styles.editControls} ${styles.editControlsBullet} ${styles.resumeEditorControls}`}
+        >
           <ButtonContainer
             hasStyle={true}
             isRelative={true}

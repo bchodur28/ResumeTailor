@@ -2,7 +2,7 @@
 /* #region BUTTON CONTAINERS */
 .btn-container {
   display: flex;
-  align-items: center;
+  align-items: safe center;
   gap: calc(var(--spacing) * 2);
   padding: calc(var(--spacing) * 0.5);
   /* min-width: 300px; */
@@ -89,6 +89,7 @@
 .btn__content{
   display: flex;
   align-items: center;
+  gap: 0.25rem;
 }
 
 .btn__label {
@@ -109,8 +110,7 @@
 
   transition:
     max-width 0.5s ease,
-    opacity 0.5s ease,
-    margin-left 0.5s ease;
+    opacity 0.5s ease;
 }
 
 .btn__icon,
@@ -298,9 +298,6 @@
   .btn__label--mobile-hidden {
     display: none;
   }
-  .btn__label--slide-out {
-    margin-left: 0.5rem;
-  }
 }
 
 @media (max-width: 1024px) {
@@ -313,7 +310,7 @@
     min-width: 0;
     max-width: 100%;
 
-    justify-content: center;
+    justify-content: safe center;
 
     overflow-x: auto;
     overflow-y: hidden;
@@ -384,7 +381,6 @@
   .btn.btn--active .btn__label--slide-out {
     max-width: 250px;
     opacity: 1;
-    margin-left: 0.5rem;
   }
 }
 /* #endregion MEDIA QUERIES */

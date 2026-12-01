@@ -1,4 +1,5 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
+import Label from "../ui/typography/Label";
 
 type InputProps = {
   id: string;
@@ -31,9 +32,7 @@ const Radio = ({
           onChange?.(e.target.checked);
         }}
       />
-      <label className="text-gray-500 text-sm font-medium" htmlFor={id}>
-        {label}
-      </label>
+      <Label htmlFor={id}>{label}</Label>
     </div>
   );
 };

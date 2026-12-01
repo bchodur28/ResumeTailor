@@ -4,6 +4,14 @@
   line-height: 1;
 }
 
+.resumeEditorControls {
+  width: calc(100% * var(--resume-scale, 1)) !important;
+  max-width: calc(100% * var(--resume-scale, 1));
+  min-width: 0;
+  scale: var(--resume-inverse-scale, 1);
+  transform-origin: top left;
+}
+
 .topHeader{
   display: flex;
   flex-direction: column;

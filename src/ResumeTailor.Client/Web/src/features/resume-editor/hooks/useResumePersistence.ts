@@ -3,22 +3,25 @@ import { useFormContext } from "react-hook-form";
 
 import type { UpdateResumeRequest } from "../../../api/contracts/resumes/UpdateResumeRequest";
 
-import { useUpdateResume } from "../../../hooks/useUpdateResume";
+import type { ResumeResponse } from "@/api/contracts/resumes/ResumeResponse";
 import { useResumeEditorData } from "../contexts/ResumeEditorDataContext";
 import { mapResumeToRequest } from "../mappers/mapResumeToRequest";
 
 type PersistenceAction = "save" | "revert";
 
-export const useResumePersistence = () => {
-  const { resumeId, resumeDetails, setSavedResume } = useResumeEditorData();
+export type PersistResume = (values: UpdateResumeRequest) => Promise<{
+  formData: UpdateResumeRequest;
+  savedResume?: ResumeResponse;
+}>;
+
+export const useResumePersistence = (persist: PersistResume) => {
+  const { resumeDetails, setSavedResume } = useResumeEditorData();
 
   const {
     handleSubmit,
     reset,
     formState: { isDirty, isReady },
   } = useFormContext<UpdateResumeRequest>();
-
-  const updateResumeMutation = useUpdateResume(resumeId);
 
   const lastSavedRef = useRef<UpdateResumeRequest | null>(null);
 
@@ -69,11 +72,11 @@ export const useResumePersistence = () => {
     try {
       const previousSavedVersion = structuredClone(lastSavedRef.current);
 
-      const updatedDetails = await updateResumeMutation.mutateAsync(values);
+      const { formData: updatedFormData, savedResume } = await persist(values);
 
-      const updatedFormData = mapResumeToRequest(updatedDetails.resume);
-
-      setSavedResume(updatedDetails.resume);
+      if (savedResume) {
+        setSavedResume(savedResume);
+      }
 
       lastSavedRef.current = structuredClone(updatedFormData);
 

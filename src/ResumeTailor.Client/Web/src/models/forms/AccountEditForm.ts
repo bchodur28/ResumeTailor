@@ -4,6 +4,7 @@ import type { DateFormatValue } from "../common/DateFormat";
 
 export type AccountEditForm = {
   email: string;
+  phoneNumber: string;
   displayName: string;
   location: string;
   dateFormat: DateFormatValue;

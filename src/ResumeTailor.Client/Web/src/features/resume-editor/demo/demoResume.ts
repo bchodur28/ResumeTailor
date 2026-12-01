@@ -1,0 +1,166 @@
+import type { ResumeDetailsResponse } from "@/api/contracts/resumes/ResumeDetailsResponse";
+import type { ResumeExperienceResponse } from "@/api/contracts/resumes/ResumeExperienceResponse";
+import type { ResumeEducationResponse } from "@/api/contracts/resumes/ResumeEducationResponse";
+import type { ResumeEditorDemoData } from "../contexts/ResumeEditorDataContext";
+import {
+  DEMO_LIBRARY_EXPERIENCES,
+  DEMO_LIBRARY_EDUCATION,
+} from "./demoLibrary";
+import type { LibraryExperienceResponse } from "@/api/contracts/library/LibraryExperienceResponse";
+
+const createSelectedExperience = (
+  experience: LibraryExperienceResponse,
+  sortOrder: number,
+  selectedBulletIds: number[],
+): ResumeExperienceResponse => ({
+  id: experience.id,
+  libraryExperienceId: experience.id,
+  type: experience.type,
+  title: experience.title,
+  organization: experience.organization,
+  location: experience.location,
+  started: experience.started,
+  ended: experience.ended,
+  link: experience.link,
+  techStack: experience.techStack,
+  primarySummary: null,
+  sortOrder,
+  bullets: selectedBulletIds
+    .map((id) => experience.bullets.find((bullet) => bullet.id === id))
+    .filter((bullet) => bullet !== undefined)
+    .map((bullet, index) => ({
+      id: bullet.id,
+      libraryBulletId: bullet.id,
+      value: bullet.value,
+      sortOrder: index + 1,
+      isSourceDeleted: false,
+      useAiAlternative: false,
+      aiAlternativeValue:
+        bullet.id === 2
+          ? "Optimized SQL Server queries and indexes to achieve a 30% reduction in average API response times."
+          : null,
+      aiReasoning:
+        bullet.id === 2
+          ? "Uses terminology aligned with the job posting's emphasis on database optimization."
+          : null,
+    })),
+});
+
+const selectedExperiences: ResumeExperienceResponse[] = [
+  createSelectedExperience(DEMO_LIBRARY_EXPERIENCES[0], 1, [1, 2, 3, 4, 7]),
+  createSelectedExperience(DEMO_LIBRARY_EXPERIENCES[1], 2, [9, 11, 14]),
+];
+
+const degree = DEMO_LIBRARY_EDUCATION[0];
+
+const selectedEducation: ResumeEducationResponse = {
+  id: 1,
+  libraryEducationId: degree.id,
+  type: degree.type,
+  institutionName: degree.institutionName,
+  qualification: degree.qualification,
+  fieldOfStudy: degree.fieldOfStudy,
+  gpa: degree.gpa,
+  location: degree.location,
+  started: degree.started,
+  ended: degree.ended,
+  sortOrder: 1,
+};
+
+export const DEMO_RESUME_DETAILS: ResumeDetailsResponse = {
+  resume: {
+    id: 1,
+    accountId: 1,
+    resumeName: "Software Engineer Demo",
+    aiScore: 85,
+    aiScoreStaleness: "none",
+    personName: "Alex Morgan",
+    profession: "Software Engineer",
+    email: "alex@example.com",
+    phoneNumber: "612-555-0100",
+    location: "Minneapolis, MN",
+    summary:
+      "Software engineer specializing in full-stack application development, API integration, and database performance.",
+    personalLinks: [],
+    skills: [
+      { id: 1, value: "C#" },
+      { id: 2, value: ".NET" },
+      { id: 3, value: "React" },
+      { id: 4, value: "TypeScript" },
+      { id: 5, value: "SQL Server" },
+      { id: 1, value: "C#" },
+      { id: 2, value: ".NET" },
+      { id: 3, value: "ASP.NET MVC" },
+      { id: 4, value: "React" },
+      { id: 5, value: "TypeScript" },
+      { id: 6, value: "Angular" },
+      { id: 7, value: "JavaScript" },
+      { id: 8, value: "jQuery" },
+      { id: 9, value: "SQL" },
+      { id: 10, value: "SQL Server" },
+      { id: 11, value: "REST APIs" },
+      { id: 12, value: "API Integration" },
+      { id: 13, value: "Azure DevOps" },
+      { id: 14, value: "CI/CD" },
+      { id: 15, value: "Docker" },
+      { id: 16, value: "Unit Testing" },
+      { id: 17, value: "Integration Testing" },
+    ],
+    education: [selectedEducation],
+    experiences: selectedExperiences,
+    appearance: {
+      id: 1,
+      titleFontSize: 16,
+      sectionHeaderFontSize: 14,
+      mainBodyFontSize: 11,
+      fontFamily: "Carlito",
+      fontColor: "#1a2e5b",
+      topHeaderAlignment: "left",
+      hideCertificationIssuer: false,
+    },
+  },
+  aiAnalysis: {
+    score: 85,
+    summary:
+      "The candidate's experience aligns well with this full-stack software engineering role.",
+    strengths: [
+      "Experience building REST APIs with C# and .NET.",
+      "React and TypeScript frontend development.",
+      "Measurable database performance improvements.",
+    ],
+    weaknesses: ["Limited evidence of cloud deployment experience."],
+  },
+  jobPosting: {
+    id: "demo-job",
+    companyName: "Example Technologies",
+    jobTitle: "Full Stack Software Engineer",
+    location: "Minneapolis, MN",
+    workStyle: "hybrid",
+    salaryMin: null,
+    salaryMax: null,
+    salary: null,
+    salaryPeriod: null,
+    salaryCurrency: null,
+  },
+  applicationTracking: {
+    status: "interested",
+    generated: "2026-11-01T00:00:00Z",
+    applied: null,
+    interviewed: null,
+    offerReceived: null,
+    offerAccepted: null,
+    rejected: null,
+  },
+  aiMetaData: {
+    inputTokens: 0,
+    outputTokens: 0,
+    totalTokens: 0,
+    estimatedCost: 0,
+  },
+};
+
+export const DEMO_DATA: ResumeEditorDemoData = {
+  resumeDetails: DEMO_RESUME_DETAILS,
+  availableEducation: DEMO_LIBRARY_EDUCATION,
+  availableLibraryExperiences: DEMO_LIBRARY_EXPERIENCES,
+};

@@ -1,35 +1,73 @@
 import { createContext, useContext, type ReactNode } from "react";
-
-import { useResumePersistence } from "../hooks/useResumePersistence";
+import { useUpdateResume } from "@/hooks/useUpdateResume";
+import { useResumeEditorData } from "./ResumeEditorDataContext";
+import {
+  useResumePersistence,
+  type PersistResume,
+} from "../hooks/useResumePersistence";
 import { useResumePdf } from "../hooks/useResumePdf";
+import { mapResumeToRequest } from "../mappers/mapResumeToRequest";
 
 type ResumeEditorPersistenceContextValue = {
   persistence: ReturnType<typeof useResumePersistence>;
-  pdf: ReturnType<typeof useResumePdf>;
+  pdf: ReturnType<typeof useResumePdf> | null;
 };
 
 const ResumeEditorPersistenceContext =
   createContext<ResumeEditorPersistenceContextValue | null>(null);
 
-type ResumeEditorPersistenceProviderProps = {
-  children: ReactNode;
+type ProviderProps = { children: ReactNode };
+
+const ApiResumeEditorPersistenceProvider = ({ children }: ProviderProps) => {
+  const { resumeId } = useResumeEditorData();
+  const updateResumeMutation = useUpdateResume(resumeId);
+
+  const persistence = useResumePersistence(async (values) => {
+    const updatedDetails = await updateResumeMutation.mutateAsync(values);
+
+    return {
+      formData: mapResumeToRequest(updatedDetails.resume),
+      savedResume: updatedDetails.resume,
+    };
+  });
+
+  const pdf = useResumePdf();
+
+  return (
+    <ResumeEditorPersistenceContext.Provider value={{ persistence, pdf }}>
+      {children}
+    </ResumeEditorPersistenceContext.Provider>
+  );
+};
+
+// A demo saves form snapshots, not server-side resume entities.
+const persistDemo: PersistResume = async (values) => ({
+  formData: structuredClone(values),
+});
+
+const DemoResumeEditorPersistenceProvider = ({ children }: ProviderProps) => {
+  const persistence = useResumePersistence(persistDemo);
+
+  return (
+    <ResumeEditorPersistenceContext.Provider value={{ persistence, pdf: null }}>
+      {children}
+    </ResumeEditorPersistenceContext.Provider>
+  );
 };
 
 export const ResumeEditorPersistenceProvider = ({
   children,
-}: ResumeEditorPersistenceProviderProps) => {
-  const persistence = useResumePersistence();
-  const pdf = useResumePdf();
+}: ProviderProps) => {
+  const { mode } = useResumeEditorData();
 
-  return (
-    <ResumeEditorPersistenceContext.Provider
-      value={{
-        persistence,
-        pdf,
-      }}
-    >
+  return mode === "demo" ? (
+    <DemoResumeEditorPersistenceProvider>
       {children}
-    </ResumeEditorPersistenceContext.Provider>
+    </DemoResumeEditorPersistenceProvider>
+  ) : (
+    <ApiResumeEditorPersistenceProvider>
+      {children}
+    </ApiResumeEditorPersistenceProvider>
   );
 };
 

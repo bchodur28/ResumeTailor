@@ -8,7 +8,7 @@ import FontSizeDropdown from "./dropdowns/FontSizeDropdown";
 
 const ResumeEditorToolbar = () => {
   return (
-    <div className="flex justify-center gap-4 w-full">
+    <div className="flex justify-center-safe gap-4 w-full">
       <ButtonContainer hasStyle={true} isRelative={true} align="space-between">
         <AddEducationDropdown />
 

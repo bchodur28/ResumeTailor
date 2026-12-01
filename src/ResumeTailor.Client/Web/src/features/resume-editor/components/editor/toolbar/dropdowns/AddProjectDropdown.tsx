@@ -21,6 +21,7 @@ const AddProjectDropdown = () => {
       iconComponent={() => <Folder2Open size={20} />}
       styleType="filter"
       labelSlideOut
+      hideIconOnMobile
     >
       <DropdownActions
         actions={availableProjects.map((project) => ({

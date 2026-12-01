@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 type ScaledResumePreviewProps = {
   children: ReactNode;
@@ -51,11 +57,15 @@ const ScaledResumePreview = ({
       >
         <div
           ref={contentRef}
-          style={{
-            width: documentWidth,
-            transform: `scale(${scale})`,
-            transformOrigin: "top left",
-          }}
+          style={
+            {
+              width: documentWidth,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left",
+              "--resume-scale": scale,
+              "--resume-inverse-scale": scale > 0 ? 1 / scale : 1,
+            } as CSSProperties
+          }
         >
           {children}
         </div>

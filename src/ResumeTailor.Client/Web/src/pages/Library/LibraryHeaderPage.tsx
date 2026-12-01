@@ -17,6 +17,8 @@ import ControllerView from "../../components/forms/ControllerView";
 import { dateFormatOptions } from "../../models/common/DateFormat";
 import TextAreaView from "../../components/forms/TextAreaView";
 import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
+import Text from "@/components/ui/typography/Text";
+import Heading from "@/components/ui/typography/Heading";
 
 const LibraryHeaderPage = () => {
   const { getAccessTokenSilently } = useAuth0();
@@ -51,6 +53,7 @@ const LibraryHeaderPage = () => {
 
     reset({
       email: account.email,
+      phoneNumber: account.phoneNumber,
       displayName: account.displayName,
       location: account.location,
       dateFormat: account.dateFormat,
@@ -116,6 +119,7 @@ const LibraryHeaderPage = () => {
   const onSubmitAccount = (data: AccountEditForm) => {
     const request: AccountRequest = {
       email: data.email,
+      phoneNumber: data.phoneNumber,
       displayName: data.displayName,
       location: data.location,
       dateFormat: data.dateFormat,
@@ -151,12 +155,12 @@ const LibraryHeaderPage = () => {
 
   return (
     <div className="flex flex-col gap-4 items-center w-xl max-[640px]:w-full">
-      <h1 className="text-2xl font-bold">Header Library</h1>
-      <p className=" text-gray-600">
+      <Heading variant="page">Header Library</Heading>
+      <Text variant="description">
         Add and manage your header information. This is the information that
         will be displayed at the top of your resume. AI can be used to pick
         additional titles for you, if selected on the generated page.
-      </p>
+      </Text>
       <Card className="w-xl max-[640px]:w-full">
         {isDirty && (
           <div className="mb-2">
@@ -186,6 +190,26 @@ const LibraryHeaderPage = () => {
                   className={`flex flex-col ${isEditingAccount ? "gap-4" : "gap-0.5"}`}
                 >
                   <InputView
+                    id="displayName"
+                    label="Display Name"
+                    isInput={isEditingAccount}
+                    valueToDisplay={watchAccount.displayName}
+                    registration={registerAccount("displayName", {
+                      required: "This field is required.",
+                    })}
+                    error={errors.displayName?.message}
+                  />
+                  <InputView
+                    id="phoneNumber"
+                    label="Phone Number"
+                    isInput={isEditingAccount}
+                    valueToDisplay={watchAccount.phoneNumber}
+                    registration={registerAccount("phoneNumber", {
+                      required: "This field is required.",
+                    })}
+                    error={errors.phoneNumber?.message}
+                  />
+                  <InputView
                     id="email"
                     label="Email"
                     isInput={isEditingAccount}
@@ -198,16 +222,7 @@ const LibraryHeaderPage = () => {
                     })}
                     error={errors.email?.message}
                   />
-                  <InputView
-                    id="displayName"
-                    label="Display Name"
-                    isInput={isEditingAccount}
-                    valueToDisplay={watchAccount.displayName}
-                    registration={registerAccount("displayName", {
-                      required: "This field is required.",
-                    })}
-                    error={errors.displayName?.message}
-                  />
+
                   <InputView
                     id="location"
                     label="Location"

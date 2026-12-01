@@ -1,6 +1,6 @@
 import { useResumeEditorActions } from "@/features/resume-editor/contexts/ResumeEditorActionsContext";
 import { useResumeEditorInteraction } from "@/features/resume-editor/contexts/ResumeEditorInteractionContext";
-import { useDateFormat } from "@/hooks/useDateFormat";
+import { useResumeEditorDateFormat } from "@/features/resume-editor/hooks/selectors/useResumeEditorDateFormat";
 import type { ResolvedEducation } from "@/models/education/ResolvedEducation";
 import { Trash3, ArrowLeftRight } from "react-bootstrap-icons";
 import EditableInnerSection from "../parts/EditableInnerSection";
@@ -12,7 +12,7 @@ type ResumeEducationSectionProps = {
 };
 
 const ResumeEducationSection = ({ education }: ResumeEducationSectionProps) => {
-  const { formatDate } = useDateFormat();
+  const { formatDate } = useResumeEditorDateFormat();
   const { closeEditor } = useResumeEditorInteraction();
 
   const {

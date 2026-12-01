@@ -17,6 +17,9 @@ import {
   Stars,
 } from "react-bootstrap-icons";
 import DemoEditExperience from "../../features/landing/components/DemoEditExperience";
+import ResumeEditorDemo from "@/features/resume-editor/demo/ResumeEditorDemo";
+import Text from "@/components/ui/typography/Text";
+import Heading from "@/components/ui/typography/Heading";
 
 type TourStep = "library" | "generate" | "editor" | "tracker";
 type DemoStatus =
@@ -52,25 +55,25 @@ const tourCopy: Record<
     eyebrow: "STEP 01 · YOUR FOUNDATION",
     title: "Build an experience library you can reuse",
     description:
-      "Save your experience, education, projects, and accomplishments once. Resumade uses this information to tailor future resumes.",
+      "Save your experience, education, projects, and accomplishments once. Liex uses this information to tailor future resumes.",
     instructions: [
       "Start with your experience details: role, organization, dates, and location.",
       "Add several specific accomplishment bullets, including results when you have them.",
       "Choose whether AI can select bullets and how many it may include.",
     ],
-    tip: "Your library should be more comprehensive than any one resume. You can select different bullets for different jobs.",
+    tip: "Your library should be more comprehensive than any one resume. You get a max of 50 bullets per experience, and AI can choose up to 10 bullets per experience.",
   },
   generate: {
     eyebrow: "STEP 02 · TAILOR TO A ROLE",
     title: "Generate from a job description",
     description:
-      "Paste the posting for the role you want. Resumade uses the description and your library to produce a starting resume.",
+      "Paste the posting for the role you want. Liex uses the description and your library to produce a starting resume.",
     instructions: [
       "Copy the job description from the posting and paste it into Generate.",
       "Choose how to handle your resume summary, if the option is available.",
       "Review the generated result rather than treating AI suggestions as final.",
     ],
-    tip: "Include the actual responsibilities and qualifications. A job title alone gives the AI less context.",
+    tip: "Include the actual responsibilities and qualifications. A job title alone gives the AI less context. Also, the AI can extract things like salary, work type (remote vs. hybrid), location, company name, and job title, so make sure to include those.",
   },
   editor: {
     eyebrow: "STEP 03 · MAKE IT YOURS",
@@ -115,7 +118,7 @@ function DemoFrame({
             <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
           </div>
           <span className="text-xs font-medium text-slate-600">
-            Resumade / {title}
+            Liex / {title}
           </span>
         </div>
         <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold primary-color-dark">
@@ -221,100 +224,9 @@ function GeneratePreview({ onContinue }: { onContinue: () => void }) {
 }
 
 function EditorPreview() {
-  const [useAlternative, setUseAlternative] = useState(false);
   return (
     <DemoFrame title="Resume Editor">
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border border-blue-200 bg-white p-2 text-[11px] font-medium text-slate-600 shadow-sm">
-            <span className="rounded-full bg-blue-50 px-3 py-1.5">
-              Title 16pt
-            </span>
-            <span className="rounded-full bg-blue-50 px-3 py-1.5">
-              Sections 14pt
-            </span>
-            <span className="rounded-full bg-blue-50 px-3 py-1.5">
-              Main 11pt
-            </span>
-          </div>
-          <div className="min-h-72 bg-white px-5 py-6 shadow-md sm:px-7">
-            <div className="text-center">
-              <h4 className="text-lg font-bold text-slate-900">Alex Morgan</h4>
-              <p className="text-xs text-slate-600">
-                Software Engineer · Minneapolis, MN
-              </p>
-              <p className="text-[10px] text-slate-500">alex@example.com</p>
-            </div>
-            <div className="mt-5">
-              <h5 className="border-b border-slate-400 pb-1 text-xs font-bold text-slate-900">
-                SKILLS
-              </h5>
-              <p className="mt-2 text-xs text-slate-600">
-                C#, .NET, React, TypeScript, SQL Server, Azure
-              </p>
-            </div>
-            <div className="mt-5">
-              <h5 className="border-b border-slate-400 pb-1 text-xs font-bold text-slate-900">
-                PROFESSIONAL EXPERIENCE
-              </h5>
-              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1 text-xs">
-                <span className="font-bold">
-                  Software Engineer · Acme Technologies
-                </span>
-                <span className="text-slate-500">2021 – Present</span>
-              </div>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-slate-700">
-                <li>Integrated external platforms through REST APIs.</li>
-                <li className="rounded-lg bg-blue-50 px-2 py-2 ring-1 ring-blue-200">
-                  {useAlternative
-                    ? "Optimized .NET APIs and SQL queries to improve application responsiveness."
-                    : "Improved query performance across backend services."}
-                </li>
-                <li>Developed and maintained reusable frontend components.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="min-w-0 space-y-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold">
-              <span>AI Match Score</span>
-              <span className="text-green-700">85 / 100</span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full w-[85%] rounded-full bg-gradient-to-r from-blue-500 to-green-500" />
-            </div>
-            <p className="mt-2 text-[11px] text-slate-500">
-              Illustrative AI analysis, not a guarantee of job fit.
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h5 className="mb-2 text-sm font-semibold text-blue-800">
-              AI alternative bullet
-            </h5>
-            <p className="text-xs leading-relaxed text-slate-600">
-              Optimized .NET APIs and SQL queries to improve application
-              responsiveness.
-            </p>
-            <button
-              type="button"
-              aria-pressed={useAlternative}
-              onClick={() => setUseAlternative((current) => !current)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100"
-            >
-              <ArrowRepeat size={14} />
-              {useAlternative ? "Use Original" : "Use Alternative"}
-            </button>
-          </div>
-          <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900">
-            <div className="mb-1 flex items-center gap-2 font-semibold">
-              <FilePdf size={15} /> Save & export
-            </div>
-            In the real editor, click <strong>Save Resume</strong> before
-            downloading your PDF.
-          </div>
-        </div>
-      </div>
+      <ResumeEditorDemo />
     </DemoFrame>
   );
 }
@@ -549,17 +461,17 @@ export default function HelpPage() {
         <div className="pointer-events-none absolute -right-40 -top-48 h-[500px] w-[500px] rounded-full bg-blue-100/50 blur-3xl" />
         <div className="pointer-events-none absolute -left-40 top-48 h-[400px] w-[400px] rounded-full bg-indigo-100/40 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-20 text-center sm:pt-24">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium primary-color">
-            <Book size={16} /> Resumade Help Center
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium primary-color-300">
+            <Book size={16} /> Liex Help Center
           </div>
           <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
             Everything you need to{" "}
-            <span className="primary-color">get started.</span>
+            <span className="primary-color-300">get started.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+          <Text variant="lead" className="mx-auto mt-6 max-w-2xl">
             Learn how to build your experience library, tailor your resume,
             refine the result, and stay on top of your applications.
-          </p>
+          </Text>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <a
               href="#walkthrough"
@@ -571,7 +483,7 @@ export default function HelpPage() {
               to="/app"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 font-semibold text-slate-700 transition-colors hover:bg-slate-50"
             >
-              Open Resumade
+              Open Liex
             </Link>
           </div>
         </div>
@@ -580,12 +492,12 @@ export default function HelpPage() {
       {/* Quick workflow overview. */}
       <section className="mx-auto max-w-6xl px-6 pb-20">
         <div className="mb-9 text-center">
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest primary-color">
+          <Text variant="eyebrow" className="mb-2">
             The workflow
-          </p>
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          </Text>
+          <Heading as="h2" variant="page">
             From your career history to your next application
-          </h2>
+          </Heading>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tourSteps.map(({ id, number, title, icon: Icon }) => (
@@ -598,20 +510,22 @@ export default function HelpPage() {
                   .getElementById("walkthrough")
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="group rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
+              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
             >
               <div className="mb-4 flex items-center justify-between">
-                <span className="rounded-xl bg-blue-50 p-3 primary-color">
+                <span className="rounded-xl bg-blue-50 p-3 primary-color-300">
                   <Icon size={22} />
                 </span>
                 <span className="text-2xl font-bold text-blue-100">
                   {number}
                 </span>
               </div>
-              <h3 className="font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <Heading as="h3" variant="subsection">
+                {title}
+              </Heading>
+              <Text variant="description" className="mt-2 md:text-base">
                 {tourCopy[id].description}
-              </p>
+              </Text>
             </button>
           ))}
         </div>
@@ -622,18 +536,22 @@ export default function HelpPage() {
         id="walkthrough"
         className="scroll-mt-5 border-y border-slate-100 bg-slate-50 py-20"
       >
-        <div className="mx-auto max-w-7xl px-6">
+        <div
+          className={`mx-auto px-6 ${
+            activeStep === "editor" ? "max-w-[1500px]" : "max-w-7xl"
+          }`}
+        >
           <div className="mx-auto mb-9 max-w-2xl text-center">
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest primary-color">
+            <Text variant="eyebrow" className="mb-2">
               Explore the app
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            </Text>
+            <Heading as="h2" variant="page">
               See how each part works
-            </h2>
-            <p className="mt-3 text-slate-600">
+            </Heading>
+            <Text variant="lead" className="mt-3">
               Try the simplified examples below. They use sample data and won't
               change your account.
-            </p>
+            </Text>
           </div>
           <div
             role="tablist"
@@ -656,36 +574,40 @@ export default function HelpPage() {
               </button>
             ))}
           </div>
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] xl:gap-12">
+          <div
+            className={`grid items-start gap-8 xl:gap-12 ${
+              activeStep === "editor"
+                ? "grid-cols-1"
+                : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]"
+            }`}
+          >
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <p className="mb-3 text-xs font-bold tracking-widest primary-color">
+              <Text variant="eyebrow" className="mb-3 md:text-base">
                 {activeCopy.eyebrow}
-              </p>
-              <h3 className="text-2xl font-bold tracking-tight text-slate-900">
+              </Text>
+              <Heading as="h3" variant="subsection">
                 {activeCopy.title}
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-slate-600">
+              </Heading>
+              <Text variant="body" className="mt-4">
                 {activeCopy.description}
-              </p>
+              </Text>
               <ol className="mt-7 space-y-5">
                 {activeCopy.instructions.map((instruction, index) => (
                   <li key={instruction} className="flex items-start gap-3">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold primary-color-dark">
                       {index + 1}
                     </span>
-                    <p className="pt-0.5 text-sm leading-relaxed text-slate-700">
+                    <Text variant="body" className="pt-0.5">
                       {instruction}
-                    </p>
+                    </Text>
                   </li>
                 ))}
               </ol>
               <div className="mt-8 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-                <div className="mb-2 flex items-center gap-2 text-sm font-semibold primary-color">
+                <div className="mb-2 flex items-center gap-2 text-sm font-semibold primary-color-300">
                   <Lightbulb size={18} /> Tip
                 </div>
-                <p className="text-sm leading-relaxed text-slate-700">
-                  {activeCopy.tip}
-                </p>
+                <Text variant="body">{activeCopy.tip}</Text>
               </div>
             </div>
             <div
@@ -705,74 +627,106 @@ export default function HelpPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-2 lg:gap-16">
+      <section className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-2 lg:gap-16 items-center">
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest primary-color">
+          <Text variant="eyebrow" className="mb-2">
             Helpful habits
-          </p>
-          <h2 className="text-3xl font-bold tracking-tight">
+          </Text>
+          <Heading as="h2" variant="page">
             Get better results from your library
-          </h2>
-          <p className="mt-4 leading-relaxed text-slate-600">
-            The quality of your source information matters. A detailed, accurate
-            library gives you more flexibility when tailoring each resume.
-          </p>
+          </Heading>
+          <Text variant="body" className="mt-4">
+            The quality of your source information matters. Liex helps automate
+            resume tailoring, while the effectiveness of your generated resume
+            depends heavily on the content you provide. While built-in
+            safeguards encourage concise and readable resumes, strong
+            accomplishments and well-written bullets are the foundation of a
+            successful resume.
+          </Text>
           <div className="mt-7 space-y-4">
             {[
-              "Write accomplishments with action, context, and measurable outcomes where possible.",
-              "Store more useful bullets than you plan to show on one resume.",
-              "Double-check AI-generated alternatives before accepting them.",
-              "Save resume edits before exporting the PDF.",
-            ].map((tip) => (
-              <div
-                key={tip}
-                className="flex items-start gap-3 text-sm leading-relaxed text-slate-700"
-              >
+              {
+                title: "Focus on accomplishments.",
+                description:
+                  "Write bullets that describe your actions, provide context, and highlight measurable outcomes whenever possible.",
+              },
+              {
+                title: "Build a comprehensive library.",
+                description:
+                  "Store more meaningful accomplishments than you would include on a single resume. This gives AI greater flexibility when tailoring your resume to different job opportunities.",
+              },
+              {
+                title: "Review AI-generated alternatives.",
+                description:
+                  "Double-check that suggested wording accurately reflects your experience before accepting it.",
+              },
+              {
+                title: "Keep bullets concise.",
+                description:
+                  "Avoid overly long bullets. If a bullet describes multiple distinct accomplishments, consider splitting it into separate bullets.",
+              },
+              {
+                title: "Prioritize quality over quantity.",
+                description:
+                  "Although Liex allows up to 10 bullets per experience on a generated resume, 3–5 is sufficient in most cases, with 6–7 being appropriate for highly relevant or extensive experience.",
+              },
+              {
+                title: "Make your summary meaningful.",
+                description:
+                  "Professional summaries are optional. A well-written summary can provide valuable context, but a generic summary may take up space better used for accomplishments.",
+              },
+              {
+                title: "Keep your library up to date.",
+                description:
+                  "Add new accomplishments as they happen rather than trying to recall them when applying for a job.",
+              },
+            ].map(({ title, description }) => (
+              <div key={title} className="flex items-start gap-3">
                 <CheckCircleFill
                   size={18}
                   className="mt-0.5 shrink-0 text-green-600"
                 />
-                {tip}
+                <Text variant="body" className="leading-relaxed">
+                  <strong>{title}</strong> {description}
+                </Text>
               </div>
             ))}
           </div>
         </div>
-        <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50 p-5 sm:p-8">
+        <div className="flex items-center rounded-2xl border border-blue-100 bg-linear-to-br from-blue-50 to-indigo-50 p-5 sm:p-8">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg sm:p-7">
             <div className="mb-5 flex items-center gap-3">
-              <div className="rounded-xl bg-blue-100 p-3 primary-color">
+              <div className="rounded-xl bg-blue-100 p-3 primary-color-300">
                 <FileEarmarkText size={23} />
               </div>
               <div>
                 <h3 className="font-bold">A strong accomplishment bullet</h3>
-                <p className="text-xs text-slate-500">
+                <Text variant="caption">
                   Specific, accurate, and easy to scan
-                </p>
+                </Text>
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <Text variant="eyebrow" className="mb-1">
                 Instead of
-              </p>
-              <p className="text-sm text-slate-600">
-                Worked on API improvements.
-              </p>
+              </Text>
+              <Text variant="body">Worked on API improvements.</Text>
             </div>
             <div className="my-3 flex justify-center primary-color-dark">
               <ArrowRight className="rotate-90" size={18} />
             </div>
             <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wider primary-color-dark">
+              <Text variant="eyebrow" className="mb-1">
                 Try
-              </p>
-              <p className="text-sm text-slate-800">
+              </Text>
+              <Text variant="body">
                 Reduced API response times by optimizing SQL queries and
                 removing redundant data fetching.
-              </p>
+              </Text>
             </div>
-            <p className="mt-4 text-xs text-slate-500">
+            <Text variant="caption" className="mt-4">
               Only include outcomes and metrics that you can support.
-            </p>
+            </Text>
           </div>
         </div>
       </section>
@@ -780,10 +734,12 @@ export default function HelpPage() {
       <section className="border-t border-slate-100 bg-slate-50 py-20">
         <div className="mx-auto max-w-3xl px-6">
           <div className="mb-10 text-center">
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest primary-color">
+            <Text variant="eyebrow" className="mb-2">
               Common questions
-            </p>
-            <h2 className="text-3xl font-bold">Frequently asked questions</h2>
+            </Text>
+            <Heading as="h2" variant="page">
+              Frequently asked questions
+            </Heading>
           </div>
           <div className="space-y-3">
             {faqs.map((faq) => (
@@ -798,9 +754,9 @@ export default function HelpPage() {
                     size={17}
                   />
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                <Text variant="body" className="mt-3">
                   {faq.answer}
-                </p>
+                </Text>
               </details>
             ))}
           </div>
@@ -815,15 +771,15 @@ export default function HelpPage() {
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Ready to put it into practice?
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-slate-300">
+          <Text variant="body" className="mx-auto mt-4 max-w-xl text-slate-300">
             Start with your library, then tailor a resume for your next
             opportunity.
-          </p>
+          </Text>
           <Link
             to="/app"
             className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-slate-900 transition-colors hover:bg-blue-50"
           >
-            Open Resumade <ArrowRight size={17} />
+            Open Liex <ArrowRight size={17} />
           </Link>
         </div>
       </section>

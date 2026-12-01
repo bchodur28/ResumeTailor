@@ -21,7 +21,7 @@ const ListItem = ({ content, tags, icon, borderColor }: Item) => {
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {icon && <span className="shrink-0">{icon}</span>}
 
-          <p className="min-w-0 [overflow-wrap: anywhere] font-semibold text-gray-800">
+          <p className="leading-relaxed text-sm min-w-0 [overflow-wrap: anywhere] font-medium text-gray-700 md:text-base">
             {content.replaceAll("_", " ")}
           </p>
         </div>
