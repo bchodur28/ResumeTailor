@@ -61,7 +61,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="flex items-end box-shadow sticky top-0 z-300">
+    <header className="bg-white flex items-end box-shadow sticky top-0 z-300">
       <div className="flex items-end h-15 justify-between mx-auto px-4 lg:px-0 w-10/12 max-[1800px]:w-11/12">
         <Link to="/" className="flex flex-col self-center">
           <span className="primary-color-200 text-3xl font-bold leading-none">
