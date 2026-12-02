@@ -123,11 +123,7 @@ body {
   background-color: hsl(0, 0%, 98%);
 }
 
-.root-nav{
-  background: hsl(0, 0%, 100%);
-  padding: 12px 0;
-  /* box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); */
-}
+
 
 .resume-preview{
   width: 8.5in;

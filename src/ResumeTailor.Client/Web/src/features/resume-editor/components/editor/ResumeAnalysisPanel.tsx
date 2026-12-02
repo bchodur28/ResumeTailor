@@ -27,7 +27,9 @@ const ResumeAnalysisPanel = () => {
           AI Summary
         </Heading>
 
-        <Text variant="description">{aiAnalysis?.summary}</Text>
+        <Text variant="body" className="leading-relaxed">
+          {aiAnalysis?.summary}
+        </Text>
       </Card>
 
       <Card className="w-full">

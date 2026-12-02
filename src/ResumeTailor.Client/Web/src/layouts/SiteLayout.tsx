@@ -11,7 +11,7 @@ const SiteLayout = () => {
       </main>
 
       <footer className="border-t border-gray-200 p-6 text-center text-sm text-gray-500">
-        © {new Date().getFullYear()} Liex
+        © {new Date().getFullYear()} LiEx
       </footer>
     </div>
   );

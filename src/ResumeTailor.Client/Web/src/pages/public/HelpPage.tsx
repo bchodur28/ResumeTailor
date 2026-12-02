@@ -53,7 +53,7 @@ const tourCopy: Record<
     eyebrow: "STEP 01 · YOUR FOUNDATION",
     title: "Build an experience library you can reuse",
     description:
-      "Save your experience, education, projects, and accomplishments once. Liex uses this information to tailor future resumes.",
+      "Save your experience, education, projects, and accomplishments once. LiEx uses this information to tailor future resumes.",
     instructions: [
       "Start with your experience details: role, organization, dates, and location.",
       "Add several specific accomplishment bullets, including results when you have them.",
@@ -65,7 +65,7 @@ const tourCopy: Record<
     eyebrow: "STEP 02 · TAILOR TO A ROLE",
     title: "Generate from a job description",
     description:
-      "Paste the posting for the role you want. Liex uses the description and your library to produce a starting resume.",
+      "Paste the posting for the role you want. LiEx uses the description and your library to produce a starting resume.",
     instructions: [
       "Copy the job description from the posting and paste it into Generate.",
       "Choose how to handle your resume summary, if the option is available.",
@@ -116,7 +116,7 @@ function DemoFrame({
             <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
           </div>
           <span className="text-xs font-medium text-slate-600">
-            Liex / {title}
+            LiEx / {title}
           </span>
         </div>
         <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold primary-color-dark">
@@ -460,7 +460,7 @@ export default function HelpPage() {
         <div className="pointer-events-none absolute -left-40 top-48 h-[400px] w-[400px] rounded-full bg-indigo-100/40 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-20 text-center sm:pt-24">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium primary-color-300">
-            <Book size={16} /> Liex Help Center
+            <Book size={16} /> LiEx Help Center
           </div>
           <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
             Everything you need to{" "}
@@ -481,7 +481,7 @@ export default function HelpPage() {
               to="/app"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 font-semibold text-slate-700 transition-colors hover:bg-slate-50"
             >
-              Open Liex
+              Open LiEx
             </Link>
           </div>
         </div>
@@ -634,7 +634,7 @@ export default function HelpPage() {
             Get better results from your library
           </Heading>
           <Text variant="body" className="mt-4">
-            The quality of your source information matters. Liex helps automate
+            The quality of your source information matters. LiEx helps automate
             resume tailoring, while the effectiveness of your generated resume
             depends heavily on the content you provide. While built-in
             safeguards encourage concise and readable resumes, strong
@@ -666,7 +666,7 @@ export default function HelpPage() {
               {
                 title: "Prioritize quality over quantity.",
                 description:
-                  "Although Liex allows up to 10 bullets per experience on a generated resume, 3–5 is sufficient in most cases, with 6–7 being appropriate for highly relevant or extensive experience.",
+                  "Although LiEx allows up to 10 bullets per experience on a generated resume, 3–5 is sufficient in most cases, with 6–7 being appropriate for highly relevant or extensive experience.",
               },
               {
                 title: "Make your summary meaningful.",
@@ -777,7 +777,7 @@ export default function HelpPage() {
             to="/app"
             className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-slate-900 transition-colors hover:bg-blue-50"
           >
-            Open Liex <ArrowRight size={17} />
+            Open LiEx <ArrowRight size={17} />
           </Link>
         </div>
       </section>

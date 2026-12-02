@@ -20,7 +20,7 @@ const features = [
     icon: Book,
     title: "Build Your Experience Library",
     description:
-      "Your career is more than a two-page resume. Store all your experiences, projects, and accomplishments in one place, giving Liex a rich collection of bullet points to choose from when tailoring each resume.",
+      "Your career is more than a two-page resume. Store all your experiences, projects, and accomplishments in one place, giving LiEx a rich collection of bullet points to choose from when tailoring each resume.",
   },
   {
     icon: Stars,
@@ -53,7 +53,7 @@ const steps = [
     number: "02",
     title: "Generate a Tailored Resume",
     description:
-      "Paste a job description and let Liex select your most relevant experience and bullet points, while keeping your original accomplishments intact.",
+      "Paste a job description and let LiEx select your most relevant experience and bullet points, while keeping your original accomplishments intact.",
   },
   {
     number: "03",
@@ -167,7 +167,7 @@ const LandingPage = () => {
                 <span className="h-3 w-3 rounded-full bg-yellow-300" />
                 <span className="h-3 w-3 rounded-full bg-green-300" />
                 <span className="ml-4 text-xs font-medium text-slate-400">
-                  Liex / Resume Editor
+                  LiEx / Resume Editor
                 </span>
               </div>
 
@@ -400,7 +400,7 @@ const LandingPage = () => {
               More time applying.
             </Heading>
             <Text variant="lead" className="mt-5">
-              From organizing your experience to tracking applications, Liex
+              From organizing your experience to tracking applications, LiEx
               helps simplify the resume-building process.
             </Text>
           </div>
@@ -513,7 +513,7 @@ const LandingPage = () => {
             </Text>
 
             <Text variant="body" className="mt-4">
-              Liex keeps your original accomplishments in one reusable library,
+              LiEx keeps your original accomplishments in one reusable library,
               helping you select and present relevant experience without
               starting from scratch.
             </Text>

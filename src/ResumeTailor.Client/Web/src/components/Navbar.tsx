@@ -14,12 +14,15 @@ import ProfileMenu from "./ProfileMenu";
 import { useAccount } from "../contexts/AccountContext";
 import Button from "./ui/buttons/Button";
 
-const navItems = [
+const appNavItems = [
   { to: "/app/generate", label: "Generate", Icon: Openai },
   { to: "/app", label: "Tracker", Icon: CardList },
   { to: "/app/library", label: "Library", Icon: Book },
-  { to: "/help", label: "Help", Icon: Lightbulb },
 ];
+
+const publicNavItems = [{ to: "/help", label: "Help", Icon: Lightbulb }];
+
+const navItems = [...appNavItems, ...publicNavItems];
 
 const Navbar = () => {
   const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0();
@@ -58,10 +61,16 @@ const Navbar = () => {
   };
 
   return (
-    <header className="root-nav box-shadow sticky top-0 z-300">
+    <header className="flex items-end h-15 box-shadow sticky top-0 z-300">
       <div className="flex items-center justify-between mx-auto px-4 lg:px-0 w-10/12 max-[1800px]:w-11/12">
-        <Link to="/" className="primary-color-200 text-2xl font-bold">
-          Li<span className="text-gray-500">ex</span>
+        <Link to="/" className="flex flex-col mb-1">
+          <span className="primary-color-200 text-3xl font-bold leading-none">
+            Li<span className="text-gray-500">Ex</span>
+          </span>
+
+          <span className="text-xs font-medium text-slate-500 tracking-wide">
+            Library of Experience
+          </span>
         </Link>
 
         {!isLoading && (
@@ -119,7 +128,15 @@ const Navbar = () => {
               </NavLink>
             ) : !isAuthenticated ? (
               /* Logged-out navigation */
+              /* Logged-out navigation */
               <nav className="flex items-center gap-4">
+                {publicNavItems.map(({ to, label, Icon }) => (
+                  <NavLink key={to} to={to} className={getNavClass}>
+                    <Icon size={24} />
+                    {label}
+                  </NavLink>
+                ))}
+
                 <Button label="Log In" onClick={() => handleLogin()} />
                 <Button label="Sign Up" onClick={() => handleLogin(true)} />
               </nav>
