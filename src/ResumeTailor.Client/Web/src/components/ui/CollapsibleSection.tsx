@@ -19,7 +19,6 @@ type CollapsibleSectionProps = {
 
 const CollapsibleSection = ({
   title,
-  optionalMessage,
   actions,
   children,
   openByDefault,

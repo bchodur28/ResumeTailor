@@ -1,6 +1,5 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import Input from "./Input";
-import Text from "../ui/typography/Text";
 import DetailItem from "../ui/DetailItem";
 
 type InputViewProps = {
@@ -24,7 +23,6 @@ const InputView = ({
   registration,
   error,
   isValid,
-  dateFormatterFn,
 }: InputViewProps) => {
   return (
     <>

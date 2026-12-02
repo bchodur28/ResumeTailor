@@ -1,14 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRepeat,
   ArrowRight,
   Book,
   CardChecklist,
   CheckCircleFill,
   ChevronDown,
   FileEarmarkText,
-  FilePdf,
   Grid3x3Gap,
   Lightbulb,
   ListUl,

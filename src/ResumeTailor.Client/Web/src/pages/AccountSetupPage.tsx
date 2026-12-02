@@ -101,6 +101,7 @@ const AccountSetupPage = () => {
   const onSubmit = (data: AccountSetupForm) => {
     const request: AccountRequest = {
       email: data.email,
+      phoneNumber: data.phoneNumber,
       displayName: data.displayName,
       location: data.location,
       dateFormat: data.dateFormat,

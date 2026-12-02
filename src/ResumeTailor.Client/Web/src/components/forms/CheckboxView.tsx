@@ -1,6 +1,5 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import Checkbox from "./Checkbox";
-import Text from "../ui/typography/Text";
 import DetailItem from "../ui/DetailItem";
 
 type CheckboxViewProps = {
