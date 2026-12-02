@@ -1,8 +1,16 @@
 import Button from "./Button";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useDropdownContext } from "../../../contexts/DropdownContext";
 import type { ButtonProps } from "./Button";
 import { createPortal } from "react-dom";
+import {
+  useFloating,
+  autoUpdate,
+  offset,
+  flip,
+  shift,
+  size,
+} from "@floating-ui/react-dom";
 
 export type DropdownButtonProps = Omit<ButtonProps, "onClick"> & {
   children?: React.ReactNode;
@@ -26,22 +34,34 @@ const DropdownButton = ({
   const id = useId();
   const context = useDropdownContext();
 
-  const buttonRef = useRef<HTMLDivElement>(null);
-  const [buttonRect, setButtonRect] = useState<DOMRect | null>(null);
-
   const [localOpen, setLocalOpen] = useState(false);
 
   const isOpen = context ? context.openId === id : localOpen;
 
+  const { refs, floatingStyles, isPositioned } = useFloating({
+    open: isOpen,
+    placement: "bottom-start",
+    strategy: "fixed",
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      offset(4),
+      flip({ padding: 8 }),
+      shift({ padding: 8 }),
+      size({
+        padding: 8,
+        apply({ availableHeight, availableWidth, elements }) {
+          Object.assign(elements.floating.style, {
+            maxHeight: `${Math.max(0, availableHeight)}px`,
+            maxWidth: `${Math.max(0, Math.min(600, availableWidth))}px`,
+            minWidth: `${Math.max(0, Math.min(300, availableWidth))}px`,
+            overflowY: "auto",
+          });
+        },
+      }),
+    ],
+  });
+
   const toggleDropdown = () => {
-    if (!isOpen && buttonRef.current) {
-      const button = buttonRef.current.querySelector("button");
-
-      if (button) {
-        setButtonRect(button.getBoundingClientRect());
-      }
-    }
-
     if (context) {
       context.toggle(id);
     } else {
@@ -56,14 +76,15 @@ const DropdownButton = ({
       setLocalOpen(false);
     }
   };
+
   return (
     <div
-      ref={buttonRef}
+      ref={refs.setReference}
       className={`
         dropdown-btn-container
         ${positionRelativeTo === "container" ? "dropdown-btn-container--parent-width" : ""}
         ${grow ? "dropdown-btn-container--grow" : ""}
-  `}
+      `}
     >
       <Button
         label={label}
@@ -77,10 +98,11 @@ const DropdownButton = ({
         hideIconOnMobile={hideIconOnMobile}
         grow={grow}
       />
+
       {isOpen &&
-        buttonRect &&
         createPortal(
           <div
+            ref={refs.setFloating}
             data-dropdown-id={id}
             className="dropdown-container dropdown-container--portal"
             onClick={() => {
@@ -88,12 +110,10 @@ const DropdownButton = ({
                 closeDropdown();
               }
             }}
-            style={
-              {
-                top: buttonRect.bottom,
-                "--dropdown-left": `${buttonRect.left}px`,
-              } as React.CSSProperties
-            }
+            style={{
+              ...floatingStyles,
+              visibility: isPositioned ? "visible" : "hidden",
+            }}
           >
             {children}
           </div>,

@@ -127,6 +127,7 @@ const EditableBullet = ({
               label="Delete"
               styleType="filter"
               labelSlideOut={true}
+              hideIconOnMobile
               iconComponent={() => (
                 <Trash3 size={20} className="danger-color" />
               )}
@@ -141,6 +142,7 @@ const EditableBullet = ({
               iconComponent={() => <ArrowLeftRight size={20} />}
               styleType="filter"
               labelSlideOut={true}
+              hideIconOnMobile
               onClick={() => setIsReplaceOpen((prev) => !prev)}
             />
 
@@ -153,6 +155,7 @@ const EditableBullet = ({
                 onClick={() => handleBulletSwapWithAlternative()}
                 styleType="filter"
                 labelSlideOut={true}
+                hideIconOnMobile
               />
             )}
 
@@ -163,6 +166,7 @@ const EditableBullet = ({
                 onClick={onBulletMoveUp}
                 styleType="filter"
                 labelSlideOut={true}
+                hideIconOnMobile
               />
             )}
 
@@ -173,6 +177,7 @@ const EditableBullet = ({
                 onClick={onBulletMoveDown}
                 styleType="filter"
                 labelSlideOut={true}
+                hideIconOnMobile
               />
             )}
           </ButtonContainer>

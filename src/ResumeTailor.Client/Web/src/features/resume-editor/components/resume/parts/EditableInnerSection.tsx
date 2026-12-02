@@ -88,6 +88,7 @@ const EditableInnerSection = ({
                 iconComponent={action.icon}
                 styleType="filter"
                 labelSlideOut={true}
+                hideIconOnMobile
                 onClick={() => {
                   if (action.additionalActions) {
                     setOpenDropdown((prev) =>
