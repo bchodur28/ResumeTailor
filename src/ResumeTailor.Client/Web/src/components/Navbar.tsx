@@ -61,9 +61,9 @@ const Navbar = () => {
   };
 
   return (
-    <header className="flex items-end h-15 box-shadow sticky top-0 z-300">
-      <div className="flex items-center justify-between mx-auto px-4 lg:px-0 w-10/12 max-[1800px]:w-11/12">
-        <Link to="/" className="flex flex-col mb-1">
+    <header className="flex items-end box-shadow sticky top-0 z-300">
+      <div className="flex items-end h-15 justify-between mx-auto px-4 lg:px-0 w-10/12 max-[1800px]:w-11/12">
+        <Link to="/" className="flex flex-col self-center">
           <span className="primary-color-200 text-3xl font-bold leading-none">
             Li<span className="text-gray-500">Ex</span>
           </span>
@@ -78,7 +78,7 @@ const Navbar = () => {
             {showAppNav ? (
               <>
                 {/* Desktop navigation */}
-                <nav className="hidden lg:flex relative gap-4">
+                <nav className="hidden lg:flex relative gap-4 h-full">
                   {navItems.map(({ to, label, Icon }) => (
                     <NavLink
                       key={to}
@@ -94,7 +94,7 @@ const Navbar = () => {
                   <button
                     type="button"
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="profile-btn"
+                    className="profile-btn self-center"
                   >
                     <PersonCircle size={24} />
                     Me
@@ -106,7 +106,7 @@ const Navbar = () => {
                 {/* Mobile toggle */}
                 <button
                   type="button"
-                  className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
+                  className="lg:hidden p-2 rounded-lg hover:bg-gray-100 self-center"
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                   aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                   aria-expanded={isMobileMenuOpen}
@@ -129,16 +129,17 @@ const Navbar = () => {
             ) : !isAuthenticated ? (
               /* Logged-out navigation */
               /* Logged-out navigation */
-              <nav className="flex items-center gap-4">
+              <nav className="flex items-end gap-4 h-full">
                 {publicNavItems.map(({ to, label, Icon }) => (
                   <NavLink key={to} to={to} className={getNavClass}>
                     <Icon size={24} />
                     {label}
                   </NavLink>
                 ))}
-
-                <Button label="Log In" onClick={() => handleLogin()} />
-                <Button label="Sign Up" onClick={() => handleLogin(true)} />
+                <div className="flex gap-2 self-center">
+                  <Button label="Log In" onClick={() => handleLogin()} />
+                  <Button label="Sign Up" onClick={() => handleLogin(true)} />
+                </div>
               </nav>
             ) : null}
           </>
@@ -186,7 +187,7 @@ const Navbar = () => {
                 setIsMobileMenuOpen(false);
                 setIsProfileOpen(true);
               }}
-              className="profile-btn"
+              className="profile-btn self-center"
             >
               <PersonCircle size={24} />
               Me
