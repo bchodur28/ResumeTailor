@@ -1,3 +1,4 @@
+import { apiFetch } from "./apiClient.ts";
 import type { EducationRequest } from "./contracts/education/EducationRequest.ts";
 import type { LibraryEducationResponse } from "./contracts/education/LibraryEducationResponse.ts";
 
@@ -7,7 +8,7 @@ export const getEducation = async (
   token: string,
   archived: boolean,
 ): Promise<LibraryEducationResponse[]> => {
-  const response = await fetch(`${educationUrl}?archived=${archived}`, {
+  const response = await apiFetch(`${educationUrl}?archived=${archived}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -24,7 +25,7 @@ export const createEducation = async (
   request: EducationRequest,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(educationUrl, {
+  const response = await apiFetch(educationUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -43,7 +44,7 @@ export const updateEducation = async (
   request: EducationRequest,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`${educationUrl}/${id}`, {
+  const response = await apiFetch(`${educationUrl}/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -61,7 +62,7 @@ export const deleteEducation = async (
   id: number,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`${educationUrl}/${id}`, {
+  const response = await apiFetch(`${educationUrl}/${id}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
@@ -78,7 +79,7 @@ export const archiveLibraryEducation = async (
   id: number,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`${educationUrl}/${id}/archive`, {
+  const response = await apiFetch(`${educationUrl}/${id}/archive`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -95,7 +96,7 @@ export const restoreLibraryEducation = async (
   id: number,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`${educationUrl}/${id}/restore`, {
+  const response = await apiFetch(`${educationUrl}/${id}/restore`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,

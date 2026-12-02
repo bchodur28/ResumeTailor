@@ -1,6 +1,7 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { useQuery } from "@tanstack/react-query";
 import type { AiUsageRecord } from "../types/admin";
+import { apiFetch } from "@/api/apiClient";
 
 export const useAdminAiUsage = (from: string, to: string) => {
   const { getAccessTokenSilently } = useAuth0();
@@ -27,12 +28,15 @@ export const useAdminAiUsage = (from: string, to: string) => {
         to: toDate.toISOString(),
       });
 
-      const response = await fetch(`/api/admin/analytics/ai-usage?${params}`, {
-        signal,
-        headers: {
-          Authorization: `Bearer ${token}`,
+      const response = await apiFetch(
+        `/api/admin/analytics/ai-usage?${params}`,
+        {
+          signal,
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      });
+      );
 
       if (response.status === 403) {
         throw new Error("You do not have administrator access.");

@@ -5,6 +5,7 @@ import type { GenerateResumeRequest } from "./contracts/GenerateResumeRequest";
 import type { UpdateResumeRequest } from "./contracts/resumes/UpdateResumeRequest";
 import type { ApplicationStatusValue } from "../models/resumes/ApplicationStatus";
 import type { PagedResult } from "../models/common/PagedResult";
+import { apiFetch } from "./apiClient";
 
 const resumeUrl = "/api/resumes/";
 
@@ -13,7 +14,7 @@ export const generateResume = async (
   request: GenerateResumeRequest,
   token: string,
 ): Promise<number> => {
-  const response = await fetch(`${resumeUrl}${accountId}/generate`, {
+  const response = await apiFetch(`${resumeUrl}${accountId}/generate`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -33,7 +34,7 @@ export const getResumePdf = async (
   resumeId: number,
   token: string,
 ): Promise<Blob> => {
-  const response = await fetch(`${resumeUrl}${resumeId}/pdf`, {
+  const response = await apiFetch(`${resumeUrl}${resumeId}/pdf`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -51,7 +52,7 @@ export const getResumeDetails = async (
   resumeId: number,
   token: string,
 ): Promise<ResumeDetailsResponse> => {
-  const response = await fetch(`${resumeUrl}${resumeId}`, {
+  const response = await apiFetch(`${resumeUrl}${resumeId}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -83,7 +84,7 @@ export const getResumeSummaries = async (
     params.append("statuses", status);
   });
 
-  const response = await fetch(`${resumeUrl}?${params.toString()}`, {
+  const response = await apiFetch(`${resumeUrl}?${params.toString()}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -102,14 +103,17 @@ export const updateResumeApplicationTracking = async (
   status: ApplicationStatusValue,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`${resumeUrl}${resumeId}/application-tracking`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+  const response = await apiFetch(
+    `${resumeUrl}${resumeId}/application-tracking`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(status),
     },
-    body: JSON.stringify(status),
-  });
+  );
 
   if (!response.ok) {
     throw new Error("Failed to update resume application tracking status");
@@ -121,7 +125,7 @@ export const updateResume = async (
   resume: UpdateResumeRequest,
   token: string,
 ): Promise<ResumeDetailsResponse> => {
-  const response = await fetch(`${resumeUrl}${id}`, {
+  const response = await apiFetch(`${resumeUrl}${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",

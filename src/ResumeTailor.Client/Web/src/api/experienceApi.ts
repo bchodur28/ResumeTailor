@@ -16,7 +16,7 @@ const bulletUrl = "/api/experience/me/bullets";
 export const getCompanies = async (
   token: string,
 ): Promise<CompanyResponse[]> => {
-  const response = await fetch(companyUrl, {
+  const response = await apiFetch(companyUrl, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -33,7 +33,7 @@ export const createCompanies = async (
   request: CompanyRequest[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(companyUrl, {
+  const response = await apiFetch(companyUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -51,7 +51,7 @@ export const updateCompanies = async (
   request: CompanyRequest[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(companyUrl, {
+  const response = await apiFetch(companyUrl, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -69,7 +69,7 @@ export const deleteCompanies = async (
   ids: number[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(companyUrl, {
+  const response = await apiFetch(companyUrl, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
@@ -87,7 +87,7 @@ export const deleteCompanies = async (
 export const getProjects = async (
   token: string,
 ): Promise<ProjectResponse[]> => {
-  const response = await fetch(projectUrl, {
+  const response = await apiFetch(projectUrl, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -104,7 +104,7 @@ export const createProjects = async (
   request: ProjectRequest[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(projectUrl, {
+  const response = await apiFetch(projectUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -122,7 +122,7 @@ export const updateProjects = async (
   request: ProjectRequest[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(projectUrl, {
+  const response = await apiFetch(projectUrl, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -140,7 +140,7 @@ export const deleteProjects = async (
   ids: number[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(projectUrl, {
+  const response = await apiFetch(projectUrl, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
@@ -158,7 +158,7 @@ export const deleteProjects = async (
 export const getCompanyBullets = async (
   token: string,
 ): Promise<CompanyBulletsResponse[]> => {
-  const response = await fetch(bulletUrl, {
+  const response = await apiFetch(bulletUrl, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -175,7 +175,7 @@ export const createBullets = async (
   request: BulletRequest[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(bulletUrl, {
+  const response = await apiFetch(bulletUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -193,7 +193,7 @@ export const updateBullets = async (
   request: BulletRequest[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(bulletUrl, {
+  const response = await apiFetch(bulletUrl, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -211,7 +211,7 @@ export const deleteBullets = async (
   request: BulletDeleteRequest[],
   token: string,
 ): Promise<void> => {
-  const response = await fetch(bulletUrl, {
+  const response = await apiFetch(bulletUrl, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
@@ -229,7 +229,7 @@ export const deleteBullets = async (
 export const getExperiences = async (
   token: string,
 ): Promise<LibraryExperienceResponse[]> => {
-  const response = await fetch("/api/experiences", {
+  const response = await apiFetch("/api/experiences", {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -246,7 +246,7 @@ export const getLibraryExperienceListItems = async (
   token: string,
   archived: boolean = false,
 ): Promise<LibraryExperienceListItemResponse[]> => {
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/experiences/list-items?archived=${archived}`,
     {
       method: "GET",
@@ -266,7 +266,7 @@ export const getLibraryExperience = async (
   id: number,
   token: string,
 ): Promise<LibraryExperienceResponse> => {
-  const response = await fetch(`/api/experiences/${id}`, {
+  const response = await apiFetch(`/api/experiences/${id}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -280,12 +280,13 @@ export const getLibraryExperience = async (
 };
 
 import type { LibraryExperienceRequest } from "./contracts/library/LibraryExperienceRequest";
+import { apiFetch } from "./apiClient.ts";
 
 export const createLibraryExperience = async (
   request: LibraryExperienceRequest,
   token: string,
 ): Promise<number> => {
-  const response = await fetch("/api/experiences", {
+  const response = await apiFetch("/api/experiences", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -306,7 +307,7 @@ export const updateLibraryExperience = async (
   request: LibraryExperienceRequest,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`/api/experiences/${experienceId}`, {
+  const response = await apiFetch(`/api/experiences/${experienceId}`, {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -324,7 +325,7 @@ export const deleteLibraryExperience = async (
   id: number,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`/api/experiences/${id}`, {
+  const response = await apiFetch(`/api/experiences/${id}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -340,7 +341,7 @@ export const archiveLibraryExperience = async (
   id: number,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`/api/experiences/${id}/archive`, {
+  const response = await apiFetch(`/api/experiences/${id}/archive`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -357,7 +358,7 @@ export const restoreLibraryExperience = async (
   id: number,
   token: string,
 ): Promise<void> => {
-  const response = await fetch(`/api/experiences/${id}/restore`, {
+  const response = await apiFetch(`/api/experiences/${id}/restore`, {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,

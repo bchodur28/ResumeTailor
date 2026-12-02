@@ -1,8 +1,9 @@
+import { apiFetch } from "./apiClient";
 import type { AccountRequest } from "./contracts/accounts/AccountRequest";
 import type { AccountResponse } from "./contracts/accounts/AccountResponse";
 
 export const createAccount = async (request: AccountRequest, token: string) => {
-  const response = await fetch("/api/accounts", {
+  const response = await apiFetch("/api/accounts", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -21,12 +22,11 @@ export const createAccount = async (request: AccountRequest, token: string) => {
 export const getAccount = async (
   token: string,
 ): Promise<AccountResponse | null> => {
-  const response = await fetch("/api/accounts/me", {
+  const response = await apiFetch("/api/accounts/me", {
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
-  console.log("TOKEN", token);
   if (response.status === 404) {
     return null;
   }
@@ -42,7 +42,7 @@ export const updateAccountAsync = async (
   request: AccountRequest,
   token: string,
 ) => {
-  const response = await fetch("/api/accounts/me", {
+  const response = await apiFetch("/api/accounts/me", {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
