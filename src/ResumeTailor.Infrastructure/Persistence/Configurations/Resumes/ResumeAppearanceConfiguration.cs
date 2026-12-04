@@ -39,6 +39,9 @@ internal class ResumeAppearanceConfiguration : IEntityTypeConfiguration<ResumeAp
 
         builder.Property(x => x.HideCertificationIssuer)
             .IsRequired();
+
+        builder.Property(x => x.ShowMainSummary)
+            .IsRequired();
     }
 }
 

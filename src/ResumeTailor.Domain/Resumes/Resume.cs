@@ -61,13 +61,14 @@ public class Resume : Entity
         AiMetaData = aiMetaData;
         JobPosting = jobPosting;
         ApplicationTracking = ResumeApplicationTracking.CreateDefault();
-        Appearance = ResumeAppearance.CreateDefault();
+        Appearance = ResumeAppearance.CreateDefault(showMainSummary:(resumeSummaryVersion is not null) || (aiSummaryVersion is not null));
         AiScoreStaleness = AiScoreStaleness.None;
     }
 
-    public void Update(string name)
+    public void Update(string name, string? summary)
     {
         Name = name;
+        ResumeSummaryVersion = summary;
         MarkUpdated();
     }
 

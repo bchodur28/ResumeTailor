@@ -10,7 +10,7 @@ public sealed class ResumeUpdater : IResumeUpdater
 {
     public void Update(Resume resume, UpdateResumeRequest request)
     {
-        resume.Update(request.Name);
+        resume.Update(request.Name, request.Summary);
         UpdateAppearance(request, resume);
 
         UpdateEducationSelections(resume, request.Education);
@@ -26,7 +26,8 @@ public sealed class ResumeUpdater : IResumeUpdater
                     fontFamily: request.Appearance.FontFamily,
                     fontColor: request.Appearance.FontColor,
                     topHeaderAlignment: request.Appearance.TopHeaderAlignment,
-                    hideCertificationIssuer: request.Appearance.HideCertificationIssuer);
+                    hideCertificationIssuer: request.Appearance.HideCertificationIssuer,
+                    showMainSummary: request.Appearance.ShowMainSummary);
     }
 
 

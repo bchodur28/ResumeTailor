@@ -5,6 +5,7 @@ export const mapResumeToRequest = (
   resume: ResumeResponse,
 ): UpdateResumeRequest => ({
   name: resume.resumeName ?? "",
+  summary: resume.resumeSummaryVersion?.trim() ?? null,
 
   education: resume.education.map((education, index) => ({
     id: education.id,

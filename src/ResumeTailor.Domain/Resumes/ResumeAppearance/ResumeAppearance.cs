@@ -12,6 +12,7 @@ public sealed class ResumeAppearance : Entity
     public string FontColor { get; private set; } = "#1a2e5b";
     public AlignmentType TopHeaderAlignment { get; private set; } = AlignmentType.Center;
     public bool HideCertificationIssuer { get; private set; }
+    public bool ShowMainSummary { get; private set; }
 
     public ResumeAppearance(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer)
     {
@@ -24,12 +25,18 @@ public sealed class ResumeAppearance : Entity
         HideCertificationIssuer = hideCertificationIssuer;
     }
 
-    public static ResumeAppearance CreateDefault()
+    public static ResumeAppearance CreateDefault(bool showMainSummary)
     {
-        return new ResumeAppearance(18, 14, 10, "Carlito, sans-serif", "#1a2e5b", AlignmentType.Center, false);
+        var appearance = new ResumeAppearance(18, 14, 10, "Carlito, sans-serif", "#1a2e5b", AlignmentType.Center, false)
+        {
+            ShowMainSummary = showMainSummary
+        };
+
+
+        return appearance;
     }
 
-    public void Update(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer)
+    public void Update(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer, bool showMainSummary)
     {
         TitleFontSize = titleFontSize;
         SectionHeaderFontSize = sectionHeaderFontSize;
@@ -38,6 +45,7 @@ public sealed class ResumeAppearance : Entity
         FontColor = fontColor;
         TopHeaderAlignment = topHeaderAlignment;
         HideCertificationIssuer = hideCertificationIssuer;
+        ShowMainSummary = showMainSummary;
         MarkUpdated();
     }
 }

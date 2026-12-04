@@ -1,10 +1,11 @@
 import ButtonContainer from "../../../../../components/ui/buttons/ButtonContainer";
-import AccentColorDropdown from "./dropdowns/AccentColorDropdown";
-import AddCertificationDropdown from "./dropdowns/AddCertificationDropdown";
-import AddEducationDropdown from "./dropdowns/AddEducationDropdown";
-import AddProjectDropdown from "./dropdowns/AddProjectDropdown";
-import FontFamilyDropdown from "./dropdowns/FontFamilyDropdown";
-import FontSizeDropdown from "./dropdowns/FontSizeDropdown";
+import AccentColorDropdown from "./controls/AccentColorDropdown";
+import AddCertificationDropdown from "./controls/AddCertificationDropdown";
+import AddEducationDropdown from "./controls/AddEducationDropdown";
+import AddProjectDropdown from "./controls/AddProjectDropdown";
+import AddSummary from "./controls/MainSummaryButtons";
+import FontFamilyDropdown from "./controls/FontFamilyDropdown";
+import FontSizeDropdown from "./controls/FontSizeDropdown";
 
 const ResumeEditorToolbar = () => {
   return (
@@ -15,6 +16,8 @@ const ResumeEditorToolbar = () => {
         <AddCertificationDropdown />
 
         <AddProjectDropdown />
+
+        <AddSummary />
 
         <FontSizeDropdown
           label="Title"

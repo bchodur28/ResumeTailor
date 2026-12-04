@@ -20,6 +20,7 @@ export const ResumeEditorProvider = ({
   const methods = useForm<UpdateResumeRequest>({
     defaultValues: {
       name: "",
+      summary: "",
       education: [],
       experiences: [],
       appearance: {

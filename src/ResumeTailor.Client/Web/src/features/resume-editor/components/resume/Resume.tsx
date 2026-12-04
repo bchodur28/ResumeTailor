@@ -22,7 +22,10 @@ const Resume = () => {
     <>
       <div className={styles.resume} style={getResumeStyles(resume.appearance)}>
         <ResumeHeaderSection header={resume} />
-        <ResumeSummarySection summary={resume.summary} />
+        <ResumeSummarySection
+          summary={resume.summary}
+          showSummary={resume.appearance.showMainSummary}
+        />
         <ResumeSkillsSection skills={resume.skills} />
         <ResumeExperienceSection experiences={resume.experiences} />
         <ResumeEducationSection education={resume.education} />

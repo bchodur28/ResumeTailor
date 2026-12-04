@@ -79,8 +79,9 @@ export const DEMO_RESUME_DETAILS: ResumeDetailsResponse = {
     email: "alex@example.com",
     phoneNumber: "612-555-0100",
     location: "Minneapolis, MN",
-    summary:
+    resumeSummaryVersion:
       "Software engineer specializing in full-stack application development, API integration, and database performance.",
+    aiSummaryVersion: null,
     personalLinks: [],
     skills: [
       { id: 1, value: "C#" },
@@ -117,6 +118,7 @@ export const DEMO_RESUME_DETAILS: ResumeDetailsResponse = {
       fontColor: "#1a2e5b",
       topHeaderAlignment: "left",
       hideCertificationIssuer: false,
+      showMainSummary: true,
     },
   },
   aiAnalysis: {
@@ -159,8 +161,12 @@ export const DEMO_RESUME_DETAILS: ResumeDetailsResponse = {
   },
 };
 
+export const DEMO_LIBRARY_SUMMARY =
+  "Full-stack software engineer experienced in developing scalable enterprise applications, integrating third-party systems, and building reliable backend services.";
+
 export const DEMO_DATA: ResumeEditorDemoData = {
   resumeDetails: DEMO_RESUME_DETAILS,
   availableEducation: DEMO_LIBRARY_EDUCATION,
   availableLibraryExperiences: DEMO_LIBRARY_EXPERIENCES,
+  librarySummary: DEMO_LIBRARY_SUMMARY,
 };

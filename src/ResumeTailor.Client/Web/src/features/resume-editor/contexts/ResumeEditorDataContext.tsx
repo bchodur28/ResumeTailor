@@ -18,6 +18,7 @@ import type { LibraryExperienceResponse } from "@/api/contracts/library/LibraryE
 
 import { resolveEducation } from "../resolvers/resolveEducation";
 import { resolveExperiences } from "../resolvers/resolveExperience";
+import { useAccount } from "@/contexts/AccountContext";
 
 const EMPTY_EDUCATION: LibraryEducationResponse[] = [];
 const EMPTY_EXPERIENCES: LibraryExperienceResponse[] = [];
@@ -26,6 +27,7 @@ export type ResumeEditorDemoData = {
   resumeDetails: ResumeDetailsResponse;
   availableEducation: LibraryEducationResponse[];
   availableLibraryExperiences: LibraryExperienceResponse[];
+  librarySummary: string | null;
 };
 
 export type ResumeEditorSource =
@@ -47,6 +49,7 @@ const useResumeEditorDataValue = ({
   resumeDetails,
   availableEducation,
   availableLibraryExperiences,
+  librarySummary,
   isLoading,
   error,
   dateFormat,
@@ -75,6 +78,7 @@ const useResumeEditorDataValue = ({
       setSavedResume,
       availableEducation,
       availableLibraryExperiences,
+      librarySummary,
       educationMapping,
       experienceMapping,
       isLoading,
@@ -88,6 +92,7 @@ const useResumeEditorDataValue = ({
       baseResume,
       availableEducation,
       availableLibraryExperiences,
+      librarySummary,
       educationMapping,
       experienceMapping,
       isLoading,
@@ -128,6 +133,7 @@ const ApiResumeEditorDataProvider = ({
   const { data: availableLibraryExperiences = EMPTY_EXPERIENCES } =
     useLibraryExperiences();
   const { dateFormat } = useDateFormat();
+  const { account } = useAccount();
 
   return (
     <ResumeEditorDataStateProvider
@@ -136,6 +142,7 @@ const ApiResumeEditorDataProvider = ({
       resumeDetails={resumeDetails}
       availableEducation={availableEducation}
       availableLibraryExperiences={availableLibraryExperiences}
+      librarySummary={account?.summary?.trim() || null}
       isLoading={isLoading}
       error={error}
       dateFormat={dateFormat}

@@ -10,4 +10,5 @@ public sealed record AppearanceRequest(
     string FontFamily,
     string FontColor,
     AlignmentType TopHeaderAlignment,
-    bool HideCertificationIssuer);
+    bool HideCertificationIssuer,
+    bool ShowMainSummary);

@@ -8,5 +8,4 @@ public record ResumeFinalizationPayload(
     AiResult<AiResumeDataOutput> AiResult,
     IReadOnlyCollection<ResolvedResumeExperience> ResolvedExperiences,
     string? ResumeSummary,
-    string? AiSummary
-    );
+    string? AiSummary);

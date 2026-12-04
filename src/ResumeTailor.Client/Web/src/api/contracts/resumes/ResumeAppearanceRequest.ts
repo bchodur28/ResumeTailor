@@ -7,4 +7,5 @@ export interface ResumeAppearanceRequest {
   fontColor: string;
   topHeaderAlignment: string;
   hideCertificationIssuer: boolean;
+  showMainSummary: boolean;
 }

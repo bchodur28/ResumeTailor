@@ -4,6 +4,7 @@ import type { ResumeEducationRequest } from "./ResumeEducationRequest";
 
 export type UpdateResumeRequest = {
   name: string;
+  summary: string | null;
   education: ResumeEducationRequest[];
   experiences: ResumeExperienceRequest[];
   appearance: ResumeAppearanceRequest;

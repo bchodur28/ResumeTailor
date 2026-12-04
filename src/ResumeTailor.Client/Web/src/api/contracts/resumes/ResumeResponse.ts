@@ -15,7 +15,8 @@ export type ResumeResponse = {
   email: string;
   phoneNumber: string;
   location: string;
-  summary?: string;
+  resumeSummaryVersion: string | null;
+  aiSummaryVersion: string | null;
   personalLinks: PersonalLinkResponse[];
   skills: SkillResponse[];
   education: ResumeEducationResponse[];

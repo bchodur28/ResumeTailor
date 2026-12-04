@@ -147,14 +147,18 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
     private static void ComposeSummary(ColumnDescriptor column, ResumeResponse resume)
     {
-        if (string.IsNullOrWhiteSpace(resume.Summary))
+        var summary = !string.IsNullOrWhiteSpace(resume.ResumeSummaryVersion)
+            ? resume.ResumeSummaryVersion
+            : resume.AiSummaryVersion;
+
+        if (string.IsNullOrWhiteSpace(summary))
             return;
 
         SectionHeader(column, "SUMMARY", resume.Appearance);
 
         column.Item()
             .PaddingTop(SectionContentSpacing)
-            .Text(resume.Summary);
+            .Text(summary);
     }
 
     private static void ComposeSkills(ColumnDescriptor column, ResumeResponse resume)

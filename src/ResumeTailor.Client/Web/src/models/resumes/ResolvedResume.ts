@@ -15,7 +15,7 @@ export type ResolvedResume = {
   email: string;
   phoneNumber: string;
   location: string;
-  summary?: string;
+  summary: string | null;
   personalLinks: PersonalLinkResponse[];
   skills: SkillResponse[];
   education: ResolvedEducation[];

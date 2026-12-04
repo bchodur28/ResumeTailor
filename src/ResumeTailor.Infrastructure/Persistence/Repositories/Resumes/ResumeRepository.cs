@@ -130,7 +130,8 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                     Email: r.Account.Email,
                     PhoneNumber: r.Account.PhoneNumber,
                     Location: r.Account.Location,
-                    Summary: r.ResumeSummaryVersion,
+                    ResumeSummaryVersion: r.ResumeSummaryVersion,
+                    AiSummaryVersion: r.AiSummaryVersion,
 
                     PersonalLinks: r.Account.PersonalLinks
                         .Select(pl => new PersonalLinkResponse(
@@ -219,7 +220,8 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                         FontFamily: r.Appearance.FontFamily,
                         FontColor: r.Appearance.FontColor,
                         TopHeaderAlignment: r.Appearance.TopHeaderAlignment,
-                        HideCertificationIssuer: r.Appearance.HideCertificationIssuer
+                        HideCertificationIssuer: r.Appearance.HideCertificationIssuer,
+                        showMainSummary: r.Appearance.ShowMainSummary
                         )
                 ),
                 AiAnalysis: r.AiAnalysis == null

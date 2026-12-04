@@ -77,9 +77,11 @@ export const resolveResume = (
       }),
     };
   });
-
+  const summary =
+    formValues.summary?.trim() || baseResume.aiSummaryVersion?.trim() || null;
   return {
     ...baseResume,
+    summary: summary,
     education,
     experiences,
 
