@@ -1,6 +1,5 @@
 import type { UpdateResumeRequest } from "@/api/contracts/resumes/UpdateResumeRequest";
 import { useFormContext } from "react-hook-form";
-import { useAccount } from "@/contexts/AccountContext";
 import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
 
 export const useResumeSummaryActions = () => {

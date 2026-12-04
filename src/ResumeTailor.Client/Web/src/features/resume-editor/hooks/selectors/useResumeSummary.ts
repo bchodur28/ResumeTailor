@@ -1,4 +1,3 @@
-import { useAccount } from "@/contexts/AccountContext";
 import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
 import { useWatch, useFormContext } from "react-hook-form";
 import type { UpdateResumeRequest } from "@/api/contracts/resumes/UpdateResumeRequest";

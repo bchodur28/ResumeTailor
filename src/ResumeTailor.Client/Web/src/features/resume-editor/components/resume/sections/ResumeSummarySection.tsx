@@ -2,7 +2,6 @@ import type { ResolvedResume } from "@/models/resumes/ResolvedResume";
 import EditableInnerSection from "../parts/EditableInnerSection";
 import Section from "../parts/Section";
 import {
-  Trash3,
   ArrowLeftRight,
   ArrowCounterclockwise,
   EyeSlash,
