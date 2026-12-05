@@ -42,6 +42,11 @@ internal class ResumeAppearanceConfiguration : IEntityTypeConfiguration<ResumeAp
 
         builder.Property(x => x.ShowMainSummary)
             .IsRequired();
+
+        builder.PrimitiveCollection(a => a.SectionOrder)
+            .HasField("_sectionOrder")
+            .UsePropertyAccessMode(PropertyAccessMode.Field)
+            .IsRequired();
     }
 }
 

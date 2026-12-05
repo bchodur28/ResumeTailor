@@ -45,24 +45,10 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                     {
                         ComposeHeader(column, resume);
                         ComposeSummary(column, resume);
-                        ComposeSkills(column, resume);
-                        ComposeCompanies(column, resume);
 
-                        if (resume.Education.Any(edu => edu.Type == EducationType.Degree))
+                        foreach (var section in appearance.SectionOrder)
                         {
-                            ComposeEducation(column, resume);
-                        }
-
-                        if (resume.Education.Any(
-                            edu => edu.Type is EducationType.Certificate or EducationType.Certification))
-                        {
-                            ComposeCertifcations(column, resume);
-                        }
-
-                        if (resume.Experiences.Any(
-                            edu => edu.Type is ExperienceType.PersonalProject or ExperienceType.OpenSourceProject or ExperienceType.AcademicProject))
-                        {
-                            ComposeProjects(column, resume);
+                            ComposeSection(column, resume, section);
                         }
 
                     
@@ -79,6 +65,38 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
             });
 
         return document.GeneratePdf();
+    }
+
+    private static void ComposeSection(
+    ColumnDescriptor column,
+    ResumeResponse resume,
+    ResumeSectionType section)
+    {
+        switch (section)
+        {
+            case ResumeSectionType.Skills:
+                ComposeSkills(column, resume);
+                break;
+
+            case ResumeSectionType.ProfessionalExperience:
+                ComposeProfessionalExperience(column, resume);
+                break;
+
+            case ResumeSectionType.Education:
+                ComposeEducation(column, resume);
+                break;
+
+            case ResumeSectionType.Certifications:
+                ComposeCertifications(column, resume);
+                break;
+
+            case ResumeSectionType.Projects:
+                ComposeProjects(column, resume);
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(section), section, null);
+        }
     }
 
     private static void ComposeHeader(
@@ -103,7 +121,7 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                     
                 Align(header.Item(), appearance.TopHeaderAlignment)
                     .Text(resume.Location)
-                    .FontSize(11);
+                    .FontSize(appearance.MainBodyFontSize);
 
                 Align(header.Item(), appearance.TopHeaderAlignment)
                     .Text(text =>
@@ -115,7 +133,7 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                             text.Span(resume.Email)
                                 .Underline()
                                 .FontColor(Color.FromHex("#467886"))
-                                .FontSize(11);
+                                .FontSize(appearance.MainBodyFontSize);
                             hasPreviousItem = true;
                         }
 
@@ -124,7 +142,7 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                             if (hasPreviousItem)
                                 text.Span("   ");
 
-                            text.Span(resume.PhoneNumber).FontSize(11);
+                            text.Span(resume.PhoneNumber).FontSize(appearance.MainBodyFontSize);
                             hasPreviousItem = true;
                         }
 
@@ -132,12 +150,12 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                         {
                             if (hasPreviousItem)
                                 text.Span("   ")
-                                .FontSize(11); ;
+                                .FontSize(appearance.MainBodyFontSize); ;
 
                             text.Hyperlink(link.DisplayName, link.Url)
                                 .Underline()
                                 .FontColor(Color.FromHex("#467886"))
-                                .FontSize(11); ;
+                                .FontSize(appearance.MainBodyFontSize); ;
 
                             hasPreviousItem = true;
                         }
@@ -147,13 +165,20 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
     private static void ComposeSummary(ColumnDescriptor column, ResumeResponse resume)
     {
+        if (!resume.Appearance.ShowMainSummary)
+        {
+            return;
+        }
+            
         var summary = !string.IsNullOrWhiteSpace(resume.ResumeSummaryVersion)
             ? resume.ResumeSummaryVersion
             : resume.AiSummaryVersion;
 
         if (string.IsNullOrWhiteSpace(summary))
+        {
             return;
-
+        }
+            
         SectionHeader(column, "SUMMARY", resume.Appearance);
 
         column.Item()
@@ -163,17 +188,32 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
     private static void ComposeSkills(ColumnDescriptor column, ResumeResponse resume)
     {
+        if (!resume.Skills.Any())
+        {
+            return;
+        }
+            
+
         SectionHeader(column, "SKILLS", resume.Appearance);
 
         column.Item()
             .PaddingTop(SectionContentSpacing)
-            .Text(string.Join(
-                ", ",
-                resume.Skills.Select(skill => skill.Value)));
+            .Text(string.Join(", ", resume.Skills.Select(skill => skill.Value)));
     }
 
-    private static void ComposeCompanies(ColumnDescriptor column, ResumeResponse resume)
+    private static void ComposeProfessionalExperience(ColumnDescriptor column, ResumeResponse resume)
     {
+        var companies = resume.Experiences
+        .Where(exp => exp.Type is ExperienceType.Employment
+            or ExperienceType.Contract
+            or ExperienceType.Freelance)
+        .ToList();
+
+        if (companies.Count == 0)
+        {
+            return;
+        }
+
         SectionHeader(column, "PROFESSIONAL EXPERIENCE", resume.Appearance);
 
         var index = 0;
@@ -224,6 +264,15 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
     private static void ComposeEducation(ColumnDescriptor column, ResumeResponse resume)
     {
+        var degrees = resume.Education
+        .Where(edu => edu.Type == EducationType.Degree)
+        .ToList();
+
+        if (degrees.Count == 0)
+        {
+            return;
+        }
+            
         SectionHeader(column, "EDUCATION", resume.Appearance);
 
         var index = 0;
@@ -246,8 +295,18 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
         }
     }
 
-    private static void ComposeCertifcations(ColumnDescriptor column, ResumeResponse resume)
+    private static void ComposeCertifications(ColumnDescriptor column, ResumeResponse resume)
     {
+        var certifications = resume.Education
+        .Where(edu => edu.Type is EducationType.Certificate
+            or EducationType.Certification)
+        .ToList();
+
+        if (certifications.Count == 0)
+        {
+            return;
+        }
+
         SectionHeader(column, "CERTIFICATIONS", resume.Appearance);
 
         var index = 0;
@@ -276,6 +335,17 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
     private static void ComposeProjects(ColumnDescriptor column, ResumeResponse resume)
     {
+        var projects = resume.Experiences
+        .Where(exp => exp.Type is ExperienceType.PersonalProject
+            or ExperienceType.OpenSourceProject
+            or ExperienceType.AcademicProject)
+        .ToList();
+
+        if (projects.Count == 0)
+        {
+            return;
+        }
+            
         SectionHeader(column, "PROJECTS", resume.Appearance);
 
         var index = 0;

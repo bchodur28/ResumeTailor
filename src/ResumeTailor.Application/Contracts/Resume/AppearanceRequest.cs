@@ -11,4 +11,5 @@ public sealed record AppearanceRequest(
     string FontColor,
     AlignmentType TopHeaderAlignment,
     bool HideCertificationIssuer,
-    bool ShowMainSummary);
+    bool ShowMainSummary,
+    IReadOnlyList<ResumeSectionType> SectionOrder);

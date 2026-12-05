@@ -221,7 +221,8 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                         FontColor: r.Appearance.FontColor,
                         TopHeaderAlignment: r.Appearance.TopHeaderAlignment,
                         HideCertificationIssuer: r.Appearance.HideCertificationIssuer,
-                        showMainSummary: r.Appearance.ShowMainSummary
+                        ShowMainSummary: r.Appearance.ShowMainSummary,
+                        SectionOrder: r.Appearance.SectionOrder
                         )
                 ),
                 AiAnalysis: r.AiAnalysis == null

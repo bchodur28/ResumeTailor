@@ -14,6 +14,17 @@ public sealed class ResumeAppearance : Entity
     public bool HideCertificationIssuer { get; private set; }
     public bool ShowMainSummary { get; private set; }
 
+    private readonly List<ResumeSectionType> _sectionOrder =
+    [
+        ResumeSectionType.Skills,
+        ResumeSectionType.ProfessionalExperience,
+        ResumeSectionType.Education,
+        ResumeSectionType.Certifications,
+        ResumeSectionType.Projects
+    ];
+    public IReadOnlyList<ResumeSectionType> SectionOrder
+        => _sectionOrder.AsReadOnly();
+
     public ResumeAppearance(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer)
     {
         TitleFontSize = titleFontSize;
@@ -23,6 +34,7 @@ public sealed class ResumeAppearance : Entity
         FontColor = fontColor;
         TopHeaderAlignment = topHeaderAlignment;
         HideCertificationIssuer = hideCertificationIssuer;
+
     }
 
     public static ResumeAppearance CreateDefault(bool showMainSummary)
@@ -36,8 +48,10 @@ public sealed class ResumeAppearance : Entity
         return appearance;
     }
 
-    public void Update(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer, bool showMainSummary)
+    public void Update(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer, bool showMainSummary, IEnumerable<ResumeSectionType> sectionOrder)
     {
+        UpdateSectionOrder(sectionOrder);
+
         TitleFontSize = titleFontSize;
         SectionHeaderFontSize = sectionHeaderFontSize;
         MainBodyFontSize = mainBodyFontSize;
@@ -46,6 +60,21 @@ public sealed class ResumeAppearance : Entity
         TopHeaderAlignment = topHeaderAlignment;
         HideCertificationIssuer = hideCertificationIssuer;
         ShowMainSummary = showMainSummary;
+        
         MarkUpdated();
+    }
+
+    private void UpdateSectionOrder(IEnumerable<ResumeSectionType> sectionOrder)
+    {
+        var sections = sectionOrder.ToList();
+        var supportedSections = Enum.GetValues<ResumeSectionType>();
+
+        if (sections.Count != supportedSections.Length || !supportedSections.All(sections.Contains))
+        {
+            throw new ArgumentException("Section order must contain every supported section exactly once.", nameof(sectionOrder));
+        }
+
+        _sectionOrder.Clear();
+        _sectionOrder.AddRange(sections);
     }
 }

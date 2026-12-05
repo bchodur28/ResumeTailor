@@ -27,7 +27,8 @@ public sealed class ResumeUpdater : IResumeUpdater
                     fontColor: request.Appearance.FontColor,
                     topHeaderAlignment: request.Appearance.TopHeaderAlignment,
                     hideCertificationIssuer: request.Appearance.HideCertificationIssuer,
-                    showMainSummary: request.Appearance.ShowMainSummary);
+                    showMainSummary: request.Appearance.ShowMainSummary,
+                    sectionOrder: request.Appearance.SectionOrder);
     }
 
 

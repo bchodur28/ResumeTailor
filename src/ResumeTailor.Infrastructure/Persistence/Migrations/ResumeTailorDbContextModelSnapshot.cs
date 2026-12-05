@@ -1059,6 +1059,10 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                     b.Property<int>("SectionHeaderFontSize")
                         .HasColumnType("int");
 
+                    b.PrimitiveCollection<string>("SectionOrder")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("ShowMainSummary")
                         .HasColumnType("bit");
 

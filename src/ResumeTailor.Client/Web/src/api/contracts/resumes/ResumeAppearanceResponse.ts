@@ -1,3 +1,5 @@
+import type { ResumeSectionTypeValue } from "@/models/common/ResumeSectionType";
+
 export interface ResumeAppearanceResponse {
   id: number;
   titleFontSize: number;
@@ -8,4 +10,5 @@ export interface ResumeAppearanceResponse {
   topHeaderAlignment: string;
   hideCertificationIssuer: boolean;
   showMainSummary: boolean;
+  sectionOrder: ResumeSectionTypeValue[];
 }

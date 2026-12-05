@@ -9,6 +9,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import FontSizeDropdown from "./controls/FontSizeDropdown";
 import FontFamilyDropdown from "./controls/FontFamilyDropdown";
 import AccentColorDropdown from "./controls/AccentColorDropdown";
+import SectionOrderingDropdown from "./controls/SectionOrderDropdown";
 
 const ResumeEditorToolbar = () => {
   const { hasAvailableEducation, hasAvailableCertifications } =
@@ -39,39 +40,6 @@ const ResumeEditorToolbar = () => {
 
   return (
     <div className="flex justify-center-safe gap-4 w-full">
-      {/* <ButtonContainer hasStyle={true} isRelative={true} align="space-between">
-        <AddEducationDropdown />
-
-        <AddCertificationDropdown />
-
-        <AddProjectDropdown />
-
-        <AddSummary />
-
-        <FontSizeDropdown
-          label="Title"
-          field="appearance.titleFontSize"
-          sizes={[16, 17, 18, 19, 20]}
-          fallbackSize={16}
-        />
-
-        <FontSizeDropdown
-          label="Sections"
-          field="appearance.sectionHeaderFontSize"
-          sizes={[14, 15, 16, 17, 18, 19, 20]}
-          fallbackSize={14}
-        />
-
-        <FontSizeDropdown
-          label="Main"
-          field="appearance.mainBodyFontSize"
-          sizes={[10, 11, 12]}
-          fallbackSize={10}
-        />
-
-        <FontFamilyDropdown />
-        <AccentColorDropdown />
-      </ButtonContainer> */}
       <Toolbar
         actions={[
           ...(hasAvailableEducation
@@ -154,6 +122,11 @@ const ResumeEditorToolbar = () => {
             actionId: "accent-color",
             label: "Accent Color",
             children: <AccentColorDropdown />,
+          },
+          {
+            actionId: "section-order",
+            label: "Section Order",
+            children: <SectionOrderingDropdown />,
           },
         ]}
       />

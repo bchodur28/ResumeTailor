@@ -7,6 +7,7 @@ import {
   DEMO_LIBRARY_EDUCATION,
 } from "./demoLibrary";
 import type { LibraryExperienceResponse } from "@/api/contracts/library/LibraryExperienceResponse";
+import { DEFAULT_SECTION_ORDER } from "@/models/common/ResumeSectionType";
 
 const createSelectedExperience = (
   experience: LibraryExperienceResponse,
@@ -119,6 +120,7 @@ export const DEMO_RESUME_DETAILS: ResumeDetailsResponse = {
       topHeaderAlignment: "left",
       hideCertificationIssuer: false,
       showMainSummary: true,
+      sectionOrder: DEFAULT_SECTION_ORDER,
     },
   },
   aiAnalysis: {

@@ -1,3 +1,8 @@
+import { Fragment, type ReactNode } from "react";
+import {
+  ResumeSectionType,
+  type ResumeSectionTypeValue,
+} from "@/models/common/ResumeSectionType";
 import { useResolvedResume } from "../../hooks/selectors/useResolvedResume";
 import { getResumeStyles } from "../../utils/getResumeStyles";
 import styles from "./Resume.module.css";
@@ -16,26 +21,40 @@ const Resume = () => {
     return null;
   }
 
-  const hideCertificationIssuer = resume.appearance.hideCertificationIssuer;
+  const { appearance } = resume;
+
+  const sectionComponents: Record<ResumeSectionTypeValue, ReactNode> = {
+    [ResumeSectionType.Skills]: <ResumeSkillsSection skills={resume.skills} />,
+    [ResumeSectionType.ProfessionalExperience]: (
+      <ResumeExperienceSection experiences={resume.experiences} />
+    ),
+    [ResumeSectionType.Education]: (
+      <ResumeEducationSection education={resume.education} />
+    ),
+    [ResumeSectionType.Certifications]: (
+      <ResumeCertificationSection
+        education={resume.education}
+        hideCertificationIssuer={appearance.hideCertificationIssuer}
+      />
+    ),
+    [ResumeSectionType.Projects]: (
+      <ResumeProjectSection experiences={resume.experiences} />
+    ),
+  };
 
   return (
-    <>
-      <div className={styles.resume} style={getResumeStyles(resume.appearance)}>
-        <ResumeHeaderSection header={resume} />
-        <ResumeSummarySection
-          summary={resume.summary}
-          showSummary={resume.appearance.showMainSummary}
-        />
-        <ResumeSkillsSection skills={resume.skills} />
-        <ResumeExperienceSection experiences={resume.experiences} />
-        <ResumeEducationSection education={resume.education} />
-        <ResumeCertificationSection
-          education={resume.education}
-          hideCertificationIssuer={hideCertificationIssuer}
-        />
-        <ResumeProjectSection experiences={resume.experiences} />
-      </div>
-    </>
+    <div className={styles.resume} style={getResumeStyles(appearance)}>
+      <ResumeHeaderSection header={resume} />
+
+      <ResumeSummarySection
+        summary={resume.summary}
+        showSummary={appearance.showMainSummary}
+      />
+
+      {appearance.sectionOrder.map((section) => (
+        <Fragment key={section}>{sectionComponents[section]}</Fragment>
+      ))}
+    </div>
   );
 };
 
