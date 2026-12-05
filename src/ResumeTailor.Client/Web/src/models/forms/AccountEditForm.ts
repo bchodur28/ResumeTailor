@@ -1,6 +1,7 @@
 import type { TitleForm } from "./TitleForm";
 import type { PersonalLinkForm } from "./PersonalLinkForm";
 import type { DateFormatValue } from "../common/DateFormat";
+import type { SkillForm } from "./SkillForm";
 
 export type AccountEditForm = {
   email: string;
@@ -14,4 +15,5 @@ export type AccountEditForm = {
 
   personalLinks: PersonalLinkForm[];
   summary: string | null;
+  skills: SkillForm[];
 };

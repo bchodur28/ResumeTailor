@@ -41,8 +41,39 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
 
         UpdateTitles(account, request.Titles);
         UpdatePersonalLinks(account, request.PersonalLinks);
+        UpdateSkills(account, request.Skills);
 
         await accountRepository.SaveAsync(cancellationToken);
+    }
+
+    private static void UpdateSkills(Account account, IReadOnlyCollection<SkillRequest> requests)
+    {
+        var existisingRequestIds = requests
+            .Where(rt => rt.Id.HasValue)
+            .Select(rt => rt.Id!.Value)
+            .ToHashSet();
+
+        var skillsToDelete = account.Skills
+            .Where(t => !existisingRequestIds.Contains(t.Id))
+            .ToList();
+
+        foreach (var skill in skillsToDelete)
+        {
+            account.RemoveSkill(skill);
+        }
+
+        foreach (var request in requests)
+        {
+            if (request.Id.HasValue)
+            {
+                var existingSkill = account.Skills.FirstOrDefault(t => t.Id == request.Id.Value)
+                    ?? throw new NotFoundException($"Skill with ID {request.Id.Value} was not found when updating.");
+                existingSkill.Update(request.Value);
+            } else
+            {
+                account.AddSkill(request.Value);
+            }
+        }
     }
 
     private static void UpdateTitles(Account account, IReadOnlyCollection<TitleRequest> requests)

@@ -33,6 +33,7 @@ const LibraryHeaderPage = () => {
 
   const [isEditingTitles, setIsEditingTitles] = useState(false);
   const [isEditingPersonalLinks, setIsEditingPersonalLinks] = useState(false);
+  const [isEditingSkills, setIsEditingSkills] = useState(false);
 
   const {
     control: accountControl,
@@ -68,6 +69,10 @@ const LibraryHeaderPage = () => {
         displayName: x.displayName,
         url: x.url,
       })),
+      skills: account.skills.map((x) => ({
+        skillId: x.id,
+        value: x.value,
+      })),
       summary: account.summary,
     });
   }, [account, reset]);
@@ -90,12 +95,25 @@ const LibraryHeaderPage = () => {
     name: "personalLinks",
   });
 
+  const {
+    fields: skillFields,
+    append: appendSkill,
+    remove: removeSkill,
+  } = useFieldArray({
+    control: accountControl,
+    name: "skills",
+  });
+
   const handleRemovePersonalLink = (index: number) => {
     removePersonalLink(index);
   };
 
   const handleRemoveTitle = (index: number) => {
     removeTitle(index);
+  };
+
+  const handleRemoveSkill = (index: number) => {
+    removeSkill(index);
   };
 
   const updateAccountMutation = useMutation({
@@ -139,6 +157,10 @@ const LibraryHeaderPage = () => {
         id: x.personalLinkId,
         displayName: x.displayName,
         url: x.url,
+      })),
+      skills: data.skills.map((x) => ({
+        id: x.skillId,
+        value: x.value,
       })),
       summary: data.summary,
     };
@@ -284,7 +306,7 @@ const LibraryHeaderPage = () => {
                               if (!isEditingTitles) {
                                 setIsEditingTitles(true);
                               }
-                              appendTitle({ value: "" });
+                              appendTitle({ titleId: null, value: "" });
                             },
                             expandOnClick: true,
                           },
@@ -414,6 +436,69 @@ const LibraryHeaderPage = () => {
                             </div>
                           )}
                         </div>
+                      </div>
+                    ))}
+                  </div>
+                </CollapsibleSection>
+                <CollapsibleSection
+                  title="Skills"
+                  optionalMessage={`(${skillFields.length} out of 100)`}
+                  openByDefault={true}
+                  actions={[
+                    ...(skillFields.length <= 30
+                      ? [
+                          {
+                            label: "Add",
+                            iconComponent: PlusCircle,
+                            onClick: () => {
+                              if (!isEditingSkills) {
+                                setIsEditingSkills(true);
+                              }
+                              appendSkill({
+                                skillId: null,
+                                value: "",
+                              });
+                            },
+                            expandOnClick: true,
+                          },
+                        ]
+                      : []),
+                    {
+                      label: isEditingSkills ? "View" : "Edit",
+                      iconComponent: isEditingSkills ? Eyeglasses : Pen,
+                      onClick: () => setIsEditingSkills(!isEditingSkills),
+                      expandOnClick: true,
+                      hideLabelOnMobile: true,
+                    },
+                  ]}
+                >
+                  <div className="flex flex-col gap-2">
+                    {skillFields.map((skill, index) => (
+                      <div key={skill.id} className="flex gap-2">
+                        <InputView
+                          id={`skills.${index}.value`}
+                          label={`Skill ${index + 1}`}
+                          isInput={isEditingSkills}
+                          valueToDisplay={watchAccount.skills?.[index]?.value}
+                          registration={registerAccount(
+                            `skills.${index}.value`,
+                            {
+                              required: "This field is required.",
+                            },
+                          )}
+                          error={errors.skills?.[index]?.value?.message}
+                        />
+                        {isEditingSkills && (
+                          <div className="flex items-end">
+                            <Button
+                              label="Remove"
+                              iconComponent={Trash3}
+                              styleType="danger"
+                              onClick={() => handleRemoveSkill(index)}
+                              labelSlideOut={true}
+                            />
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

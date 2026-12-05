@@ -1,5 +1,5 @@
 export type TitleRequest = {
-  id?: number;
+  id: number | null;
   value: string;
   isPrimary: boolean;
 };

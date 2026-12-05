@@ -1,6 +1,7 @@
 import type { PersonalLinkRequest } from "./PersonalLinkRequest";
 import type { TitleRequest } from "./TitleRequest";
 import type { DateFormatValue } from "../../../models/common/DateFormat";
+import type { SkillRequest } from "./SkillRequest";
 
 export type AccountRequest = {
   email: string;
@@ -11,4 +12,5 @@ export type AccountRequest = {
   personalLinks: PersonalLinkRequest[];
   titles: TitleRequest[];
   summary: string | null;
+  skills: SkillRequest[];
 };

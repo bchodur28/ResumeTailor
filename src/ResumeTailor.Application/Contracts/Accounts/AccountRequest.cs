@@ -10,5 +10,6 @@ public sealed record AccountRequest(
     ResumeDateFormat DateFormat,
     IReadOnlyCollection<PersonalLinkRequest> PersonalLinks,
     IReadOnlyCollection<TitleRequest> Titles,
+    IReadOnlyCollection<SkillRequest> Skills,
     string? Summary
     );

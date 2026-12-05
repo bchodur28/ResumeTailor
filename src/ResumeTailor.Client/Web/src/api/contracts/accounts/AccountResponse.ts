@@ -2,6 +2,7 @@ import type { TitleResponse } from "./TitleResponse";
 import type { PersonalLinkResponse } from "./PersonalLinkResponse";
 import type { CreditWalletResponse } from "./CreditWalletResponse";
 import type { DateFormatValue } from "../../../models/common/DateFormat";
+import type { SkillResponse } from "./SkillResponse";
 
 export type AccountResponse = {
   id: number;
@@ -14,4 +15,5 @@ export type AccountResponse = {
   personalLinks: PersonalLinkResponse[];
   summary: string | null;
   creditWallet: CreditWalletResponse;
+  skills: SkillResponse[];
 };

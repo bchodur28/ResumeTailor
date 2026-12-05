@@ -1,4 +1,4 @@
 export type TitleForm = {
-  titleId?: number;
+  titleId: number | null;
   value: string;
 };
