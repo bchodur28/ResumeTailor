@@ -1,5 +1,5 @@
 import { useAvailableEducation } from "@/features/resume-editor/hooks/selectors/useResumeEducation";
-import { Book, PatchCheck } from "react-bootstrap-icons";
+import { Book, Folder2Open, PatchCheck } from "react-bootstrap-icons";
 import AddCertificationDropdown from "./controls/AddCertificationDropdown";
 import AddEducationDropdown from "./controls/AddEducationDropdown";
 import Toolbar from "@/components/ui/toolbar/Toolbar";
@@ -10,6 +10,8 @@ import FontSizeDropdown from "./controls/FontSizeDropdown";
 import FontFamilyDropdown from "./controls/FontFamilyDropdown";
 import AccentColorDropdown from "./controls/AccentColorDropdown";
 import SectionOrderingDropdown from "./controls/SectionOrderDropdown";
+import { useAvailableExperiences } from "@/features/resume-editor/hooks/selectors/useResumeExperiences";
+import AddProjectDropdown from "./controls/AddProjectDropdown";
 
 const ResumeEditorToolbar = () => {
   const { hasAvailableEducation, hasAvailableCertifications } =
@@ -18,6 +20,8 @@ const ResumeEditorToolbar = () => {
   const { setShowMainSummary, addMainSummary } = useResumeSummaryActions();
   const { hasResumeSummary, hasLibrarySummary, showMainSummary } =
     useResumeSummary();
+
+  const { hasAvailableProjectExperiences } = useAvailableExperiences();
 
   const { control } = useFormContext();
 
@@ -59,6 +63,16 @@ const ResumeEditorToolbar = () => {
                   label: "Add Certification",
                   iconComponent: PatchCheck,
                   children: <AddCertificationDropdown />,
+                },
+              ]
+            : []),
+          ...(hasAvailableProjectExperiences
+            ? [
+                {
+                  actionId: "add-project",
+                  label: "Add Project",
+                  iconComponent: Folder2Open,
+                  children: <AddProjectDropdown />,
                 },
               ]
             : []),
