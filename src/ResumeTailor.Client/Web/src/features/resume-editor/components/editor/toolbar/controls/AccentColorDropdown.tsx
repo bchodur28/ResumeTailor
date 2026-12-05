@@ -1,5 +1,4 @@
 import { useFormContext } from "react-hook-form";
-import DropdownButton from "../../../../../../components/ui/buttons/DropdownButton";
 import type { UpdateResumeRequest } from "../../../../../../api/contracts/resumes/UpdateResumeRequest";
 
 const colorMapping = [
@@ -17,15 +16,13 @@ const AccentColorDropdown = () => {
   const { setValue } = useFormContext<UpdateResumeRequest>();
 
   return (
-    <DropdownButton label="Accent Color" styleType="filter">
-      <ColorDropdownActions
-        actions={colorMapping.map((hex) => ({
-          hex: hex,
-          onClick: () =>
-            setValue("appearance.fontColor", hex, { shouldDirty: true }),
-        }))}
-      />
-    </DropdownButton>
+    <ColorDropdownActions
+      actions={colorMapping.map((hex) => ({
+        hex: hex,
+        onClick: () =>
+          setValue("appearance.fontColor", hex, { shouldDirty: true }),
+      }))}
+    />
   );
 };
 
@@ -36,7 +33,7 @@ export type ColorDropdownProps = {
 const ColorDropdownActions = ({ actions }: ColorDropdownProps) => {
   return (
     <>
-      <ul className="grid grid-cols-5 gap-2 p-2 ">
+      <ul className="grid grid-cols-5 sm:grid-cols-3 gap-2 p-2 ">
         {actions.map((action) => (
           <li key={action.hex}>
             <button

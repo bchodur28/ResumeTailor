@@ -302,7 +302,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1536px) {
   .btn__label--mobile--hidden {
     display: none;
   }

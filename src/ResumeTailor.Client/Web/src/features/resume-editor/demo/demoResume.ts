@@ -124,7 +124,7 @@ export const DEMO_RESUME_DETAILS: ResumeDetailsResponse = {
   aiAnalysis: {
     score: 85,
     summary:
-      "The candidate's experience aligns well with this full-stack software engineering role.",
+      "The company develops enterprise software solutions that help businesses streamline operations and improve efficiency. This full-stack software engineering role focuses on building scalable applications, developing backend APIs, and delivering responsive user interfaces while collaborating with cross-functional teams.",
     strengths: [
       "Experience building REST APIs with C# and .NET.",
       "React and TypeScript frontend development.",

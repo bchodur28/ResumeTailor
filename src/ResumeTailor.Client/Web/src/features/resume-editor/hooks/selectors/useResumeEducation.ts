@@ -1,12 +1,11 @@
 import { useFormContext, useWatch } from "react-hook-form";
 
-import type { UpdateResumeRequest } from "../../../../api/contracts/resumes/UpdateResumeRequest";
+import type { UpdateResumeRequest } from "@/api/contracts/resumes/UpdateResumeRequest";
 
 import { useResumeEditorData } from "../../contexts/ResumeEditorDataContext";
 
-const useAvailableEducationByType = (type: "degree" | "certification") => {
+export const useAvailableEducation = () => {
   const { educationMapping } = useResumeEditorData();
-
   const { control } = useFormContext<UpdateResumeRequest>();
 
   const education = useWatch({
@@ -18,15 +17,22 @@ const useAvailableEducationByType = (type: "degree" | "certification") => {
     (education ?? []).map((item) => item.libraryEducationId),
   );
 
-  return [...educationMapping.values()].filter(
-    (item) => item.type === type && !selectedIds.has(item.libraryEducationId),
+  const availableItems = [...educationMapping.values()].filter(
+    (item) => !selectedIds.has(item.libraryEducationId),
   );
-};
 
-export const useAvailableEducation = () => {
-  return useAvailableEducationByType("degree");
-};
+  const availableEducation = availableItems.filter(
+    (item) => item.type === "degree",
+  );
 
-export const useAvailableCertifications = () => {
-  return useAvailableEducationByType("certification");
+  const availableCertifications = availableItems.filter(
+    (item) => item.type === "certification",
+  );
+
+  return {
+    availableEducation,
+    availableCertifications,
+    hasAvailableEducation: availableEducation.length > 0,
+    hasAvailableCertifications: availableCertifications.length > 0,
+  };
 };

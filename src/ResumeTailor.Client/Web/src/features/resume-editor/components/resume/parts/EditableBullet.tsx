@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   ArrowUp,
   ArrowDown,
@@ -7,9 +6,11 @@ import {
   ArrowLeftRight,
   ExclamationTriangle,
 } from "react-bootstrap-icons";
+
 import styles from "../Resume.module.css";
-import Button from "@/components/ui/buttons/Button";
-import ButtonContainer from "@/components/ui/buttons/ButtonContainer";
+
+import Toolbar, { type ToolbarAction } from "@/components/ui/toolbar/Toolbar";
+
 import SearchableDropdownActions from "@/components/ui/dropdowns/SearchableDropdownActions";
 import { useResumeEditorInteraction } from "@/features/resume-editor/contexts/ResumeEditorInteractionContext";
 import type { ResolvedBullet } from "@/models/Experience/ResolvedBullets";
@@ -57,18 +58,9 @@ const EditableBullet = ({
   const editorId = `bullet:${companyIndex}:${bulletId}`;
 
   const isEditing = activeEditorId === editorId;
-
-  const isLocked = activeEditorId !== null && activeEditorId !== editorId;
+  const isLocked = activeEditorId !== null && !isEditing;
 
   const hasAlternative = item.aiAlternativeValue !== null;
-
-  const [isReplaceOpen, setIsReplaceOpen] = useState(false);
-
-  useEffect(() => {
-    if (!isEditing) {
-      setIsReplaceOpen(false);
-    }
-  }, [isEditing]);
 
   const handleBulletSwapWithAlternative = () => {
     onBulletAlternativeChange(
@@ -77,6 +69,71 @@ const EditableBullet = ({
       !item.useAiAlternative,
     );
   };
+
+  const toolbarActions: ToolbarAction[] = [
+    {
+      actionId: "delete-bullet",
+      label: "Delete",
+      iconComponent: Trash3,
+      className: "danger-color",
+      onClick: () => {
+        onBulletRemove();
+        closeEditor();
+      },
+    },
+    ...(additionalBullets.length > 0
+      ? [
+          {
+            actionId: "replace-bullet",
+            label: "Replace",
+            iconComponent: ArrowLeftRight,
+            children: (close: () => void) => (
+              <div data-resume-dropdown>
+                <SearchableDropdownActions
+                  actions={additionalBullets.map((bullet) => ({
+                    label: bullet.value,
+                    onClick: () => {
+                      onBulletReplace(bullet.libraryBulletId);
+                      close();
+                    },
+                  }))}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
+    ...(hasAlternative
+      ? [
+          {
+            actionId: "swap-alternative",
+            label: item.useAiAlternative ? "Use Original" : "Use Alternative",
+            iconComponent: ArrowRepeat,
+            onClick: handleBulletSwapWithAlternative,
+          },
+        ]
+      : []),
+    ...(!isFirstBullet
+      ? [
+          {
+            actionId: "move-bullet-up",
+            label: "Move Up",
+            iconComponent: ArrowUp,
+            onClick: onBulletMoveUp,
+          },
+        ]
+      : []),
+    ...(!isLastBullet
+      ? [
+          {
+            actionId: "move-bullet-down",
+            label: "Move Down",
+            iconComponent: ArrowDown,
+            onClick: onBulletMoveDown,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <li
@@ -94,15 +151,12 @@ const EditableBullet = ({
         onClick={(e) => {
           e.stopPropagation();
 
-          if (isLocked) {
-            return;
-          }
+          if (isLocked) return;
 
-          setIsReplaceOpen(false);
           toggleEditor(editorId);
         }}
       >
-        <div className="flex items-center gap-2 ">
+        <div className="flex items-center gap-2">
           {item.isSourceDeleted && (
             <ExclamationTriangle
               size={20}
@@ -118,83 +172,7 @@ const EditableBullet = ({
         <div
           className={`${styles.editControls} ${styles.editControlsBullet} ${styles.resumeEditorControls}`}
         >
-          <ButtonContainer
-            hasStyle={true}
-            isRelative={true}
-            align="space-between"
-          >
-            <Button
-              label="Delete"
-              styleType="filter"
-              labelSlideOut={true}
-              hideIconOnMobile
-              iconComponent={() => (
-                <Trash3 size={20} className="danger-color" />
-              )}
-              onClick={() => {
-                onBulletRemove();
-                closeEditor();
-              }}
-            />
-
-            <Button
-              label="Replace"
-              iconComponent={() => <ArrowLeftRight size={20} />}
-              styleType="filter"
-              labelSlideOut={true}
-              hideIconOnMobile
-              onClick={() => setIsReplaceOpen((prev) => !prev)}
-            />
-
-            {hasAlternative && (
-              <Button
-                label={
-                  item.useAiAlternative ? "Use Original" : "Use Alternative"
-                }
-                iconComponent={() => <ArrowRepeat size={20} />}
-                onClick={() => handleBulletSwapWithAlternative()}
-                styleType="filter"
-                labelSlideOut={true}
-                hideIconOnMobile
-              />
-            )}
-
-            {!isFirstBullet && (
-              <Button
-                label="Move Up"
-                iconComponent={() => <ArrowUp size={20} />}
-                onClick={onBulletMoveUp}
-                styleType="filter"
-                labelSlideOut={true}
-                hideIconOnMobile
-              />
-            )}
-
-            {!isLastBullet && (
-              <Button
-                label="Move Down"
-                iconComponent={() => <ArrowDown size={20} />}
-                onClick={onBulletMoveDown}
-                styleType="filter"
-                labelSlideOut={true}
-                hideIconOnMobile
-              />
-            )}
-          </ButtonContainer>
-
-          {isReplaceOpen && (
-            <div className={styles.editControlsDropdown} data-resume-dropdown>
-              <SearchableDropdownActions
-                actions={additionalBullets.map((bullet) => ({
-                  label: bullet.value,
-                  onClick: () => {
-                    onBulletReplace(bullet.libraryBulletId);
-                    setIsReplaceOpen(false);
-                  },
-                }))}
-              />
-            </div>
-          )}
+          <Toolbar actions={toolbarActions} />
         </div>
       )}
     </li>

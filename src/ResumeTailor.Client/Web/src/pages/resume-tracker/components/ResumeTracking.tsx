@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ResumeSummaryQuery } from "../../../api/contracts/resumes/ResumeSummaryQuery";
+import type { ToolbarAction } from "../../../components/ui/toolbar/Toolbar";
 import { ResumeSummaryDateFilter } from "../../../models/resumes/ResumeSummaryDateFilter";
 import { ResumeSummarySortBy } from "../../../models/resumes/ResumeSummarySortBy";
 import { useResumeSummaries } from "../../../hooks/useResumeSummeries";
@@ -9,8 +10,14 @@ import EmptyState from "../../../components/ui/feedback/EmptyState";
 import { useNavigate } from "react-router-dom";
 import ResumeTable from "./ResumeTable";
 
-import TrackingToolBar from "./TrackingToolBar";
 import Loading from "../../../components/ui/feedback/Loading";
+import ResumeFilterPanel from "./ResumeFilterPanel";
+import ResumeSortPanel from "./ResumeSortPanel";
+import ResumePagePanel from "./ResumePagePanel";
+import ResumePageCountPanel from "./ResumePageCountPanel";
+import ResumeStatisticsPanel from "./ResumeStatisticsPanel";
+import { Filter, Grid3x3Gap, SortUp, Table } from "react-bootstrap-icons";
+import Toolbar from "../../../components/ui/toolbar/Toolbar";
 
 export type ResumeTrackingProps = {
   accountId: number;
@@ -41,58 +48,84 @@ const ResumeTracking = ({ accountId }: ResumeTrackingProps) => {
 
   const totalUnfilteredCount = data?.totalUnfilteredCount ?? 0;
 
-  const totalCount = data?.totalCount ?? 0;
+  const getSortLabel = () => {
+    switch (query.sortBy) {
+      case ResumeSummarySortBy.AppliedDate:
+        return `Sort: Applied On ${query.descending ? "(Newest)" : "(Oldest)"}`;
+      case ResumeSummarySortBy.InterviewedDate:
+        return `Sort: Interviewed On ${query.descending ? "Newest" : "Oldest"}`;
+      default:
+        return "Sort";
+    }
+  };
 
-  const interestedCount =
-    data?.items?.filter(
-      (resume) => resume.applicationTracking?.status === "interested",
-    ).length ?? 0;
-
-  const interviewingCount =
-    data?.items?.filter(
-      (resume) => resume.applicationTracking?.status === "interviewing",
-    ).length ?? 0;
-
-  const offerReceivedCount =
-    data?.items?.filter(
-      (resume) => resume.applicationTracking?.status === "offerReceived",
-    ).length ?? 0;
-
-  const offerAcceptedCount =
-    data?.items?.filter(
-      (resume) => resume.applicationTracking?.status === "offerAccepted",
-    ).length ?? 0;
-
-  const appliedCount =
-    data?.items?.filter(
-      (resume) => resume.applicationTracking?.status === "applied",
-    ).length ?? 0;
-
-  const rejectedCount =
-    data?.items?.filter(
-      (resume) => resume.applicationTracking?.status === "rejected",
-    ).length ?? 0;
+  const testActions: ToolbarAction[] = [
+    {
+      actionId: "filter-controls",
+      label: "Filter",
+      iconComponent: Filter,
+      children: <ResumeFilterPanel query={query} setQuery={setQuery} />,
+    },
+    {
+      actionId: "sort-controls",
+      label: getSortLabel(),
+      iconComponent: SortUp,
+      keepLabelVisible: true,
+      children: <ResumeSortPanel query={query} setQuery={setQuery} />,
+    },
+    ...(totalPages > 1
+      ? [
+          {
+            actionId: "page-control",
+            label: `Page ${query.page} of ${totalPages}`,
+            children: (
+              <ResumePagePanel totalPages={totalPages} setQuery={setQuery} />
+            ),
+          },
+        ]
+      : []),
+    {
+      actionId: "page-count-controls",
+      label: `${query.pageSize} per page`,
+      children: (
+        <ResumePageCountPanel
+          totalUnfilteredCount={totalUnfilteredCount}
+          setQuery={setQuery}
+        />
+      ),
+    },
+    {
+      actionId: "table-card-control",
+      label: useTable ? "Switch to Grid" : "Switch to Table",
+      iconComponent: useTable ? Grid3x3Gap : Table,
+      className: "hidden sm:flex",
+      onClick: () => {
+        setQuery((prevQuery) => ({
+          ...prevQuery,
+          page: 1,
+          pageSize: totalUnfilteredCount ?? 48,
+        }));
+        setUseTable(!useTable);
+      },
+    },
+    {
+      actionId: "resume-statistics-control",
+      label: "Stats (Per Page)",
+      children: (
+        <ResumeStatisticsPanel
+          totalUnfilteredCount={totalUnfilteredCount}
+          resumeSummaryResponses={data?.items ?? []}
+        />
+      ),
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold self-center">Resumes</h1>
 
-      <div className="flex justify-center self-center sticky top-0 z-20 pt-4 w-full min-w-0 max-w-full">
-        <TrackingToolBar
-          query={query}
-          setQuery={setQuery}
-          totalPages={totalPages}
-          totalCount={totalCount}
-          totalUnfilteredCount={totalUnfilteredCount}
-          useTable={useTable}
-          setUseTable={setUseTable}
-          interestedCount={interestedCount}
-          rejectedCount={rejectedCount}
-          appliedCount={appliedCount}
-          interviewingCount={interviewingCount}
-          offerReceivedCount={offerReceivedCount}
-          offerAcceptedCount={offerAcceptedCount}
-        />
+      <div className="flex justify-center">
+        <Toolbar actions={testActions} />
       </div>
 
       {isLoading ? (

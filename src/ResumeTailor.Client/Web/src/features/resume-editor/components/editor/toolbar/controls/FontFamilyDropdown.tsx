@@ -1,23 +1,19 @@
 import type { UpdateResumeRequest } from "@/api/contracts/resumes/UpdateResumeRequest";
-import DropdownButton from "@/components/ui/buttons/DropdownButton";
 import { RESUME_FONTS } from "@/features/resume-editor/constants/resumeFonts";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 
 const FontFamilyDropdown = () => {
-  const { control, setValue } = useFormContext<UpdateResumeRequest>();
+  const { setValue } = useFormContext<UpdateResumeRequest>();
 
-  const fontFamily = useWatch({ control, name: "appearance.fontFamily" });
   return (
-    <DropdownButton label={fontFamily} styleType="filter">
-      <FontFamilyDropdownActions
-        actions={RESUME_FONTS.map((font) => ({
-          label: font.name,
-          fontFamily: font.name,
-          onClick: () =>
-            setValue("appearance.fontFamily", font.name, { shouldDirty: true }),
-        }))}
-      />
-    </DropdownButton>
+    <FontFamilyDropdownActions
+      actions={RESUME_FONTS.map((font) => ({
+        label: font.name,
+        fontFamily: font.name,
+        onClick: () =>
+          setValue("appearance.fontFamily", font.name, { shouldDirty: true }),
+      }))}
+    />
   );
 };
 

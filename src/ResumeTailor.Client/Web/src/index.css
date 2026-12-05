@@ -123,6 +123,13 @@ body {
   background-color: hsl(0, 0%, 98%);
 }
 
+.scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
 
 
 .resume-preview{

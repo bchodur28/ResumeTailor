@@ -161,7 +161,7 @@
 
 /* #endregion DROPDOWN ACTIONS SEARCH */
 
-@media (max-width: 1024px) {
+@media (max-width: 1536px) {
   .dropdown-container--relative {
     display: contents;
   }
