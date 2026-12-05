@@ -121,14 +121,18 @@ const AccountSetupPage = () => {
 
       titles: [
         {
+          id: null,
           value: data.primaryTitle,
           isPrimary: true,
         },
         ...data.additionalTitles.map((title) => ({
+          id: null,
           value: title.value,
           isPrimary: false,
         })),
       ],
+
+      skills: [],
     };
 
     createAccountMutation.mutate(request);
@@ -376,7 +380,7 @@ const AccountSetupPage = () => {
                   {titleFields.length < 4 && (
                     <Button
                       label="Add"
-                      onClick={() => appendTitle({ value: "" })}
+                      onClick={() => appendTitle({ id: null, value: "" })}
                       iconComponent={PlusLg}
                       styleType="plain"
                       labelSlideOut={true}

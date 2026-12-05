@@ -14,6 +14,7 @@ export type AccountSetupForm = {
   primaryTitle: string;
 
   additionalTitles: {
+    id: string | null;
     value: string;
   }[];
 

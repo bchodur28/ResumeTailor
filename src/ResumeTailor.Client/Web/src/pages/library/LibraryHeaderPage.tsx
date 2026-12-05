@@ -443,7 +443,6 @@ const LibraryHeaderPage = () => {
                 <CollapsibleSection
                   title="Skills"
                   optionalMessage={`(${skillFields.length} out of 100)`}
-                  openByDefault={true}
                   actions={[
                     ...(skillFields.length <= 30
                       ? [
