@@ -47,7 +47,7 @@ const ScaledResumePreview = ({
   }, [documentWidth]);
 
   return (
-    <div ref={containerRef} className="w-full min-w-0">
+    <div ref={containerRef} className="relative z-10 w-full min-w-0">
       <div
         className="relative mx-auto resume-preview-wrapper"
         style={{
