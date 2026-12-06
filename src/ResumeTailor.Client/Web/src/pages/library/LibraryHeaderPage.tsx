@@ -19,6 +19,8 @@ import TextAreaView from "../../components/forms/TextAreaView";
 import LoadingBlock from "../../components/ui/feedback/LoadingBlock";
 import Text from "@/components/ui/typography/Text";
 import Heading from "@/components/ui/typography/Heading";
+import type { Option } from "@/models/forms/Option";
+import InputSelectView from "@/components/forms/InputSelectView";
 
 const LibraryHeaderPage = () => {
   const { getAccessTokenSilently } = useAuth0();
@@ -34,11 +36,14 @@ const LibraryHeaderPage = () => {
   const [isEditingTitles, setIsEditingTitles] = useState(false);
   const [isEditingPersonalLinks, setIsEditingPersonalLinks] = useState(false);
   const [isEditingSkills, setIsEditingSkills] = useState(false);
+  const [isEditingSkillCategories, setIsEditingSkillCategories] =
+    useState(false);
 
   const {
     control: accountControl,
     register: registerAccount,
     handleSubmit: handleAccountSubmit,
+    setValue: setAccountValue,
     reset,
     formState: { errors, isDirty },
   } = useForm<AccountEditForm>({
@@ -71,6 +76,11 @@ const LibraryHeaderPage = () => {
       })),
       skills: account.skills.map((x) => ({
         skillId: x.id,
+        categoryId: x.categoryId,
+        value: x.value,
+      })),
+      skillCategories: account.skillCategories.map((x) => ({
+        skillCategoryId: x.id,
         value: x.value,
       })),
       summary: account.summary,
@@ -104,6 +114,15 @@ const LibraryHeaderPage = () => {
     name: "skills",
   });
 
+  const {
+    fields: skillCategoryFields,
+    append: appendSkillCategory,
+    remove: removeSkillCategory,
+  } = useFieldArray({
+    control: accountControl,
+    name: "skillCategories",
+  });
+
   const handleRemovePersonalLink = (index: number) => {
     removePersonalLink(index);
   };
@@ -114,6 +133,23 @@ const LibraryHeaderPage = () => {
 
   const handleRemoveSkill = (index: number) => {
     removeSkill(index);
+  };
+
+  const handleRemoveSkillCategory = (index: number) => {
+    const categoryId = watchAccount.skillCategories?.[index]?.skillCategoryId;
+
+    if (categoryId != null) {
+      watchAccount.skills?.forEach((skill, skillIndex) => {
+        if (skill.categoryId === categoryId) {
+          setAccountValue(`skills.${skillIndex}.categoryId`, null, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+        }
+      });
+    }
+
+    removeSkillCategory(index);
   };
 
   const updateAccountMutation = useMutation({
@@ -160,6 +196,11 @@ const LibraryHeaderPage = () => {
       })),
       skills: data.skills.map((x) => ({
         id: x.skillId,
+        categoryId: x.categoryId,
+        value: x.value,
+      })),
+      skillCategories: data.skillCategories.map((x) => ({
+        id: x.skillCategoryId,
         value: x.value,
       })),
       summary: data.summary,
@@ -170,6 +211,46 @@ const LibraryHeaderPage = () => {
   const watchAccount = useWatch({
     control: accountControl,
   });
+
+  const skillCategoryOptions: Option[] = [
+    {
+      id: "",
+      label: "No category",
+    },
+    ...(watchAccount.skillCategories ?? []).flatMap((category) =>
+      category.skillCategoryId != null
+        ? [
+            {
+              id: category.skillCategoryId.toString(),
+              label: category.value ?? "",
+            },
+          ]
+        : [],
+    ),
+  ];
+
+  const groupedSkills = skillCategoryOptions
+    .filter((option) => option.id !== "")
+    .map((category) => ({
+      id: category.id,
+      label: category.label,
+      skills: (watchAccount.skills ?? []).filter(
+        (skill) => skill.categoryId?.toString() === category.id,
+      ),
+    }))
+    .filter((group) => group.skills.length > 0);
+
+  const uncategorizedSkills = (watchAccount.skills ?? []).filter(
+    (skill) => skill.categoryId == null,
+  );
+
+  if (uncategorizedSkills.length > 0) {
+    groupedSkills.push({
+      id: "",
+      label: "Uncategorized",
+      skills: uncategorizedSkills,
+    });
+  }
 
   if (!account) {
     return null;
@@ -444,7 +525,7 @@ const LibraryHeaderPage = () => {
                   title="Skills"
                   optionalMessage={`(${skillFields.length} out of 100)`}
                   actions={[
-                    ...(skillFields.length <= 30
+                    ...(skillFields.length < 100
                       ? [
                           {
                             label: "Add",
@@ -453,8 +534,10 @@ const LibraryHeaderPage = () => {
                               if (!isEditingSkills) {
                                 setIsEditingSkills(true);
                               }
+
                               appendSkill({
                                 skillId: null,
+                                categoryId: null,
                                 value: "",
                               });
                             },
@@ -471,29 +554,154 @@ const LibraryHeaderPage = () => {
                     },
                   ]}
                 >
-                  <div className="flex flex-col gap-2">
-                    {skillFields.map((skill, index) => (
-                      <div key={skill.id} className="flex gap-2">
-                        <InputView
-                          id={`skills.${index}.value`}
-                          label={`Skill ${index + 1}`}
-                          isInput={isEditingSkills}
-                          valueToDisplay={watchAccount.skills?.[index]?.value}
-                          registration={registerAccount(
-                            `skills.${index}.value`,
-                            {
-                              required: "This field is required.",
-                            },
-                          )}
-                          error={errors.skills?.[index]?.value?.message}
-                        />
-                        {isEditingSkills && (
+                  {!isEditingSkills && (
+                    <div className="flex flex-col gap-3">
+                      {groupedSkills.map((group) => (
+                        <div key={group.id} className="flex flex-col gap-1">
+                          <Text variant="description" className="font-medium">
+                            {group.label}
+                          </Text>
+
+                          <div className="flex flex-wrap gap-1">
+                            {group.skills.map((skill, index) => (
+                              <span
+                                key={skill.skillId ?? `new-${index}`}
+                                className="bg-slate-100 rounded-md px-2 py-1 text-sm font-medium"
+                              >
+                                {skill.value}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {isEditingSkills && (
+                    <div className="flex flex-col gap-2">
+                      {skillFields.map((skill, index) => (
+                        <div key={skill.id} className="flex gap-2">
+                          <div className="flex-1 min-w-0">
+                            <InputSelectView
+                              id={`skills.${index}`}
+                              inputLabel={`Skill ${index + 1}`}
+                              selectLabel="Category"
+                              isInput={isEditingSkills}
+                              inputValue={
+                                watchAccount.skills?.[index]?.value ?? ""
+                              }
+                              selectValue={skillCategoryOptions.find(
+                                (option) =>
+                                  option.id !== "" &&
+                                  option.id ===
+                                    watchAccount.skills?.[
+                                      index
+                                    ]?.categoryId?.toString(),
+                              )}
+                              options={skillCategoryOptions}
+                              registration={registerAccount(
+                                `skills.${index}.value`,
+                                {
+                                  required: "This field is required.",
+                                },
+                              )}
+                              onSelectChange={(option) =>
+                                setAccountValue(
+                                  `skills.${index}.categoryId`,
+                                  option?.id ? Number(option.id) : null,
+                                  {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  },
+                                )
+                              }
+                              inputError={
+                                errors.skills?.[index]?.value?.message
+                              }
+                              selectError={
+                                errors.skills?.[index]?.categoryId?.message
+                              }
+                              inputPlaceholder="Enter a skill"
+                              selectPlaceholder="No category"
+                              selectOptionalText="Optional"
+                            />
+                          </div>
+
                           <div className="flex items-end">
                             <Button
                               label="Remove"
                               iconComponent={Trash3}
                               styleType="danger"
                               onClick={() => handleRemoveSkill(index)}
+                              labelSlideOut={true}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CollapsibleSection>
+                <CollapsibleSection
+                  title="Skill Categories"
+                  optionalMessage={`(${skillCategoryFields.length} out of 100)`}
+                  actions={[
+                    ...(skillCategoryFields.length <= 30
+                      ? [
+                          {
+                            label: "Add",
+                            iconComponent: PlusCircle,
+                            onClick: () => {
+                              if (!isEditingSkillCategories) {
+                                setIsEditingSkillCategories(true);
+                              }
+                              appendSkillCategory({
+                                skillCategoryId: null,
+                                value: "",
+                              });
+                            },
+                            expandOnClick: true,
+                          },
+                        ]
+                      : []),
+                    {
+                      label: isEditingSkillCategories ? "View" : "Edit",
+                      iconComponent: isEditingSkillCategories
+                        ? Eyeglasses
+                        : Pen,
+                      onClick: () =>
+                        setIsEditingSkillCategories(!isEditingSkillCategories),
+                      expandOnClick: true,
+                      hideLabelOnMobile: true,
+                    },
+                  ]}
+                >
+                  <div className="flex flex-col gap-2">
+                    {skillCategoryFields.map((skill, index) => (
+                      <div key={skill.id} className="flex gap-2">
+                        <InputView
+                          id={`skillCategories.${index}.value`}
+                          label={`Skill Category ${index + 1}`}
+                          isInput={isEditingSkillCategories}
+                          valueToDisplay={
+                            watchAccount.skillCategories?.[index]?.value
+                          }
+                          registration={registerAccount(
+                            `skillCategories.${index}.value`,
+                            {
+                              required: "This field is required.",
+                            },
+                          )}
+                          error={
+                            errors.skillCategories?.[index]?.value?.message
+                          }
+                        />
+                        {isEditingSkillCategories && (
+                          <div className="flex items-end">
+                            <Button
+                              label="Remove"
+                              iconComponent={Trash3}
+                              styleType="danger"
+                              onClick={() => handleRemoveSkillCategory(index)}
                               labelSlideOut={true}
                             />
                           </div>

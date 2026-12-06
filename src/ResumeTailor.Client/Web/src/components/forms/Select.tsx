@@ -12,6 +12,7 @@ type SelectProps = {
   isRequired?: boolean;
   error?: string;
   placeholder?: string;
+  optionalText?: string;
 };
 
 const Select = ({
@@ -23,6 +24,7 @@ const Select = ({
   value,
   isRequired,
   error,
+  optionalText,
   placeholder = "Select an option",
 }: SelectProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -110,7 +112,14 @@ const Select = ({
       <div
         className={`flex ${visibleError ? "justify-between" : "justify-start"}`}
       >
-        <Label htmlFor={id}>{label}</Label>
+        <Label htmlFor={id}>
+          {label}
+          {optionalText && (
+            <span className="ml-1 text-gray-500 text-sm font-normal">
+              {`(${optionalText})`}
+            </span>
+          )}
+        </Label>
 
         {visibleError && <span className="text-red-500">{visibleError}</span>}
       </div>

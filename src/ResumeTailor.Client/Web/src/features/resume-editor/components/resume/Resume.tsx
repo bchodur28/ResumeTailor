@@ -44,7 +44,7 @@ const Resume = () => {
 
   return (
     <div className={styles.resume} style={getResumeStyles(appearance)}>
-      <ResumeHeaderSection header={resume} />
+      <ResumeHeaderSection header={resume} appearance={appearance} />
 
       <ResumeSummarySection
         summary={resume.summary}

@@ -762,6 +762,9 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                     b.Property<int>("AccountId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -777,7 +780,39 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId");
 
+                    b.HasIndex("CategoryId");
+
                     b.ToTable("Skill", (string)null);
+                });
+
+            modelBuilder.Entity("ResumeTailor.Domain.Profile.SkillCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId", "Value")
+                        .IsUnique();
+
+                    b.ToTable("SkillCategory");
                 });
 
             modelBuilder.Entity("ResumeTailor.Domain.Profile.Title", b =>
@@ -1298,6 +1333,21 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("ResumeTailor.Domain.Profile.SkillCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId");
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("ResumeTailor.Domain.Profile.SkillCategory", b =>
+                {
+                    b.HasOne("ResumeTailor.Domain.Profile.Account", null)
+                        .WithMany("SkillCategories")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ResumeTailor.Domain.Profile.Title", b =>
@@ -1429,6 +1479,8 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("PersonalLinks");
+
+                    b.Navigation("SkillCategories");
 
                     b.Navigation("Skills");
 

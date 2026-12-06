@@ -42,8 +42,40 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
         UpdateTitles(account, request.Titles);
         UpdatePersonalLinks(account, request.PersonalLinks);
         UpdateSkills(account, request.Skills);
+        UpdateSkillCategories(account, request.SkillCategories);
+        
 
         await accountRepository.SaveAsync(cancellationToken);
+    }
+
+    private static void UpdateSkillCategories(Account account, IReadOnlyCollection<SkillCategoryRequest> requests)
+    {
+        var existisingRequestIds = requests
+            .Where(rt => rt.Id.HasValue)
+            .Select(rt => rt.Id!.Value)
+            .ToHashSet();
+
+        var skillCategoriesToDelete = account.SkillCategories
+            .Where(t => !existisingRequestIds.Contains(t.Id))
+            .ToList();
+
+        foreach (var skillCategory in skillCategoriesToDelete)
+        {
+            account.RemoveSkillCategory(skillCategory.Id);
+        }
+
+        foreach (var request in requests)
+        {
+            if (request.Id.HasValue)
+            {
+                var existingSkillCategory = account.SkillCategories.FirstOrDefault(t => t.Id == request.Id.Value)
+                    ?? throw new NotFoundException($"Skill category with ID {request.Id.Value} was not found when updating.");
+                existingSkillCategory.Update(request.Value);
+            } else
+            {
+                account.AddSkillCategory(request.Value);
+            }
+        }
     }
 
     private static void UpdateSkills(Account account, IReadOnlyCollection<SkillRequest> requests)
@@ -69,9 +101,10 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
                 var existingSkill = account.Skills.FirstOrDefault(t => t.Id == request.Id.Value)
                     ?? throw new NotFoundException($"Skill with ID {request.Id.Value} was not found when updating.");
                 existingSkill.Update(request.Value);
+                existingSkill.SetCategory(request.CategoryId);
             } else
             {
-                account.AddSkill(request.Value);
+                account.AddSkill(request.Value, request.CategoryId);
             }
         }
     }
@@ -156,7 +189,10 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
                 .Select(t => new TitleResponse(t.Id, t.Value, t.IsPrimary))
                 .ToList(),
             Skills: account.Skills
-                .Select(s => new SkillResponse(s.Id, s.Value))
+                .Select(s => new SkillResponse(s.Id, s.CategoryId, s.Value))
+                .ToList(),
+            SkillCategories: account.SkillCategories
+                .Select(sc => new SkillCategoryResponse(sc.Id, sc.Value))
                 .ToList(),
             Summary: account.Summary,
             CreditWallet: new CreditWalletResponse(

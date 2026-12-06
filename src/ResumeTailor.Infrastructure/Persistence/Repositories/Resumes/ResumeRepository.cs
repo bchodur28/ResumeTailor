@@ -144,6 +144,7 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                     Skills: r.Account.Skills
                         .Select(s => new SkillResponse(
                             Id: s.Id,
+                            CategoryId: s.CategoryId,
                             Value: s.Value
                         ))
                         .ToList(),

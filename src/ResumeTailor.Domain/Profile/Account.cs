@@ -29,6 +29,9 @@ public sealed class Account : Entity
     private readonly List<Skill> _skills = [];
     public IReadOnlyCollection<Skill> Skills => _skills.AsReadOnly();
 
+    private readonly List<SkillCategory> _skillCategories = [];
+    public IReadOnlyCollection<SkillCategory> SkillCategories => _skillCategories.AsReadOnly();
+
     private Account() { }
 
     public Account(string auth0UserId, string email, string phoneNumber, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
@@ -66,10 +69,43 @@ public sealed class Account : Entity
         _titles.Add(title);
     }
 
-    public void AddSkill(string value)
+    public void AddSkillCategory(string value)
     {
-        var skill = new Skill(value);
-        _skills.Add(skill);
+        _skillCategories.Add(new SkillCategory(value));
+        MarkUpdated();
+    }
+
+    public void RemoveSkillCategory(int categoryId)
+    {
+        var category = _skillCategories.SingleOrDefault(x => x.Id == categoryId)
+            ?? throw new InvalidOperationException("Skill category not found.");
+
+        foreach (var skill in _skills.Where(x => x.CategoryId == categoryId))
+        {
+            skill.SetCategory(null);
+        }
+
+        _skillCategories.Remove(category);
+
+        MarkUpdated();
+    }
+
+    public void AddSkill(string value, int? categoryId = null)
+    {
+        ValidateSkillCategory(categoryId);
+
+        _skills.Add(new Skill(value, categoryId));
+
+        MarkUpdated();
+    }
+
+    private void ValidateSkillCategory(int? categoryId)
+    {
+        if (categoryId.HasValue &&
+            !_skillCategories.Any(x => x.Id == categoryId.Value))
+        {
+            throw new InvalidOperationException("Skill category not found.");
+        }
     }
 
     public void RemovePersonalLink(PersonalLink personalLink)

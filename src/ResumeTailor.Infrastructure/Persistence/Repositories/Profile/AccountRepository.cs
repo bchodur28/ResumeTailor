@@ -15,6 +15,7 @@ internal class AccountRepository(ResumeTailorDbContext dbContext) : IAccountRepo
             .Include(a => a.Titles)
             .Include(a => a.PersonalLinks)
             .Include(a => a.Skills)
+            .Include(a => a.SkillCategories)
             .Include(a => a.CreditWallet)
             .FirstOrDefaultAsync(a => a.Auth0UserId == auth0UserId, cancellationToken);
     }
@@ -43,6 +44,7 @@ internal class AccountRepository(ResumeTailorDbContext dbContext) : IAccountRepo
             .Include(a => a.Titles)
             .Include(a => a.PersonalLinks)
             .Include(a => a.Skills)
+            .Include(a => a.SkillCategories)
             .FirstOrDefaultAsync(a => a.Auth0UserId == auth0UserId, cancellationToken);
     }
 

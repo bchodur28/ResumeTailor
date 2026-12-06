@@ -11,5 +11,6 @@ public sealed record AccountRequest(
     IReadOnlyCollection<PersonalLinkRequest> PersonalLinks,
     IReadOnlyCollection<TitleRequest> Titles,
     IReadOnlyCollection<SkillRequest> Skills,
+    IReadOnlyCollection<SkillCategoryRequest> SkillCategories,
     string? Summary
     );

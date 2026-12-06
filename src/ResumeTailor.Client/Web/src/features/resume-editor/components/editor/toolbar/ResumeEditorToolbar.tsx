@@ -110,7 +110,7 @@ const ResumeEditorToolbar = () => {
               <FontSizeDropdown
                 label="Sections"
                 field="appearance.sectionHeaderFontSize"
-                sizes={[14, 15, 16, 17, 18]}
+                sizes={[14, 15, 16]}
                 fallbackSize={14}
               />
             ),

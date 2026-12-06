@@ -14,5 +14,11 @@ internal sealed class SkillConfiguration : IEntityTypeConfiguration<Skill>
         builder.Property(title => title.Value)
             .IsRequired()
             .HasMaxLength(200);
+
+        builder.HasOne(x => x.Category)
+            .WithMany()
+            .HasForeignKey(x => x.CategoryId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.ClientSetNull);
     }
 }

@@ -14,6 +14,7 @@ public sealed record AccountResponse(
     IReadOnlyCollection<PersonalLinkResponse> PersonalLinks,
     IReadOnlyCollection<TitleResponse> Titles,
     IReadOnlyCollection<SkillResponse> Skills,
+    IReadOnlyCollection<SkillCategoryResponse> SkillCategories,
     string? Summary,
     CreditWalletResponse CreditWallet
     );

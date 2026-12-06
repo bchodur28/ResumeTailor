@@ -22,6 +22,9 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
     private const float BulletIndent = 14;
     private const float ProjectIndent = 12;
 
+    private const float HeaderHorizontalSpacing = 9;
+    private const float HeaderVerticalSpacing = 3;
+
     public byte[] Generate(ResumeResponse resume)
     {
         var appearance = resume.Appearance;
@@ -105,6 +108,14 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
     {
         var appearance = resume.Appearance;
 
+        var separateLinks = resume.PersonalLinks.Count() > 2;
+
+        var hasContactInformation =
+            !string.IsNullOrWhiteSpace(resume.Email) ||
+            !string.IsNullOrWhiteSpace(resume.PhoneNumber);
+
+        var hasLinks = resume.PersonalLinks.Any();
+
         column.Item()
             .Column(header =>
             {
@@ -118,49 +129,97 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                     .Text(resume.Profession)
                     .FontSize(14)
                     .FontColor(Color.FromHex(appearance.FontColor));
-                    
-                Align(header.Item(), appearance.TopHeaderAlignment)
-                    .Text(resume.Location)
-                    .FontSize(appearance.MainBodyFontSize);
 
                 Align(header.Item(), appearance.TopHeaderAlignment)
-                    .Text(text =>
+                    .Text(resume.Location);
+
+                if (separateLinks)
+                {
+                    if (hasContactInformation)
                     {
-                        var hasPreviousItem = false;
+                        ComposeHeaderItems(
+                            header.Item(),
+                            resume,
+                            includeContact: true,
+                            includeLinks: false);
+                    }
 
-                        if (!string.IsNullOrWhiteSpace(resume.Email))
+                    ComposeHeaderItems(
+                        header.Item()
+                            .PaddingTop(
+                                hasContactInformation
+                                    ? HeaderVerticalSpacing
+                                    : 0),
+                        resume,
+                        includeContact: false,
+                        includeLinks: true);
+                } else if (hasContactInformation || hasLinks)
+                {
+                    ComposeHeaderItems(
+                        header.Item(),
+                        resume,
+                        includeContact: true,
+                        includeLinks: true);
+                }
+            });
+    }
+
+    private static void ComposeHeaderItems(IContainer container,ResumeResponse resume,bool includeContact,bool includeLinks)
+    {
+        container.Inlined(inlined =>
+        {
+            inlined.HorizontalSpacing(HeaderHorizontalSpacing);
+            inlined.VerticalSpacing(HeaderVerticalSpacing);
+            inlined.BaselineMiddle();
+
+            switch (resume.Appearance.TopHeaderAlignment)
+            {
+                case AlignmentType.Left:
+                    inlined.AlignLeft();
+                    break;
+
+                case AlignmentType.Right:
+                    inlined.AlignRight();
+                    break;
+
+                default:
+                    inlined.AlignCenter();
+                    break;
+            }
+
+            if (includeContact)
+            {
+                if (!string.IsNullOrWhiteSpace(resume.Email))
+                {
+                    inlined.Item()
+                        .Text(text =>
                         {
-                            text.Span(resume.Email)
+                            text.Hyperlink(resume.Email,$"mailto:{resume.Email}")
                                 .Underline()
-                                .FontColor(Color.FromHex("#467886"))
-                                .FontSize(appearance.MainBodyFontSize);
-                            hasPreviousItem = true;
-                        }
+                                .FontColor(Color.FromHex("#467886"));
+                        });
+                }
 
-                        if (!string.IsNullOrWhiteSpace(resume.PhoneNumber))
+                if (!string.IsNullOrWhiteSpace(resume.PhoneNumber))
+                {
+                    inlined.Item().Text(resume.PhoneNumber);
+                }
+            }
+
+            if (includeLinks)
+            {
+                foreach (var link in resume.PersonalLinks)
+                {
+                    inlined.Item()
+                        .Text(text =>
                         {
-                            if (hasPreviousItem)
-                                text.Span("   ");
-
-                            text.Span(resume.PhoneNumber).FontSize(appearance.MainBodyFontSize);
-                            hasPreviousItem = true;
-                        }
-
-                        foreach (var link in resume.PersonalLinks)
-                        {
-                            if (hasPreviousItem)
-                                text.Span("   ")
-                                .FontSize(appearance.MainBodyFontSize); ;
-
                             text.Hyperlink(link.DisplayName, link.Url)
                                 .Underline()
-                                .FontColor(Color.FromHex("#467886"))
-                                .FontSize(appearance.MainBodyFontSize); ;
-
-                            hasPreviousItem = true;
-                        }
-                    });
-            });
+                                .FontColor(Color.FromHex("#467886"));
+                        });
+                }
+            }
+        });
     }
 
     private static void ComposeSummary(ColumnDescriptor column, ResumeResponse resume)

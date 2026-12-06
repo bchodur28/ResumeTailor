@@ -45,7 +45,6 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 11pt;
 }
 
 .resumeTwoColumn {
@@ -65,11 +64,6 @@
 
 .resumeBulletList > li {
   margin: 0;
-}
-
-.personProfession {
-  font-size: 14pt;
-  color: var(--resume-primary-color);
 }
 
 /* ================================

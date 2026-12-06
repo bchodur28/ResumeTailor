@@ -133,6 +133,7 @@ const AccountSetupPage = () => {
       ],
 
       skills: [],
+      skillCategories: [],
     };
 
     createAccountMutation.mutate(request);

@@ -1,6 +1,5 @@
 using ResumeTailor.Domain.Common;
 using ResumeTailor.Domain.Common.Exceptions;
-using System.Diagnostics.CodeAnalysis;
 
 namespace ResumeTailor.Domain.Profile;
 
