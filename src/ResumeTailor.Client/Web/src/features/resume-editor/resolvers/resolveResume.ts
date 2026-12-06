@@ -92,5 +92,6 @@ export const resolveResume = (
     },
 
     skills: orderSkills(baseResume.skills ?? [], experiences),
+    skillCategories: baseResume.skillCategories ?? [],
   };
 };

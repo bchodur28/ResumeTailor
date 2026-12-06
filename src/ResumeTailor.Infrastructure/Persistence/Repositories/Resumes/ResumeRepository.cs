@@ -149,6 +149,12 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                         ))
                         .ToList(),
 
+                    SkillCategories: r.Account.SkillCategories
+                        .Select(sc => new SkillCategoryResponse(
+                            Id: sc.Id,
+                            Value: sc.Value
+                        )).ToList(),
+
                     Education: r.EducationSelections
                         .OrderBy(e => e.SortOrder)
                         .Select(e => new ResumeEducationResponse(
@@ -223,7 +229,9 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                         TopHeaderAlignment: r.Appearance.TopHeaderAlignment,
                         HideCertificationIssuer: r.Appearance.HideCertificationIssuer,
                         ShowMainSummary: r.Appearance.ShowMainSummary,
-                        SectionOrder: r.Appearance.SectionOrder
+                        SectionOrder: r.Appearance.SectionOrder,
+                        HideSkills: r.Appearance.HideSkills,
+                        UseSkillCatgories: r.Appearance.UseSkillCategories
                         )
                 ),
                 AiAnalysis: r.AiAnalysis == null

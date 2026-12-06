@@ -1,6 +1,7 @@
 import type { ResumeAppearanceResponse } from "./ResumeAppearanceResponse";
 import type { PersonalLinkResponse } from "../accounts/PersonalLinkResponse";
 import type { SkillResponse } from "../accounts/SkillResponse";
+import type { SkillCategoryResponse } from "../accounts/SkillCategoryResponse";
 import type { ResumeExperienceResponse } from "./ResumeExperienceResponse";
 import type { ResumeEducationResponse } from "./ResumeEducationResponse";
 
@@ -19,6 +20,7 @@ export type ResumeResponse = {
   aiSummaryVersion: string | null;
   personalLinks: PersonalLinkResponse[];
   skills: SkillResponse[];
+  skillCategories: SkillCategoryResponse[];
   education: ResumeEducationResponse[];
   experiences: ResumeExperienceResponse[];
   appearance: ResumeAppearanceResponse;

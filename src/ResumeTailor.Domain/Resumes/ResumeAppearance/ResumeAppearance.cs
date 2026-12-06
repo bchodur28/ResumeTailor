@@ -12,6 +12,8 @@ public sealed class ResumeAppearance : Entity
     public string FontColor { get; private set; } = "#1a2e5b";
     public AlignmentType TopHeaderAlignment { get; private set; } = AlignmentType.Center;
     public bool HideCertificationIssuer { get; private set; }
+    public bool HideSkills { get; private set; }
+    public bool UseSkillCategories { get; private set; }
     public bool ShowMainSummary { get; private set; }
 
     private readonly List<ResumeSectionType> _sectionOrder =
@@ -25,7 +27,7 @@ public sealed class ResumeAppearance : Entity
     public IReadOnlyList<ResumeSectionType> SectionOrder
         => _sectionOrder.AsReadOnly();
 
-    public ResumeAppearance(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer)
+    public ResumeAppearance(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer, bool hideSkills, bool useSkillCategories)
     {
         TitleFontSize = titleFontSize;
         SectionHeaderFontSize = sectionHeaderFontSize;
@@ -34,12 +36,13 @@ public sealed class ResumeAppearance : Entity
         FontColor = fontColor;
         TopHeaderAlignment = topHeaderAlignment;
         HideCertificationIssuer = hideCertificationIssuer;
-
+        HideSkills = hideSkills;
+        UseSkillCategories = useSkillCategories;
     }
 
     public static ResumeAppearance CreateDefault(bool showMainSummary)
     {
-        var appearance = new ResumeAppearance(18, 14, 10, "Carlito, sans-serif", "#1a2e5b", AlignmentType.Center, false)
+        var appearance = new ResumeAppearance(18, 14, 10, "Carlito, sans-serif", "#1a2e5b", AlignmentType.Center, false, false, false)
         {
             ShowMainSummary = showMainSummary
         };
@@ -48,7 +51,7 @@ public sealed class ResumeAppearance : Entity
         return appearance;
     }
 
-    public void Update(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer, bool showMainSummary, IEnumerable<ResumeSectionType> sectionOrder)
+    public void Update(int titleFontSize, int sectionHeaderFontSize, int mainBodyFontSize, string fontFamily, string fontColor, AlignmentType topHeaderAlignment, bool hideCertificationIssuer, bool showMainSummary, IEnumerable<ResumeSectionType> sectionOrder, bool hideSkills, bool useSkillCategories)
     {
         UpdateSectionOrder(sectionOrder);
 
@@ -60,6 +63,8 @@ public sealed class ResumeAppearance : Entity
         TopHeaderAlignment = topHeaderAlignment;
         HideCertificationIssuer = hideCertificationIssuer;
         ShowMainSummary = showMainSummary;
+        HideSkills = hideSkills;
+        UseSkillCategories = useSkillCategories;
         
         MarkUpdated();
     }

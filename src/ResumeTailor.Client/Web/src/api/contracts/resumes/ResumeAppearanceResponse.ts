@@ -11,4 +11,6 @@ export interface ResumeAppearanceResponse {
   hideCertificationIssuer: boolean;
   showMainSummary: boolean;
   sectionOrder: ResumeSectionTypeValue[];
+  hideSkills: boolean;
+  useSkillCategories: boolean;
 }

@@ -24,7 +24,14 @@ const Resume = () => {
   const { appearance } = resume;
 
   const sectionComponents: Record<ResumeSectionTypeValue, ReactNode> = {
-    [ResumeSectionType.Skills]: <ResumeSkillsSection skills={resume.skills} />,
+    [ResumeSectionType.Skills]: (
+      <ResumeSkillsSection
+        skills={resume.skills}
+        skillCategories={resume.skillCategories}
+        hideSkills={appearance.hideSkills}
+        useSkillCategories={appearance.useSkillCategories}
+      />
+    ),
     [ResumeSectionType.ProfessionalExperience]: (
       <ResumeExperienceSection experiences={resume.experiences} />
     ),

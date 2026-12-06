@@ -12,4 +12,6 @@ public sealed record ResumeAppearanceResponse(
     AlignmentType TopHeaderAlignment,
     bool HideCertificationIssuer,
     bool ShowMainSummary,
-    IReadOnlyList<ResumeSectionType> SectionOrder);
+    IReadOnlyList<ResumeSectionType> SectionOrder,
+    bool HideSkills,
+    bool UseSkillCatgories);

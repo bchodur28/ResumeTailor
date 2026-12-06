@@ -20,6 +20,7 @@ public sealed record ResumeResponse(
     string? AiSummaryVersion,
     IReadOnlyCollection<PersonalLinkResponse> PersonalLinks,
     IReadOnlyCollection<SkillResponse> Skills,
+    IReadOnlyCollection<SkillCategoryResponse> SkillCategories,
     IReadOnlyCollection<ResumeEducationResponse> Education,
     IReadOnlyCollection<ResumeExperienceResponse> Experiences,
     ResumeAppearanceResponse Appearance

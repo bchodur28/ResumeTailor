@@ -1,5 +1,11 @@
 import { useAvailableEducation } from "@/features/resume-editor/hooks/selectors/useResumeEducation";
-import { Book, Folder2Open, PatchCheck } from "react-bootstrap-icons";
+import {
+  Book,
+  Folder2Open,
+  ListCheck,
+  PatchCheck,
+  TextParagraph,
+} from "react-bootstrap-icons";
 import AddCertificationDropdown from "./controls/AddCertificationDropdown";
 import AddEducationDropdown from "./controls/AddEducationDropdown";
 import Toolbar from "@/components/ui/toolbar/Toolbar";
@@ -12,6 +18,8 @@ import AccentColorDropdown from "./controls/AccentColorDropdown";
 import SectionOrderingDropdown from "./controls/SectionOrderDropdown";
 import { useAvailableExperiences } from "@/features/resume-editor/hooks/selectors/useResumeExperiences";
 import AddProjectDropdown from "./controls/AddProjectDropdown";
+import { useResumeSkills } from "@/features/resume-editor/hooks/selectors/useResumeSkills";
+import { useResumeSkillsActions } from "@/features/resume-editor/hooks/actions/useResumeSkillsActions";
 
 const ResumeEditorToolbar = () => {
   const { hasAvailableEducation, hasAvailableCertifications } =
@@ -22,6 +30,9 @@ const ResumeEditorToolbar = () => {
     useResumeSummary();
 
   const { hasAvailableProjectExperiences } = useAvailableExperiences();
+
+  const { showSkillsSection } = useResumeSkillsActions();
+  const { hasSkills, hideSkills } = useResumeSkills();
 
   const { control } = useFormContext();
 
@@ -81,6 +92,7 @@ const ResumeEditorToolbar = () => {
                 {
                   actionId: "summary-controls",
                   label: hasResumeSummary ? "Show Summary" : "Add Summary",
+                  iconComponent: TextParagraph,
                   onClick: () => {
                     if (hasResumeSummary) {
                       setShowMainSummary();
@@ -88,6 +100,16 @@ const ResumeEditorToolbar = () => {
                       addMainSummary();
                     }
                   },
+                },
+              ]
+            : []),
+          ...(hasSkills && hideSkills
+            ? [
+                {
+                  actionId: "show-skills",
+                  label: "Show Skills",
+                  iconComponent: ListCheck,
+                  onClick: showSkillsSection,
                 },
               ]
             : []),

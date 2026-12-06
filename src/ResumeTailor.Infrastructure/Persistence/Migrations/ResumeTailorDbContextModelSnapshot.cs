@@ -1085,6 +1085,9 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                     b.Property<bool>("HideCertificationIssuer")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("HideSkills")
+                        .HasColumnType("bit");
+
                     b.Property<int>("MainBodyFontSize")
                         .HasColumnType("int");
 
@@ -1111,6 +1114,9 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("UseSkillCategories")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 

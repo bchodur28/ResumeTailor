@@ -28,7 +28,9 @@ public sealed class ResumeUpdater : IResumeUpdater
                     topHeaderAlignment: request.Appearance.TopHeaderAlignment,
                     hideCertificationIssuer: request.Appearance.HideCertificationIssuer,
                     showMainSummary: request.Appearance.ShowMainSummary,
-                    sectionOrder: request.Appearance.SectionOrder);
+                    sectionOrder: request.Appearance.SectionOrder,
+                    hideSkills: request.Appearance.HideSkills,
+                    useSkillCategories: request.Appearance.UseSkillCategories);
     }
 
 

@@ -1,3 +1,4 @@
+import type { SkillCategoryResponse } from "@/api/contracts/accounts/SkillCategoryResponse";
 import type { PersonalLinkResponse } from "../../api/contracts/accounts/PersonalLinkResponse";
 import type { SkillResponse } from "../../api/contracts/accounts/SkillResponse";
 import type { ResumeAppearanceResponse } from "../../api/contracts/resumes/ResumeAppearanceResponse";
@@ -18,6 +19,7 @@ export type ResolvedResume = {
   summary: string | null;
   personalLinks: PersonalLinkResponse[];
   skills: SkillResponse[];
+  skillCategories: SkillCategoryResponse[];
   education: ResolvedEducation[];
   experiences: ResolvedExperience[];
   appearance: ResumeAppearanceResponse;
