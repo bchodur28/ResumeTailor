@@ -40,7 +40,7 @@ const CollapsibleSection = ({
           {title}
           <Text variant="caption">{optionalMessage}</Text>
         </Heading>
-        <div className="flex gap-2">
+        <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
           {actions?.map((action, index) => (
             <Button
               key={index}

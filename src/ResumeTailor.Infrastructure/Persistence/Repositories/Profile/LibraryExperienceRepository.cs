@@ -90,7 +90,7 @@ internal class LibraryExperienceRepository(ResumeTailorDbContext dbContext) : IL
             .Include(lex => lex.Summaries
                 .Where(sum => sum.DeletedDate == null))
             .Include(lex => lex.Bullets
-                .Where(b => b.DeletedDate == null))
+                .Where(b => b.DeletedDate == null && !string.IsNullOrWhiteSpace(b.Value)))
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 

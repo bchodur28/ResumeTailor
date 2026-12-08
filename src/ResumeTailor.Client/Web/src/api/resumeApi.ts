@@ -6,6 +6,7 @@ import type { UpdateResumeRequest } from "./contracts/resumes/UpdateResumeReques
 import type { ApplicationStatusValue } from "../models/resumes/ApplicationStatus";
 import type { PagedResult } from "../models/common/PagedResult";
 import { apiFetch } from "./apiClient";
+import type { GenerationEligibilityResponse } from "./contracts/resumes/GenerationEligibilityResponse";
 
 const resumeUrl = "/api/resumes/";
 
@@ -46,6 +47,25 @@ export const getResumePdf = async (
   }
 
   return await response.blob();
+};
+
+export const getGenerationEligibility = async (
+  token: string,
+): Promise<GenerationEligibilityResponse> => {
+  const response = await fetch(`${resumeUrl}generation-eligibility`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null);
+
+    throw new Error(problem?.detail ?? "Failed to generate resume.");
+  }
+
+  return response.json();
 };
 
 export const getResumeDetails = async (

@@ -80,6 +80,7 @@ public static class DependencyInjection
         services.AddScoped<IResumeGenerationOperationService, ResumeGenerationOperationService>();
         services.AddScoped<IResumeGenerationOperationRepository, ResumeGenerationOperationRepository>();
         services.AddScoped<IAdminAnalyticsRepository, AdminAnalyticsRepository>();
+        services.AddScoped<IGenerationEligibilityRepository, GenerationEligibilityRepository>();
 
         return services;
     }

@@ -4,6 +4,7 @@ using ResumeTailor.Application.Common.Models;
 using ResumeTailor.Application.Contracts.Resume;
 using ResumeTailor.Application.Library.Interfaces;
 using ResumeTailor.Application.Profile.Accounts.Interfaces;
+using ResumeTailor.Application.Resumes.Generation.Exceptions;
 using ResumeTailor.Application.Resumes.Generation.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Models;
 using ResumeTailor.Domain.Resumes;
@@ -189,10 +190,17 @@ public class ResumeGeneratorService(
 
     public async Task<int> GenerateResumeAsync(string auth0UserId, GeneratedResumeRequest request, CancellationToken cancellationToken = default)
     {
+        if (request.RequestId == Guid.Empty)
+        {
+            throw new InvalidDataException("Guid cannot be empty when generating a resume.");
+        }
+
         var accountId = await accountRepository.GetAccountIdByAuth0UserAsync(auth0UserId, cancellationToken)
             ?? throw new DirectoryNotFoundException("Account was not found when generating a resume.");
 
         var aiExperienceInput = await libraryExperienceRepository.GetAiInputDataForGeneration(accountId, cancellationToken);
+
+        ValidateLibraryForGeneration(aiExperienceInput);
 
         var (summaryMode, resumeSummary) = await ResolveSummaryAsync(accountId, request.SummaryMode, cancellationToken);
 
@@ -207,10 +215,7 @@ public class ResumeGeneratorService(
             AiResumeSchemaFormatName,
             AiResumeDataOutputSchema);
 
-        if (request.RequestId == Guid.Empty)
-        {
-            throw new InvalidDataException("Guid cannot be empty when generating a resume.");
-        }
+        
 
         // Reserve credits before calling OpenAI
         var requestHash = ComputeRequestHash(request.JobDescription,request.SummaryMode);
@@ -303,6 +308,24 @@ public class ResumeGeneratorService(
             accountId,
             start.ReservationId,
             cancellationToken);
+    }
+
+    private static void ValidateLibraryForGeneration(IReadOnlyCollection<LibraryExperienceAiInput> experiences)
+    {
+        var reason = GenerationEligibilityRules.EvaluateLibrary(
+            experiences.Count,
+            experiences.Sum(experience => experience.Bullets.Count));
+
+        switch (reason)
+        {
+            case GenerationEligibilityReason.NoExperiences:
+                throw new GenerationEligibilityException("At least one experience is required to generate a resume.");
+
+            case GenerationEligibilityReason.InsufficientBullets:
+                throw new GenerationEligibilityException(
+                    $"At least {GenerationEligibilityRules.MinimumRequiredBullets} " +
+                    "bullets are required to generate a resume.");
+        }
     }
 
     private static string? GetAiSummary(SummaryGenerationMode mode, string? generatedSummary)

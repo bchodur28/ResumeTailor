@@ -99,9 +99,14 @@ const LibraryExperienceEditPage = () => {
 
     await updateLibraryExperience(id, request, token);
 
-    await queryClient.invalidateQueries({
-      queryKey: ["library-experiences-list-items"],
-    });
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ["library-experiences-list-items"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["generation-eligibility"],
+      }),
+    ]);
 
     const result = await refetch();
 

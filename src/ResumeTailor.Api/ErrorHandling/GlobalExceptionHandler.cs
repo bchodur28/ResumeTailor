@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using ResumeTailor.Application.Common.Exceptions;
+using ResumeTailor.Application.Resumes.Generation.Exceptions;
 using ResumeTailor.Domain.Common.Exceptions;
 
 namespace ResumeTailor.Api.ErrorHandling;
 
-public sealed class GlobalExceptionHandler : IExceptionHandler
+public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
@@ -50,7 +51,26 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 }, cancellationToken);
 
                 return true;
+            case GenerationEligibilityException ex:
+                httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+
+                await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Generation eligibility failed",
+                    Detail = ex.Message
+                }, cancellationToken);
+
+                return true;
             default:
+                logger.LogError(
+                    exception,
+                    "An unexpected error occurred while processing {Method} {Path}. TraceId: {TraceId}",
+                    httpContext.Request.Method,
+                    httpContext.Request.Path,
+                    httpContext.TraceIdentifier);
+
+
                 httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
                 await httpContext.Response.WriteAsJsonAsync(new ProblemDetails

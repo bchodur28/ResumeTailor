@@ -25,8 +25,7 @@ namespace ResumeTailor.Infrastructure.Persistence.Configurations.Accounts
                 .IsRequired();
 
             builder.Property(x => x.PhoneNumber)
-                .HasMaxLength(20)
-                .IsRequired();
+                .HasMaxLength(20);
 
             builder.Property(x => x.Location)
                 .HasMaxLength(100)

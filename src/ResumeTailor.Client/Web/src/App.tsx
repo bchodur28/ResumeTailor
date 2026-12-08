@@ -10,7 +10,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import LibraryExperienceEditPage from "./pages/library/LibraryExperienceEditPage";
 import AccountSetupPage from "./pages/AccountSetupPage";
 import RootLayout from "./layouts/RootLayout";
-import Generate from "./pages/Generate";
+import Generate from "./pages/resume-generation/GeneratePage";
 import LibraryLayout from "./layouts/LibraryLayout";
 import Track from "./pages/resume-tracker/ResumeTrackingPage";
 import Profile from "./pages/Profile";

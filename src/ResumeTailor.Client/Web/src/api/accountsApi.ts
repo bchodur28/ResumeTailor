@@ -13,6 +13,11 @@ export const createAccount = async (request: AccountRequest, token: string) => {
   });
 
   if (!response.ok) {
+    const error = await response.text();
+
+    console.error("Status:", response.status);
+    console.error("Backend response:", error);
+
     throw new Error("Failed to create account");
   }
 

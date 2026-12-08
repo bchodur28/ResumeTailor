@@ -364,7 +364,6 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -428,6 +427,9 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("WalletId", "RequestId")
                         .IsUnique();
 
                     b.ToTable("CreditReservation", (string)null);

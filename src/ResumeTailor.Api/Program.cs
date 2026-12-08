@@ -8,11 +8,14 @@ using ResumeTailor.Application;
 using ResumeTailor.Infrastructure;
 using ResumeTailor.Infrastructure.BackgroundServices;
 using Scalar.AspNetCore;
+using Serilog;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -61,7 +64,10 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
-if (builder.Configuration.GetValue<bool>("CreditReservationRecovery:Enabled"))
+var recoveryEnabled = builder.Configuration
+    .GetValue<bool>("CreditReservationRecovery:Enabled");
+
+if (recoveryEnabled)
 {
     builder.Services.AddHostedService<CreditReservationRecoveryWorker>();
 }
@@ -91,9 +97,41 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Host.UseSerilog((context, services, configuration) =>
+{
+    configuration
+        .MinimumLevel.Information()
+        .MinimumLevel.Override("Microsoft.AspNetCore",
+            Serilog.Events.LogEventLevel.Warning)
+        .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command",
+            Serilog.Events.LogEventLevel.Warning)
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.Debug()
+        .WriteTo.File(
+            Path.Combine(
+                builder.Environment.ContentRootPath,
+                "Logs",
+                "log-.txt"),
+            rollingInterval: RollingInterval.Day,
+            retainedFileCountLimit: 14);
+});
+
 var app = builder.Build();
 
+app.Logger.LogInformation(
+    "Credit reservation recovery worker enabled: {Enabled}. Interval: {Interval} minutes.",
+    recoveryEnabled,
+    builder.Configuration.GetValue<int>(
+        "CreditReservationRecovery:IntervalMinutes"));
+
+
+
+app.UseExceptionHandler();
+
 app.UseHttpsRedirection();
+
+app.UseCors();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -104,21 +142,14 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.UseCors();
-
 app.MapControllers();
 
-var fontsPath = Path.Combine(
-    AppContext.BaseDirectory,
-    "Fonts"
+var fontsPath = Path.Combine(AppContext.BaseDirectory, "Fonts"
 );
-
-FontManager.RegisterFontsFromDirectory(fontsPath);
 
 if (!Directory.Exists(fontsPath))
 {
-    throw new DirectoryNotFoundException(
-        $"PDF fonts directory not found: {fontsPath}");
+    throw new DirectoryNotFoundException($"PDF fonts directory not found: {fontsPath}");
 }
 
 FontManager.RegisterFontsFromDirectory(fontsPath);

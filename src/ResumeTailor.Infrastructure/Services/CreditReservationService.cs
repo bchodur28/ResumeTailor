@@ -30,32 +30,59 @@ public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> d
             "Unable to reserve credits after multiple attempts.");
     }
 
-    private async Task<int> ReserveOnceAsync(int accountId, int amount, Guid requestId, CancellationToken cancellationToken)
+    private async Task<int> ReserveOnceAsync(
+    int accountId,
+    int amount,
+    Guid requestId,
+    CancellationToken cancellationToken)
     {
-        await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await ExecuteWithRetryAsync(async dbContext =>
+        {
+            await using var transaction =
+                await dbContext.Database.BeginTransactionAsync(
+                    cancellationToken);
 
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            var wallet = await dbContext.CreditWallets
+                .SingleOrDefaultAsync(
+                    w => w.AccountId == accountId,
+                    cancellationToken)
+                ?? throw new DirectoryNotFoundException(
+                    "Wallet not found.");
 
-        var wallet = await dbContext.CreditWallets
-            .SingleOrDefaultAsync(
-                w => w.AccountId == accountId,
-                cancellationToken)
-            ?? throw new DirectoryNotFoundException("Wallet not found.");
+            var existing = await dbContext.CreditReservations
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    r => r.WalletId == wallet.Id &&
+                         r.RequestId == requestId,
+                    cancellationToken);
 
-        wallet.ReserveCredits(amount);
+            if (existing != null)
+            {
+                if (existing.Amount != amount)
+                {
+                    throw new InvalidOperationException(
+                        "Request ID was already used with a different amount.");
+                }
 
-        var reservation = new CreditReservation(
-            walletId: wallet.Id,
-            amount: amount,
-            requestId: requestId,
-            leaseExpiresAt: DateTime.UtcNow.AddMinutes(10));
+                return existing.Id;
+            }
 
-        dbContext.CreditReservations.Add(reservation);
+            wallet.ReserveCredits(amount);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+            var reservation = new CreditReservation(
+                walletId: wallet.Id,
+                amount: amount,
+                requestId: requestId,
+                leaseExpiresAt: DateTime.UtcNow.AddMinutes(10));
 
-        return reservation.Id;
+            dbContext.CreditReservations.Add(reservation);
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return reservation.Id;
+
+        }, cancellationToken);
     }
 
     public async Task ReleaseAsync(int reservationId, CancellationToken cancellationToken = default)
@@ -123,75 +150,91 @@ public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> d
             "Unable to start resume generation.");
     }
 
-    private async Task<GenerationStartResult> StartGenerationOnceAsync(int accountId, int amount, Guid requestId, string requestHash, CancellationToken cancellationToken)
+    private async Task<GenerationStartResult> StartGenerationOnceAsync(
+    int accountId,
+    int amount,
+    Guid requestId,
+    string requestHash,
+    CancellationToken cancellationToken)
     {
-        await using var dbContext =
-            await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var leaseToken = Guid.NewGuid();
 
-        var existing = await dbContext.ResumeGenerationOperations
-            .AsNoTracking()
-            .SingleOrDefaultAsync(
-                o => o.AccountId == accountId &&
-                     o.RequestId == requestId,
-                cancellationToken);
-
-        if (existing != null)
+        return await ExecuteWithRetryAsync(async dbContext =>
         {
-            if (existing.RequestHash != requestHash)
+            var existing = await dbContext.ResumeGenerationOperations
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    o => o.AccountId == accountId &&
+                         o.RequestId == requestId,
+                    cancellationToken);
+
+            if (existing != null)
             {
-                throw new InvalidOperationException("Request ID was already used with different input.");
+                if (existing.RequestHash != requestHash)
+                {
+                    throw new InvalidOperationException(
+                        "Request ID was already used with different input.");
+                }
+
+                return new GenerationStartResult(
+                    existing.Id,
+                    existing.ReservationId,
+                    existing.Status,
+                    existing.Status == ResumeGenerationStatus.Generating &&
+                    existing.LeaseToken == leaseToken &&
+                    existing.LeaseExpiresAt > DateTime.UtcNow
+                        ? leaseToken
+                        : Guid.Empty,
+                    existing.ResumeId);
             }
 
+            await using var transaction =
+                await dbContext.Database.BeginTransactionAsync(
+                    cancellationToken);
+
+            var wallet = await dbContext.CreditWallets
+                .SingleOrDefaultAsync(
+                    w => w.AccountId == accountId,
+                    cancellationToken)
+                ?? throw new DirectoryNotFoundException(
+                    "Wallet not found.");
+
+            wallet.ReserveCredits(amount);
+
+            var leaseExpiresAt = DateTime.UtcNow.AddMinutes(10);
+
+            var reservation = new CreditReservation(
+                wallet.Id,
+                amount,
+                requestId,
+                leaseExpiresAt);
+
+            dbContext.CreditReservations.Add(reservation);
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            var operation = new ResumeGenerationOperation(
+                accountId,
+                reservation.Id,
+                requestId,
+                requestHash,
+                leaseToken,
+                leaseExpiresAt);
+
+            dbContext.ResumeGenerationOperations.Add(operation);
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+
             return new GenerationStartResult(
-                existing.Id,
-                existing.ReservationId,
-                existing.Status,
-                Guid.Empty,
-                existing.ResumeId);
-        }
+                operation.Id,
+                reservation.Id,
+                operation.Status,
+                leaseToken,
+                null);
 
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-
-        var wallet = await dbContext.CreditWallets
-            .SingleOrDefaultAsync(
-                w => w.AccountId == accountId,
-                cancellationToken)
-            ?? throw new DirectoryNotFoundException("Wallet not found.");
-
-        wallet.ReserveCredits(amount);
-
-        var leaseToken = Guid.NewGuid();
-        var leaseExpiresAt = DateTime.UtcNow.AddMinutes(10);
-
-        var reservation = new CreditReservation(
-            wallet.Id,
-            amount,
-            requestId,
-            leaseExpiresAt);
-
-        dbContext.CreditReservations.Add(reservation);
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        var operation = new ResumeGenerationOperation(
-            accountId,
-            reservation.Id,
-            requestId,
-            requestHash,
-            leaseToken,
-            leaseExpiresAt);
-
-        dbContext.ResumeGenerationOperations.Add(operation);
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-
-        return new GenerationStartResult(
-            operation.Id,
-            reservation.Id,
-            operation.Status,
-            leaseToken,
-            null);
+        }, cancellationToken);
     }
 
     private async Task<GenerationStartResult?> GetExistingGenerationAsync(int accountId, Guid requestId, string requestHash, CancellationToken cancellationToken)
@@ -242,72 +285,117 @@ public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> d
         }
     }
 
-    private async Task FailGenerationOnceAsync(int operationId, Guid leaseToken, CancellationToken cancellationToken)
+    private async Task FailGenerationOnceAsync(
+    int operationId,
+    Guid leaseToken,
+    CancellationToken cancellationToken)
     {
-        await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-
-        var operation = await dbContext.ResumeGenerationOperations
-            .SingleAsync(o => o.Id == operationId, cancellationToken);
-
-        if (operation.Status == ResumeGenerationStatus.Failed)
-            return;
-
-        if (operation.Status != ResumeGenerationStatus.Generating)
+        await ExecuteWithRetryAsync(async dbContext =>
         {
-            throw new InvalidOperationException("Generation operation cannot be failed in its current state.");
-        }
+            await using var transaction =
+                await dbContext.Database.BeginTransactionAsync(
+                    cancellationToken);
 
-        if (operation.LeaseToken != leaseToken)
-        {
-            throw new InvalidOperationException("Generation operation is not owned by this worker.");
-        }
+            var operation = await dbContext.ResumeGenerationOperations
+                .SingleAsync(
+                    o => o.Id == operationId,
+                    cancellationToken);
 
-        var reservation = await dbContext.CreditReservations
-            .SingleAsync(
-                r => r.Id == operation.ReservationId,
-                cancellationToken);
+            if (operation.Status == ResumeGenerationStatus.Failed)
+                return;
 
-        if (reservation.Status != CreditReservationStatus.Pending)
-        {
-            throw new InvalidOperationException("Generation reservation is not pending.");
-        }
+            if (operation.Status != ResumeGenerationStatus.Generating)
+            {
+                throw new InvalidOperationException(
+                    "Generation operation cannot be failed in its current state.");
+            }
 
-        var wallet = await dbContext.CreditWallets
-            .SingleAsync(
-                w => w.Id == reservation.WalletId,
-                cancellationToken);
+            if (operation.LeaseToken != leaseToken)
+            {
+                throw new InvalidOperationException(
+                    "Generation operation is not owned by this worker.");
+            }
 
-        wallet.ReleaseCredits(reservation.Amount);
-        reservation.Release();
-        operation.Fail(leaseToken);
+            var reservation = await dbContext.CreditReservations
+                .SingleAsync(
+                    r => r.Id == operation.ReservationId,
+                    cancellationToken);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+            if (reservation.Status != CreditReservationStatus.Pending)
+            {
+                throw new InvalidOperationException(
+                    "Generation reservation is not pending.");
+            }
+
+            var wallet = await dbContext.CreditWallets
+                .SingleAsync(
+                    w => w.Id == reservation.WalletId,
+                    cancellationToken);
+
+            wallet.ReleaseCredits(reservation.Amount);
+            reservation.Release();
+            operation.Fail(leaseToken);
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+        }, cancellationToken);
     }
 
-    private async Task ReleaseOnceAsync(int reservationId, CancellationToken cancellationToken)
+    private async Task ReleaseOnceAsync(
+    int reservationId,
+    CancellationToken cancellationToken)
     {
-        await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        await ExecuteWithRetryAsync(async dbContext =>
+        {
+            await using var transaction =
+                await dbContext.Database.BeginTransactionAsync(
+                    cancellationToken);
 
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            var reservation = await dbContext.CreditReservations
+                .SingleAsync(
+                    r => r.Id == reservationId,
+                    cancellationToken);
 
-        var reservation = await dbContext.CreditReservations
-            .SingleAsync(r => r.Id == reservationId, cancellationToken);
+            if (reservation.Status != CreditReservationStatus.Pending)
+                return;
 
-        if (reservation.Status != CreditReservationStatus.Pending)
-            return;
+            var wallet = await dbContext.CreditWallets
+                .SingleAsync(
+                    w => w.Id == reservation.WalletId,
+                    cancellationToken);
 
-        var wallet = await dbContext.CreditWallets
-            .SingleAsync(
-                w => w.Id == reservation.WalletId,
-                cancellationToken);
+            wallet.ReleaseCredits(reservation.Amount);
+            reservation.Release();
 
-        wallet.ReleaseCredits(reservation.Amount);
-        reservation.Release();
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        }, cancellationToken);
+    }
+
+    private async Task<T> ExecuteWithRetryAsync<T>(
+    Func<ResumeTailorDbContext, Task<T>> operation,
+    CancellationToken cancellationToken)
+    {
+        return await DbExecutionStrategy.ExecuteAsync(
+            dbContextFactory,
+            async ct =>
+            {
+                await using var dbContext =
+                    await dbContextFactory.CreateDbContextAsync(ct);
+
+                return await operation(dbContext);
+            },
+            cancellationToken);
+    }
+
+    private async Task ExecuteWithRetryAsync(Func<ResumeTailorDbContext, Task> operation, CancellationToken cancellationToken)
+    {
+        await ExecuteWithRetryAsync(async dbContext =>
+        {
+            await operation(dbContext);
+            return true;
+        }, cancellationToken);
     }
 }

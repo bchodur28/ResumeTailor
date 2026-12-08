@@ -4,7 +4,7 @@ namespace ResumeTailor.Application.Contracts.Accounts;
 
 public sealed record AccountRequest(
     string Email,
-    string PhoneNumber,
+    string? PhoneNumber,
     string DisplayName,
     string Location,
     ResumeDateFormat DateFormat,

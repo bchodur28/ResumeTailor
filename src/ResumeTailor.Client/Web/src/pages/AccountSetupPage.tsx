@@ -37,8 +37,9 @@ const AccountSetupPage = () => {
   } = useForm<AccountSetupForm>({
     mode: "onChange",
     defaultValues: {
-      email: "",
       displayName: "",
+      email: "",
+      phoneNumber: null,
       location: "",
       dateFormat: DateFormat.MMM_YYYY, // or any default value you prefer
       summary: "",
@@ -176,18 +177,6 @@ const AccountSetupPage = () => {
               className="flex flex-col gap-4"
             >
               <Input
-                id="email"
-                label="Email*"
-                registration={register("email", {
-                  required: "This field is required.",
-                  validate: (value) =>
-                    value.includes("@") || "Invalid email address",
-                })}
-                error={emailError}
-                onFocus={() => setIsEmailFocused(true)}
-                onBlur={() => setIsEmailFocused(false)}
-              />
-              <Input
                 id="displayName"
                 label="Display Name*"
                 placeholder="The name that will go on your resumes."
@@ -200,6 +189,40 @@ const AccountSetupPage = () => {
                     : undefined
                 }
               />
+              <Input
+                id="email"
+                label="Email*"
+                registration={register("email", {
+                  required: "This field is required.",
+                  validate: (value) =>
+                    value.includes("@") || "Invalid email address",
+                })}
+                error={emailError}
+                onFocus={() => setIsEmailFocused(true)}
+                onBlur={() => setIsEmailFocused(false)}
+              />
+              <Input
+                id="phoneNumber"
+                label="Phone Number*"
+                type="tel"
+                registration={register("phoneNumber", {
+                  validate: (value) => {
+                    if (!value?.trim()) return true;
+
+                    return (
+                      (/^\+?[\d\s().-]+$/.test(value.trim()) &&
+                        /^\d{7,15}$/.test(value.replace(/\D/g, ""))) ||
+                      "Invalid phone number"
+                    );
+                  },
+                })}
+                error={
+                  touchedFields.phoneNumber
+                    ? errors.phoneNumber?.message
+                    : undefined
+                }
+              />
+
               <Input
                 id="location"
                 label="Location*"

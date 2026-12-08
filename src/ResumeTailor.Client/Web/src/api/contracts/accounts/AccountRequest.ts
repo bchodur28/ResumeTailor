@@ -6,7 +6,7 @@ import type { SkillCategoryRequest } from "./SkillCategoryRequest";
 
 export type AccountRequest = {
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   displayName: string;
   location: string;
   dateFormat: DateFormatValue;

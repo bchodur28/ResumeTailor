@@ -37,5 +37,12 @@ public class CreditReservationConfiguration : IEntityTypeConfiguration<CreditRes
 
         builder.Property(cr => cr.ReleasedAt)
             .IsRequired(false);
+
+        builder.HasIndex(x => new
+        {
+            x.WalletId,
+            x.RequestId
+        })
+        .IsUnique();
     }
 }

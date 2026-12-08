@@ -2,7 +2,7 @@ import type { DateFormatValue } from "../common/DateFormat";
 
 export type AccountSetupForm = {
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   displayName: string;
   location: string;
   dateFormat: DateFormatValue;

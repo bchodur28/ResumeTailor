@@ -47,7 +47,7 @@ const defaultValues: LibraryExperienceRequest = {
   link: null,
   techStack: null,
   letAiChooseBullets: true,
-  maxBulletsToChoose: 3,
+  maxBulletsToChoose: null,
   letAiChooseSummary: false,
   summaries: [],
   bullets: [],
@@ -112,7 +112,6 @@ const LibraryExperienceCreatePage = () => {
   };
 
   const experienceType = watch("type");
-  const letAiChooseBullets = watch("letAiChooseBullets");
 
   const isWorkExperience = (
     [
@@ -144,9 +143,14 @@ const LibraryExperienceCreatePage = () => {
     },
 
     onSuccess: async (createdExperienceId) => {
-      await queryClient.invalidateQueries({
-        queryKey: ["library-experiences-list-items"],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["library-experiences-list-items"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["generation-eligibility"],
+        }),
+      ]);
 
       navigate(`/app/library/experience/${createdExperienceId}/edit`);
     },
@@ -168,12 +172,8 @@ const LibraryExperienceCreatePage = () => {
       techStack: data.techStack?.trim() || null,
       ended: hasEndDate ? data.ended || null : null,
 
-      letAiChooseBullets: isWorkExperience && data.letAiChooseBullets,
-
-      maxBulletsToChoose:
-        isWorkExperience && data.letAiChooseBullets
-          ? data.maxBulletsToChoose
-          : null,
+      letAiChooseBullets: isWorkExperience,
+      maxBulletsToChoose: null,
 
       letAiChooseSummary: isProject && data.letAiChooseSummary,
 
@@ -256,6 +256,7 @@ const LibraryExperienceCreatePage = () => {
                 <Input
                   id="location"
                   label="Location*"
+                  placeholder="e.g., Remote, Minneapolis, MN, or London, UK"
                   registration={register("location", {
                     required: "Location is required.",
                   })}
@@ -349,33 +350,6 @@ const LibraryExperienceCreatePage = () => {
                   label="Project Link"
                   registration={register("link")}
                 />
-              </>
-            )}
-
-            {isWorkExperience && (
-              <>
-                <Checkbox
-                  id="letAiChooseBullets"
-                  label="Let AI choose bullets"
-                  registration={register("letAiChooseBullets")}
-                />
-
-                {letAiChooseBullets && (
-                  <Input
-                    id="maxBulletsToChoose"
-                    label="Max Bullets to Choose*"
-                    type="number"
-                    registration={register("maxBulletsToChoose", {
-                      valueAsNumber: true,
-                      required: "This field is required.",
-                      min: {
-                        value: 1,
-                        message: "Must be greater than 0.",
-                      },
-                    })}
-                    error={errors.maxBulletsToChoose?.message}
-                  />
-                )}
               </>
             )}
 

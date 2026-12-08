@@ -12,7 +12,8 @@ namespace ResumeTailor.Api.Controllers.GeneratedResumes;
 public sealed class ResumeController(
     IResumeManagementService managementService,
     IResumeGenerator generatorService,
-    IResumePdfGenerator pdfGenerator) : AuthenticatedControllerBase
+    IResumePdfGenerator pdfGenerator,
+    IGenerationEligibilityService eligibilityService) : AuthenticatedControllerBase
 {
 
     [HttpPost("{accountId:int}/generate")]
@@ -33,6 +34,16 @@ public sealed class ResumeController(
         var pdf = pdfGenerator.Generate(resumeDetails.Resume);
 
         return File(pdf, "application/pdf", $"{resumeDetails.Resume.ResumeName}");
+    }
+
+    [HttpGet("generation-eligibility")]
+    public async Task<ActionResult<GenerationEligibilityResponse>>GetGenerationEligibilityAsync(CancellationToken cancellationToken = default)
+    {
+        var auth0UserId = GetAuth0UserId();
+
+        var response = await eligibilityService.GetEligibilityAsync(auth0UserId, cancellationToken);
+
+        return Ok(response);
     }
 
     [HttpGet("{id:int}", Name = "GetGeneratedResume")]

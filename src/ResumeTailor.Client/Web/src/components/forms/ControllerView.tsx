@@ -14,7 +14,7 @@ type OptionId = Option["id"];
 
 type ControllerViewProps<T extends FieldValues> = {
   label: string;
-  name: FieldPathByValue<T, OptionId | undefined>;
+  name: FieldPathByValue<T, OptionId | undefined | null>;
   isInput: boolean;
   isRequired: boolean;
   options: Option[];
@@ -44,6 +44,10 @@ const ControllerView = <T extends FieldValues>({
           control={control}
           rules={{
             required: isRequired ? "This field is required." : false,
+            validate: (value) =>
+              value == null ||
+              options.some((option) => option.id === value) ||
+              "Please select a valid option.",
           }}
           render={({ field, fieldState }) => (
             <Select
@@ -52,7 +56,7 @@ const ControllerView = <T extends FieldValues>({
               options={options}
               value={options.find((option) => option.id === field.value)}
               onChange={(option) => {
-                field.onChange(option?.id);
+                field.onChange(option?.id ?? null);
               }}
               onBlur={field.onBlur}
               isRequired={isRequired}

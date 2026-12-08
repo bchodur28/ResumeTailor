@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<IResumeCreator, ResumeCreator>();
         services.AddScoped<ILibraryExperienceService, LibraryExperienceService>();
         services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
+        services.AddScoped<IGenerationEligibilityService, GenerationEligibilityService>();
 
         return services;
     }

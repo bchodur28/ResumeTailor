@@ -13,7 +13,7 @@ public sealed class Account : Entity
 
     public string Email { get; private set; } = string.Empty;
     public string DisplayName { get; private set; } = string.Empty;
-    public string PhoneNumber { get; private set; } = string.Empty;
+    public string? PhoneNumber { get; private set; }
     public string Location { get; private set; } = string.Empty;
 
     public string? Summary { get; private set; } = string.Empty;
@@ -34,7 +34,7 @@ public sealed class Account : Entity
 
     private Account() { }
 
-    public Account(string auth0UserId, string email, string phoneNumber, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
+    public Account(string auth0UserId, string email, string? phoneNumber, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
     {
         Auth0UserId = auth0UserId;
         Email = email;
@@ -46,7 +46,7 @@ public sealed class Account : Entity
         CreditWallet = new CreditWallet(this);
     }
 
-    public void Update(string email, string phoneNumber, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
+    public void Update(string email, string? phoneNumber, string displayName, string location, ResumeDateFormat dateFormat, string? summary)
     {
         Email = email;
         PhoneNumber = phoneNumber;

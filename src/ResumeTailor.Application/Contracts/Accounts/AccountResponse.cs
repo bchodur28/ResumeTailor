@@ -7,7 +7,7 @@ public sealed record AccountResponse(
     int Id,
     string Auth0UserId,
     string Email,
-    string PhoneNumber,
+    string? PhoneNumber,
     string DisplayName,
     string Location,
     ResumeDateFormat DateFormat,

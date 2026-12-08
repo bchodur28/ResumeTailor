@@ -172,6 +172,44 @@ const LibraryExperienceEditor = ({
     name: "bullets",
   });
 
+  const bullets = watch("bullets");
+
+  const availableBulletCount = bullets.filter(
+    (bullet) => !bullet.isDeleting && bullet.value.trim().length > 0,
+  ).length;
+
+  const maxSelectableBullets = Math.min(10, availableBulletCount);
+
+  const maxBulletOptions = Array.from(
+    { length: maxSelectableBullets },
+    (_, index) => ({
+      id: index + 1,
+      label: String(index + 1),
+    }),
+  );
+
+  const maxBulletsToChoose = watch("maxBulletsToChoose");
+  const letAiChooseBullets = watch("letAiChooseBullets");
+
+  useEffect(() => {
+    if (!letAiChooseBullets) return;
+
+    const nextValue =
+      maxSelectableBullets === 0
+        ? null
+        : Math.min(
+            maxBulletsToChoose ?? maxSelectableBullets,
+            maxSelectableBullets,
+          );
+
+    if (nextValue !== maxBulletsToChoose) {
+      setValue("maxBulletsToChoose", nextValue, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+  }, [maxSelectableBullets, maxBulletsToChoose, letAiChooseBullets, setValue]);
+
   const flagBulletForDeletion = (index: number) => {
     const bullet = getValues(`bullets.${index}`);
 
@@ -400,20 +438,14 @@ const LibraryExperienceEditor = ({
                     registration={register("letAiChooseBullets")}
                   />
 
-                  {watch("letAiChooseBullets") && (
-                    <InputView
-                      id="maxBulletsToChoose"
+                  {watch("letAiChooseBullets") && maxSelectableBullets > 0 && (
+                    <ControllerView
+                      name="maxBulletsToChoose"
                       label="Max Bullets to Choose"
+                      options={maxBulletOptions}
+                      control={control}
                       isInput={isEditing}
-                      type="number"
-                      valueToDisplay={watch("maxBulletsToChoose")?.toString()}
-                      registration={register("maxBulletsToChoose", {
-                        required:
-                          "Value is required and must be greater than 0",
-                        validate: (value) =>
-                          (value && value > 0) ||
-                          "Value must be greater than 0",
-                      })}
+                      isRequired={true}
                     />
                   )}
                 </>
@@ -484,6 +516,7 @@ const LibraryExperienceEditor = ({
                   expandOnClick: true,
                 },
               ]}
+              openByDefault={initialValues.bullets.length === 0}
             >
               <div className="flex flex-col gap-4">
                 {bulletFields.map((bullet, index) => {

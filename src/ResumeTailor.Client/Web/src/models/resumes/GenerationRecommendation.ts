@@ -1,0 +1,1 @@
+export type GenerationRecommendation = "addMoreBulletsPerExperience";

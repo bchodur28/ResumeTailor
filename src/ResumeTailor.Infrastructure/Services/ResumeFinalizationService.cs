@@ -1,19 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ResumeTailor.Application.Common.Interfaces;
-using ResumeTailor.Application.Common.Models;
 using ResumeTailor.Application.Profile.Accounts.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Models;
 using ResumeTailor.Domain.Profile;
 using ResumeTailor.Domain.Resumes;
-using ResumeTailor.Domain.Resumes.Content;
+using ResumeTailor.Infrastructure.Persistence;
 using System.Text.Json;
 
 
 namespace ResumeTailor.Infrastructure.Services
 {
-    public class ResumeFinalizationService(IServiceScopeFactory scopeFactory) : IResumeFinalizationService
+    public class ResumeFinalizationService(
+        IServiceScopeFactory scopeFactory,
+        IDbContextFactory<ResumeTailorDbContext> dbContextFactory) : IResumeFinalizationService
     {
         private const int MaxAttempts = 3;
 
@@ -26,18 +27,22 @@ namespace ResumeTailor.Infrastructure.Services
             {
                 try
                 {
-                    return await FinalizeOnceAsync(
-                        accountId,
-                        reservationId,     
+                    return await DbExecutionStrategy.ExecuteAsync(
+                        dbContextFactory,
+                        ct => FinalizeOnceAsync(
+                            accountId,
+                            reservationId,
+                            ct),
                         cancellationToken);
-                }
-                catch (DbUpdateConcurrencyException) when (attempt < MaxAttempts)
+                } catch (DbUpdateConcurrencyException)
+                      when (attempt < MaxAttempts)
                 {
-                    
+                    // Retry with a fresh dependency injection scope.
                 }
             }
 
-            throw new InvalidOperationException("Unable to finalize resume after multiple attempts.");
+            throw new InvalidOperationException(
+                "Unable to finalize resume after multiple attempts.");
         }
 
         private async Task<int> FinalizeOnceAsync(int accountId, int reservationId, CancellationToken cancellationToken)
