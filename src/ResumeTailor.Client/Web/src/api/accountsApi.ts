@@ -1,6 +1,7 @@
 import { apiFetch } from "./apiClient";
 import type { AccountRequest } from "./contracts/accounts/AccountRequest";
 import type { AccountResponse } from "./contracts/accounts/AccountResponse";
+import type { GenerateLibrarySkillsRequest } from "./contracts/accounts/GeneratedLibrarySkillsRequest";
 
 export const createAccount = async (request: AccountRequest, token: string) => {
   const response = await apiFetch("/api/accounts", {
@@ -58,5 +59,30 @@ export const updateAccountAsync = async (
 
   if (!response.ok) {
     throw new Error("Failed to update account");
+  }
+};
+
+export const generateSkillsWithCategories = async (
+  request: GenerateLibrarySkillsRequest,
+  token: string,
+): Promise<void> => {
+  const response = await apiFetch(
+    "/api/accounts/me/generate-skills-with-categories",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(request),
+    },
+  );
+
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null);
+
+    throw new Error(
+      problem?.detail ?? "Failed to generate skills and categories.",
+    );
   }
 };

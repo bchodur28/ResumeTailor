@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using ResumeTailor.Application.Contracts.Accounts;
+using ResumeTailor.Application.Library.Interfaces;
 using ResumeTailor.Application.Profile.Accounts.Interfaces;
 
 namespace ResumeTailor.Api.Controllers.Profile
 {
 
     [Route("api/accounts")]
-    public class AccountController(IAccountService accountService) : AuthenticatedControllerBase
+    public class AccountController(
+        IAccountService accountService,
+        ILibraryGeneratorService libraryGeneratorService) : AuthenticatedControllerBase
     {
         [HttpGet("me")]
         public async Task<ActionResult<AccountResponse>> GetCurrentAccountAsync(CancellationToken cancellationToken = default)
@@ -47,6 +50,19 @@ namespace ResumeTailor.Api.Controllers.Profile
             var auth0UserId = GetAuth0UserId();
 
             await accountService.UpdateAccountAsync(auth0UserId, request, cancellationToken);
+            return NoContent();
+        }
+
+        [HttpPost("me/generate-skills-with-categories")]
+        public async Task<IActionResult> GenerateSkillsWithCategoriesAsync([FromBody] GenerateLibrarySkillsRequest request, CancellationToken cancellationToken = default)
+        {
+            var auth0UserId = GetAuth0UserId();
+
+            await libraryGeneratorService.GenerateSkillsWithCategories(
+                auth0UserId,
+                request.RequestId,
+                cancellationToken);
+
             return NoContent();
         }
     }

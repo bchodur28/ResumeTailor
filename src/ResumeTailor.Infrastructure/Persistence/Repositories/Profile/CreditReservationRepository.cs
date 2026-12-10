@@ -22,4 +22,9 @@ public class CreditReservationRepository(ResumeTailorDbContext dbContext) : ICre
             .Select(r => r.ResumeId)
             .SingleOrDefaultAsync(cancellationToken);
     }
+
+    public void Add(CreditReservation reservation)
+    {
+        dbContext.Add(reservation);
+    }
 }

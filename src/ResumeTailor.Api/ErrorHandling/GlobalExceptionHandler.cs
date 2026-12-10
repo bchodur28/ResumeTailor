@@ -62,6 +62,17 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
                 }, cancellationToken);
 
                 return true;
+            case ForbiddenException ex:
+                httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+
+                await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
+                {
+                    Status = StatusCodes.Status403Forbidden,
+                    Title = "Forbidden",
+                    Detail = ex.Message
+                }, cancellationToken);
+
+                return true;
             default:
                 logger.LogError(
                     exception,

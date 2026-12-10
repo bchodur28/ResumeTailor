@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using ResumeTailor.Application.Common.Interfaces;
+using ResumeTailor.Application.Resumes.Generation.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Models;
 using ResumeTailor.Domain.Profile;
 using ResumeTailor.Domain.Resumes;
@@ -8,7 +9,8 @@ using ResumeTailor.Infrastructure.Persistence;
 
 namespace ResumeTailor.Infrastructure.Services;
 
-public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> dbContextFactory) : ICreditReservationService
+public class CreditReservationService(
+    IDbContextFactory<ResumeTailorDbContext> dbContextFactory) : ICreditReservationService
 {
     private const int MaxAttempts = 3;
 
@@ -101,16 +103,13 @@ public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> d
         }
     }
 
-    public async Task<GenerationStartResult> StartGenerationAsync(
-    int accountId,
-    int amount,
-    Guid requestId,
-    string requestHash,
-    CancellationToken cancellationToken = default)
+    public async Task<GenerationStartResult> StartGenerationAsync(int accountId, int amount, Guid requestId, string requestHash, CancellationToken cancellationToken = default)
     {
         if (requestId == Guid.Empty)
+        {
             throw new ArgumentException("Request ID is required.");
-
+        }
+            
         for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
             try
@@ -127,8 +126,7 @@ public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> d
                 // Another request updated the wallet.
                 // Start a fresh attempt with current database values.
             } catch (DbUpdateException ex)
-                  when (ex.InnerException is SqlException sql &&
-                        (sql.Number == 2601 || sql.Number == 2627))
+                  when (ex.InnerException is SqlException sql && (sql.Number == 2601 || sql.Number == 2627))
             {
                 // Another request may have inserted this RequestId.
                 // Check using a fresh DbContext.
@@ -181,10 +179,10 @@ public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> d
                     existing.ReservationId,
                     existing.Status,
                     existing.Status == ResumeGenerationStatus.Generating &&
-                    existing.LeaseToken == leaseToken &&
-                    existing.LeaseExpiresAt > DateTime.UtcNow
-                        ? leaseToken
-                        : Guid.Empty,
+                        existing.LeaseToken == leaseToken &&
+                        existing.LeaseExpiresAt > DateTime.UtcNow
+                            ? leaseToken
+                            : Guid.Empty,
                     existing.ResumeId);
             }
 
@@ -204,10 +202,10 @@ public class CreditReservationService(IDbContextFactory<ResumeTailorDbContext> d
             var leaseExpiresAt = DateTime.UtcNow.AddMinutes(10);
 
             var reservation = new CreditReservation(
-                wallet.Id,
-                amount,
-                requestId,
-                leaseExpiresAt);
+                walletId: wallet.Id,
+                amount: amount,
+                requestId: requestId,
+                leaseExpiresAt: leaseExpiresAt);
 
             dbContext.CreditReservations.Add(reservation);
 

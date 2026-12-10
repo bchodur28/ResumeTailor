@@ -12,9 +12,6 @@ namespace ResumeTailor.Infrastructure.AI;
 
 public sealed class OpenAiGenerator<T>(ResponsesClient client, IOptions<OpenAIOptions> options) : IAiGenerator<T>
 {
-    private const decimal InputCostPerMillionTokens = .10m;
-    private const decimal OutputCostPerMillionTokens = 0.50m;
-
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -49,7 +46,7 @@ public sealed class OpenAiGenerator<T>(ResponsesClient client, IOptions<OpenAIOp
         var aiResponse = JsonSerializer.Deserialize<T>(json, SerializerOptions)
             ?? throw new InvalidOperationException("OpenAI returned an empty response.");
 
-        return new AiResult<T>(MetaData: CreateAiMetaData(response),Value: aiResponse);
+        return new AiResult<T>(MetaData: CreateAiMetaData(response), Value: aiResponse);
     }
 
     private AiMetaData CreateAiMetaData(ClientResult<ResponseResult> response)

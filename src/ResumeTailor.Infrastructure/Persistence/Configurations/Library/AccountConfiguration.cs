@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ResumeTailor.Domain.Library;
 using ResumeTailor.Domain.Profile;
 
 
@@ -76,6 +77,11 @@ namespace ResumeTailor.Infrastructure.Persistence.Configurations.Accounts
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(x => x.SkillCategories)
+                .WithOne()
+                .HasForeignKey(x => x.AccountId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany<LibraryGenerationOperation>()
                 .WithOne()
                 .HasForeignKey(x => x.AccountId)
                 .OnDelete(DeleteBehavior.Cascade);

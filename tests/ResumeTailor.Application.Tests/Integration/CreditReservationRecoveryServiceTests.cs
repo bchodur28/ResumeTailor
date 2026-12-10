@@ -17,6 +17,7 @@ using ResumeTailor.Infrastructure.Persistence.Repositories.GeneratedResumes;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Profile;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Resumes;
 using ResumeTailor.Infrastructure.Services;
+using ResumeTailor.Infrastructure.Services.Resumes.Generation;
 using System.Text.Json;
 
 namespace ResumeTailor.Tests.Integration;
@@ -34,18 +35,21 @@ public class CreditReservationRecoveryServiceTests
     public async Task Recover_ReadyToFinalize_ShouldCompleteGeneration()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var recoveryService = provider.GetRequiredService<
+        var recoveryService = services.GetRequiredService<
             ICreditReservationRecoveryService>();
 
         // Create a generation with a saved AI result,
         // but do not finalize it.
         var (accountId, reservationId) =
-            await CreateReadyGenerationAsync(provider);
+            await CreateReadyGenerationAsync(services);
 
         // Act
         await recoveryService.RecoverAsync();
@@ -107,15 +111,18 @@ public class CreditReservationRecoveryServiceTests
     public async Task Recover_ExpiredGenerating_ShouldNotReleaseCredits()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var reservationService = provider.GetRequiredService<
+        var reservationService = services.GetRequiredService<
             ICreditReservationService>();
 
-        var recoveryService = provider.GetRequiredService<
+        var recoveryService = services.GetRequiredService<
             ICreditReservationRecoveryService>();
 
         var accountId = await CreateTestAccountAsync(factory);
@@ -190,7 +197,7 @@ public class CreditReservationRecoveryServiceTests
     }
 
     private static async Task<(int AccountId, int ReservationId)>
-        CreateReadyGenerationAsync(ServiceProvider provider)
+        CreateReadyGenerationAsync(IServiceProvider provider)
     {
         var factory = provider.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
@@ -310,44 +317,31 @@ public class CreditReservationRecoveryServiceTests
         services.AddDbContextFactory<ResumeTailorDbContext>(
             options => options.UseSqlServer(ConnectionString));
 
-        // Required for ILogger<CreditReservationRecoveryService>.
         services.AddLogging();
 
+        // Persistence
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        services.AddScoped<
-            ICreditWalletRepository,
-            CreditWalletRepository>();
-
-        services.AddScoped<
-            ICreditReservationRepository,
-            CreditReservationRepository>();
-
-        services.AddScoped<
-            IResumeGenerationOperationRepository,
-            ResumeGenerationOperationRepository>();
-
+        services.AddScoped<ICreditWalletRepository, CreditWalletRepository>();
+        services.AddScoped<ICreditReservationRepository, CreditReservationRepository>();
+        services.AddScoped<IResumeGenerationOperationRepository, ResumeGenerationOperationRepository>();
         services.AddScoped<IEducationRepository, EducationRepository>();
         services.AddScoped<IResumeRepository, ResumeRepository>();
 
+        // Application services
         services.AddScoped<IResumeCreator, ResumeCreator>();
+        services.AddScoped<IResumeFinalizer, ResumeFinalizer>();
 
-        services.AddScoped<
-            ICreditReservationService,
-            CreditReservationService>();
+        // Infrastructure services
+        services.AddScoped<ICreditReservationService, CreditReservationService>();
+        services.AddScoped<IResumeGenerationOperationService, ResumeGenerationOperationService>();
+        services.AddScoped<IResumeFinalizationService, ResumeFinalizationService>();
+        services.AddScoped<ICreditReservationRecoveryService, CreditReservationRecoveryService>();
 
-        services.AddScoped<
-            IResumeGenerationOperationService,
-            ResumeGenerationOperationService>();
-
-        services.AddScoped<
-            IResumeFinalizationService,
-            ResumeFinalizationService>();
-
-        services.AddScoped<
-            ICreditReservationRecoveryService,
-            CreditReservationRecoveryService>();
-
-        return services.BuildServiceProvider();
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
     }
 }

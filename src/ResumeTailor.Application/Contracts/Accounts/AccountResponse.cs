@@ -1,5 +1,6 @@
 using ResumeTailor.Application.Contracts.Accounts;
 using ResumeTailor.Domain.Common;
+using ResumeTailor.Domain.Profile;
 
 namespace ResumeTailor.Application.Contracts.Accounts;
 
@@ -16,6 +17,7 @@ public sealed record AccountResponse(
     IReadOnlyCollection<SkillResponse> Skills,
     IReadOnlyCollection<SkillCategoryResponse> SkillCategories,
     string? Summary,
-    CreditWalletResponse CreditWallet
+    CreditWalletResponse CreditWallet,
+    AccountPlan Plan
     );
 

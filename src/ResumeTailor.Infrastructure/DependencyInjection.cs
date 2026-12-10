@@ -23,6 +23,8 @@ using ResumeTailor.Infrastructure.Persistence.Repositories.GeneratedResumes;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Profile;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Resumes;
 using ResumeTailor.Infrastructure.Services;
+using ResumeTailor.Infrastructure.Services.Library.Generation;
+using ResumeTailor.Infrastructure.Services.Resumes.Generation;
 
 
 namespace ResumeTailor.Infrastructure;
@@ -70,7 +72,7 @@ public static class DependencyInjection
         services.AddScoped<IEducationRepository, EducationRepository>();
         services.AddScoped<IResumePdfGenerator, QuestPdfResumeGenerator>();
         services.AddScoped<ILibraryExperienceRepository, LibraryExperienceRepository>();
-        services.AddScoped<IAiGenerator<AiResumeDataOutput>, OpenAiGenerator<AiResumeDataOutput>>();
+        services.AddScoped(typeof(IAiGenerator<>), typeof(OpenAiGenerator<>));
         services.AddScoped<ICreditWalletRepository, CreditWalletRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICreditReservationRepository, CreditReservationRepository>();
@@ -81,6 +83,9 @@ public static class DependencyInjection
         services.AddScoped<IResumeGenerationOperationRepository, ResumeGenerationOperationRepository>();
         services.AddScoped<IAdminAnalyticsRepository, AdminAnalyticsRepository>();
         services.AddScoped<IGenerationEligibilityRepository, GenerationEligibilityRepository>();
+        services.AddScoped<IResumeFinalizer, ResumeFinalizer>();
+        services.AddScoped<ILibraryGenerationOperationService, LibraryGenerationOperationService>();
+        services.AddScoped<ILibraryGenerationOperationRepository, LibraryGenerationOperationRepository>();
 
         return services;
     }

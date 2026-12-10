@@ -90,6 +90,23 @@ public sealed class Account : Entity
         MarkUpdated();
     }
 
+    public void SetSkillCategory(int skillId, int? categoryId)
+    {
+        var skill = _skills.SingleOrDefault(x => x.Id == skillId)
+            ?? throw new InvalidOperationException("Skill not found.");
+
+        ValidateSkillCategory(categoryId);
+
+        if (skill.CategoryId == categoryId)
+        {
+            return;
+        }
+
+        skill.SetCategory(categoryId);
+
+        MarkUpdated();
+    }
+
     public void AddSkill(string value, int? categoryId = null)
     {
         ValidateSkillCategory(categoryId);

@@ -9,6 +9,8 @@ using ResumeTailor.Application.Resumes.Generation.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Models;
 using ResumeTailor.Domain.Resumes;
 using ResumeTailor.Domain.Resumes.Content;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 
@@ -215,10 +217,8 @@ public class ResumeGeneratorService(
             AiResumeSchemaFormatName,
             AiResumeDataOutputSchema);
 
-        
-
         // Reserve credits before calling OpenAI
-        var requestHash = ComputeRequestHash(request.JobDescription,request.SummaryMode);
+        var requestHash = ComputeRequestHash(request.JobDescription, request.SummaryMode);
 
         var start = await creditReservationService.StartGenerationAsync(
             accountId,
@@ -248,9 +248,7 @@ public class ResumeGeneratorService(
         // Step 1: Call OpenAI.
         try
         {
-            aiResult = await aiGenerator.GenerateAsync(
-                aiContext,
-                cancellationToken);
+            aiResult = await aiGenerator.GenerateAsync(aiContext, cancellationToken);
         } catch (OperationCanceledException)
         {
             // The outcome may be uncertain.
@@ -281,13 +279,9 @@ public class ResumeGeneratorService(
         }
 
         // Step 2: Save the AI result so finalization can be retried.
-        var aiSummary = GetAiSummary(
-            summaryMode,
-            aiResult.Value.ResumeSummary);
+        var aiSummary = GetAiSummary(summaryMode, aiResult.Value.ResumeSummary);
 
-        var resolvedExperience = ResolveExperiences(
-            aiExperienceInput,
-            aiResult.Value.Experiences);
+        var resolvedExperience = ResolveExperiences(aiExperienceInput, aiResult.Value.Experiences);
 
         var payload = new ResumeFinalizationPayload(
             aiResult,
@@ -304,10 +298,7 @@ public class ResumeGeneratorService(
             cancellationToken);
 
         // Step 3: Create the resume and deduct the reserved credit.
-        return await resumeFinalizationService.FinalizeAsync(
-            accountId,
-            start.ReservationId,
-            cancellationToken);
+        return await resumeFinalizationService.FinalizeAsync(accountId, start.ReservationId, cancellationToken);
     }
 
     private static void ValidateLibraryForGeneration(IReadOnlyCollection<LibraryExperienceAiInput> experiences)
@@ -344,8 +335,7 @@ public class ResumeGeneratorService(
             SummaryMode = summaryMode
         });
 
-        var bytes = System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes(input));
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
 
         return Convert.ToHexString(bytes);
     }

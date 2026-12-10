@@ -1,9 +1,7 @@
+using Azure.Core;
 using Microsoft.EntityFrameworkCore;
 using ResumeTailor.Application.Resumes.Generation.Interfaces;
 using ResumeTailor.Domain.Resumes;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ResumeTailor.Infrastructure.Persistence.Repositories.Resumes;
 
@@ -15,5 +13,19 @@ public class ResumeGenerationOperationRepository(ResumeTailorDbContext dbContext
             .SingleOrDefaultAsync(
                 o => o.ReservationId == reservationId,
                 cancellationToken);
+    }
+
+    public async Task<ResumeGenerationOperation?> GetByRequestIdAsync(int accountId, Guid requestId, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.ResumeGenerationOperations
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    o => o.AccountId == accountId && o.RequestId == requestId,
+                    cancellationToken);
+    }
+
+    public void Add(ResumeGenerationOperation generationOperation)
+    {
+        dbContext.ResumeGenerationOperations.Add(generationOperation);
     }
 }

@@ -1,4 +1,5 @@
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { AccountPlan } from "../../models/account/AccountPlan";
 import Message from "../../components/ui/feedback/Message";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -6,9 +7,19 @@ import { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import type { AccountRequest } from "../../api/contracts/accounts/AccountRequest";
 import type { AccountEditForm } from "../../models/forms/AccountEditForm";
-import { updateAccountAsync } from "../../api/accountsApi";
+import {
+  generateSkillsWithCategories,
+  updateAccountAsync,
+} from "../../api/accountsApi";
 import { useAccount } from "../../contexts/AccountContext";
-import { Eyeglasses, Pen, PlusCircle, Trash3 } from "react-bootstrap-icons";
+import {
+  Eyeglasses,
+  Lock,
+  Pen,
+  PlusCircle,
+  Stars,
+  Trash3,
+} from "react-bootstrap-icons";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/buttons/Button";
 import CollapsibleSection from "../../components/ui/CollapsibleSection";
@@ -21,15 +32,24 @@ import Text from "@/components/ui/typography/Text";
 import Heading from "@/components/ui/typography/Heading";
 import type { Option } from "@/models/forms/Option";
 import InputSelectView from "@/components/forms/InputSelectView";
+import type { GenerateLibrarySkillsRequest } from "@/api/contracts/accounts/GeneratedLibrarySkillsRequest";
 
 const LibraryHeaderPage = () => {
   const { getAccessTokenSilently } = useAuth0();
 
   const { account, refreshAccount, isLoadingAccount } = useAccount();
 
+  const isPremium = account?.plan === AccountPlan.Paid;
+
   const [isAccountUpdateSuccess, setIsAccountUpdateSuccess] = useState<
     boolean | null
   >(null);
+  const [generateSkillsSuccess, setGenerateSkillsSuccess] = useState<
+    boolean | null
+  >(null);
+  const [generateSkillsError, setGenerateSkillsError] = useState<string | null>(
+    null,
+  );
 
   const [isEditingAccount, setIsEditingAccount] = useState(false);
 
@@ -38,6 +58,7 @@ const LibraryHeaderPage = () => {
   const [isEditingSkills, setIsEditingSkills] = useState(false);
   const [isEditingSkillCategories, setIsEditingSkillCategories] =
     useState(false);
+  const [isSkillsOpen, setIsSkillsOpen] = useState(false);
 
   const {
     control: accountControl,
@@ -161,7 +182,6 @@ const LibraryHeaderPage = () => {
       return await updateAccountAsync(request, token);
     },
     onError: () => {
-      console.error("Failed to update account");
       setIsAccountUpdateSuccess(false);
     },
     onSuccess: async () => {
@@ -169,6 +189,45 @@ const LibraryHeaderPage = () => {
       setIsAccountUpdateSuccess(true);
     },
   });
+
+  const generateSkillsMutation = useMutation({
+    mutationFn: async (request: GenerateLibrarySkillsRequest) => {
+      const token = await getAccessTokenSilently({
+        authorizationParams: {
+          audience: import.meta.env.VITE_AUTH0_AUDIENCE,
+        },
+      });
+
+      await generateSkillsWithCategories(request, token);
+    },
+
+    onMutate: () => {
+      setGenerateSkillsSuccess(null);
+      setGenerateSkillsError(null);
+    },
+
+    onError: (error: any) => {
+      setGenerateSkillsSuccess(false);
+      setGenerateSkillsError(error.message);
+    },
+
+    onSuccess: async () => {
+      await refreshAccount();
+      setIsSkillsOpen(true);
+      setGenerateSkillsSuccess(true);
+    },
+  });
+
+  const isSkillGenerationDisabled =
+    !isPremium ||
+    generateSkillsMutation.isPending ||
+    updateAccountMutation.isPending ||
+    isDirty ||
+    isEditingAccount ||
+    isEditingTitles ||
+    isEditingPersonalLinks ||
+    isEditingSkills ||
+    isEditingSkillCategories;
 
   const onSubmitAccount = (data: AccountEditForm) => {
     const request: AccountRequest = {
@@ -284,459 +343,546 @@ const LibraryHeaderPage = () => {
             <h4 className="text-lg font-semibold primary-color-dark mb-4">
               Main Header Information
             </h4>
-            <form
-              className="flex flex-col gap-4"
-              onSubmit={handleAccountSubmit(onSubmitAccount)}
+            <fieldset
+              disabled={generateSkillsMutation.isPending}
+              className="flex flex-col gap-4 min-w-0"
             >
-              <div className={"flex flex-col gap-4"}>
-                <div
-                  className={`flex flex-col ${isEditingAccount ? "gap-4" : "gap-0.5"}`}
-                >
-                  <InputView
-                    id="displayName"
-                    label="Display Name"
-                    isInput={isEditingAccount}
-                    valueToDisplay={watchAccount.displayName}
-                    registration={registerAccount("displayName", {
-                      required: "This field is required.",
-                    })}
-                    error={errors.displayName?.message}
-                  />
-                  <InputView
-                    id="phoneNumber"
-                    label="Phone Number"
-                    isInput={isEditingAccount}
-                    valueToDisplay={watchAccount.phoneNumber}
-                    registration={registerAccount("phoneNumber", {
-                      required: "This field is required.",
-                    })}
-                    error={errors.phoneNumber?.message}
-                  />
-                  <InputView
-                    id="email"
-                    label="Email"
-                    isInput={isEditingAccount}
-                    valueToDisplay={watchAccount.email}
-                    registration={registerAccount("email", {
-                      required: "This field is required.",
-                      validate: (value) =>
-                        value?.toString().includes("@") ||
-                        "Invalid email address",
-                    })}
-                    error={errors.email?.message}
-                  />
+              <form
+                className="flex flex-col gap-4"
+                onSubmit={handleAccountSubmit(onSubmitAccount)}
+              >
+                <div className={"flex flex-col gap-4"}>
+                  <div
+                    className={`flex flex-col ${isEditingAccount ? "gap-4" : "gap-0.5"}`}
+                  >
+                    <InputView
+                      id="displayName"
+                      label="Display Name"
+                      isInput={isEditingAccount}
+                      valueToDisplay={watchAccount.displayName}
+                      registration={registerAccount("displayName", {
+                        required: "This field is required.",
+                      })}
+                      error={errors.displayName?.message}
+                    />
+                    <InputView
+                      id="phoneNumber"
+                      label="Phone Number"
+                      isInput={isEditingAccount}
+                      valueToDisplay={watchAccount.phoneNumber}
+                      registration={registerAccount("phoneNumber", {
+                        required: "This field is required.",
+                      })}
+                      error={errors.phoneNumber?.message}
+                    />
+                    <InputView
+                      id="email"
+                      label="Email"
+                      isInput={isEditingAccount}
+                      valueToDisplay={watchAccount.email}
+                      registration={registerAccount("email", {
+                        required: "This field is required.",
+                        validate: (value) =>
+                          value?.toString().includes("@") ||
+                          "Invalid email address",
+                      })}
+                      error={errors.email?.message}
+                    />
 
-                  <InputView
-                    id="location"
-                    label="Location"
-                    isInput={isEditingAccount}
-                    valueToDisplay={watchAccount.location}
-                    registration={registerAccount("location", {
-                      required: "This field is required.",
-                    })}
-                    error={errors.location?.message}
-                  />
-                  <ControllerView
-                    name="dateFormat"
-                    label="Date Format"
-                    options={dateFormatOptions}
-                    control={accountControl}
-                    isInput={isEditingAccount}
-                    isRequired={true}
-                  />
-                  <InputView
-                    id="primaryTitle"
-                    label="Primary Title"
-                    isInput={isEditingAccount}
-                    valueToDisplay={watchAccount.primaryTitle?.value}
-                    registration={registerAccount("primaryTitle.value", {
-                      required: "This field is required.",
-                    })}
-                    error={errors.primaryTitle?.value?.message}
-                  />
-                  <TextAreaView
-                    id="summary"
-                    label="Summary"
-                    isInput={isEditingAccount}
-                    valueToDisplay={watchAccount.summary}
-                    registration={registerAccount("summary")}
-                    error={errors.summary?.message}
-                    textOnNextRow
-                  />
-                </div>
-                <Button
-                  styleType="plain"
-                  label={
-                    isEditingAccount ? "View Header Info" : "Edit Header Info"
-                  }
-                  onClick={() => setIsEditingAccount(!isEditingAccount)}
-                  grow
-                />
-                {/* Additional Titles Section */}
-                <CollapsibleSection
-                  title="Additional Titles"
-                  optionalMessage={`(${titleFields.length} out of 4)`}
-                  openByDefault={true}
-                  actions={[
-                    ...(titleFields.length <= 3
-                      ? [
-                          {
-                            label: "Add",
-                            iconComponent: PlusCircle,
-                            onClick: () => {
-                              if (!isEditingTitles) {
-                                setIsEditingTitles(true);
-                              }
-                              appendTitle({ titleId: null, value: "" });
-                            },
-                            expandOnClick: true,
-                          },
-                        ]
-                      : []),
-                    {
-                      label: isEditingTitles ? "View" : "Edit",
-                      iconComponent: isEditingTitles ? Eyeglasses : Pen,
-                      onClick: () => setIsEditingTitles(!isEditingTitles),
-                      expandOnClick: true,
-                      hideLabelOnMobile: true,
-                    },
-                  ]}
-                >
-                  <div className="flex flex-col gap-2">
-                    {titleFields.map((title, index) => (
-                      <div key={title.id} className="flex gap-2">
-                        <InputView
-                          id={`additionalTitles.${index}.value`}
-                          label={`Title ${index + 1}`}
-                          isInput={isEditingTitles}
-                          valueToDisplay={
-                            watchAccount.additionalTitles?.[index]?.value
-                          }
-                          registration={registerAccount(
-                            `additionalTitles.${index}.value`,
-                            {
-                              required: "This field is required.",
-                            },
-                          )}
-                          error={
-                            errors.additionalTitles?.[index]?.value?.message
-                          }
-                        />
-                        {isEditingTitles && (
-                          <div className="flex items-end">
-                            <Button
-                              label="Remove"
-                              iconComponent={Trash3}
-                              styleType="danger"
-                              onClick={() => handleRemoveTitle(index)}
-                              labelSlideOut={true}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    ))}
+                    <InputView
+                      id="location"
+                      label="Location"
+                      isInput={isEditingAccount}
+                      valueToDisplay={watchAccount.location}
+                      registration={registerAccount("location", {
+                        required: "This field is required.",
+                      })}
+                      error={errors.location?.message}
+                    />
+                    <ControllerView
+                      name="dateFormat"
+                      label="Date Format"
+                      options={dateFormatOptions}
+                      control={accountControl}
+                      isInput={isEditingAccount}
+                      isRequired={true}
+                    />
+                    <InputView
+                      id="primaryTitle"
+                      label="Primary Title"
+                      isInput={isEditingAccount}
+                      valueToDisplay={watchAccount.primaryTitle?.value}
+                      registration={registerAccount("primaryTitle.value", {
+                        required: "This field is required.",
+                      })}
+                      error={errors.primaryTitle?.value?.message}
+                    />
+                    <TextAreaView
+                      id="summary"
+                      label="Summary"
+                      isInput={isEditingAccount}
+                      valueToDisplay={watchAccount.summary}
+                      registration={registerAccount("summary")}
+                      error={errors.summary?.message}
+                      textOnNextRow
+                    />
                   </div>
-                </CollapsibleSection>
-                {/* Personal Websites Section */}
-                <CollapsibleSection
-                  title="Links"
-                  optionalMessage={`(${personalLinkFields.length} out of 4)`}
-                  openByDefault={true}
-                  actions={[
-                    ...(personalLinkFields.length <= 3
-                      ? [
-                          {
-                            label: "Add",
-                            iconComponent: PlusCircle,
-                            onClick: () => {
-                              if (!isEditingPersonalLinks) {
-                                setIsEditingPersonalLinks(true);
-                              }
-                              appendPersonalLink({ displayName: "", url: "" });
+                  <Button
+                    styleType="plain"
+                    label={
+                      isEditingAccount ? "View Header Info" : "Edit Header Info"
+                    }
+                    onClick={() => setIsEditingAccount(!isEditingAccount)}
+                    grow
+                  />
+                  {/* Additional Titles Section */}
+                  <CollapsibleSection
+                    title="Additional Titles"
+                    optionalMessage={`(${titleFields.length} out of 4)`}
+                    openByDefault={true}
+                    actions={[
+                      ...(titleFields.length <= 3
+                        ? [
+                            {
+                              label: "Add",
+                              iconComponent: PlusCircle,
+                              onClick: () => {
+                                if (!isEditingTitles) {
+                                  setIsEditingTitles(true);
+                                }
+                                appendTitle({ titleId: null, value: "" });
+                              },
+                              expandOnClick: true,
                             },
-                            expandOnClick: true,
-                          },
-                        ]
-                      : []),
-                    {
-                      label: isEditingPersonalLinks ? "View" : "Edit",
-                      iconComponent: isEditingPersonalLinks ? Eyeglasses : Pen,
-                      onClick: () =>
-                        setIsEditingPersonalLinks(!isEditingPersonalLinks),
-                      expandOnClick: true,
-                      hideLabelOnMobile: true,
-                    },
-                  ]}
-                >
-                  <div className="flex flex-col gap-2 mt-2">
-                    {personalLinkFields.map((link, index) => (
-                      <div key={link.id} className="flex flex-col gap-2">
-                        <div className="flex flex-col gap-2 primary-border p-4 rounded-lg">
+                          ]
+                        : []),
+                      {
+                        label: isEditingTitles ? "View" : "Edit",
+                        iconComponent: isEditingTitles ? Eyeglasses : Pen,
+                        onClick: () => setIsEditingTitles(!isEditingTitles),
+                        expandOnClick: true,
+                        hideLabelOnMobile: true,
+                      },
+                    ]}
+                    hasContent={titleFields.length > 0}
+                  >
+                    <div className="flex flex-col gap-2">
+                      {titleFields.map((title, index) => (
+                        <div key={title.id} className="flex gap-2">
                           <InputView
-                            id={`personalLinks.${index}.displayName`}
-                            label="Name"
-                            isInput={isEditingPersonalLinks}
+                            id={`additionalTitles.${index}.value`}
+                            label={`Title ${index + 1}`}
+                            isInput={isEditingTitles}
                             valueToDisplay={
-                              watchAccount.personalLinks?.[index]?.displayName
+                              watchAccount.additionalTitles?.[index]?.value
                             }
                             registration={registerAccount(
-                              `personalLinks.${index}.displayName`,
+                              `additionalTitles.${index}.value`,
                               {
-                                required: "Website cannot be blank.",
+                                required: "This field is required.",
                               },
                             )}
                             error={
-                              errors.personalLinks?.[index]?.displayName
-                                ?.message
+                              errors.additionalTitles?.[index]?.value?.message
                             }
                           />
-                          <InputView
-                            id={`personalLinks.${index}.url`}
-                            label="URL"
-                            isInput={isEditingPersonalLinks}
-                            valueToDisplay={
-                              watchAccount.personalLinks?.[index]?.url
-                            }
-                            registration={registerAccount(
-                              `personalLinks.${index}.url`,
-                              {
-                                required: "Website URL cannot be blank.",
-                              },
-                            )}
-                            error={errors.personalLinks?.[index]?.url?.message}
-                          />
-                          {isEditingPersonalLinks && (
-                            <div className="flex justify-end">
+                          {isEditingTitles && (
+                            <div className="flex items-end">
                               <Button
                                 label="Remove"
                                 iconComponent={Trash3}
-                                styleType="edit"
-                                onClick={() => handleRemovePersonalLink(index)}
+                                styleType="danger"
+                                onClick={() => handleRemoveTitle(index)}
                                 labelSlideOut={true}
                               />
                             </div>
                           )}
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                </CollapsibleSection>
-                <CollapsibleSection
-                  title="Skills"
-                  optionalMessage={`(${skillFields.length} out of 100)`}
-                  actions={[
-                    ...(skillFields.length < 100
-                      ? [
-                          {
-                            label: "Add",
-                            iconComponent: PlusCircle,
-                            onClick: () => {
-                              if (!isEditingSkills) {
-                                setIsEditingSkills(true);
-                              }
-
-                              appendSkill({
-                                skillId: null,
-                                categoryId: null,
-                                value: "",
-                              });
-                            },
-                            expandOnClick: true,
-                          },
-                        ]
-                      : []),
-                    {
-                      label: isEditingSkills ? "View" : "Edit",
-                      iconComponent: isEditingSkills ? Eyeglasses : Pen,
-                      onClick: () => setIsEditingSkills(!isEditingSkills),
-                      expandOnClick: true,
-                      hideLabelOnMobile: true,
-                    },
-                  ]}
-                >
-                  {!isEditingSkills && (
-                    <div className="flex flex-col gap-3">
-                      {groupedSkills.map((group) => (
-                        <div key={group.id} className="flex flex-col gap-1">
-                          <Text variant="description" className="font-medium">
-                            {group.label}
-                          </Text>
-
-                          <div className="flex flex-wrap gap-1">
-                            {group.skills.map((skill, index) => (
-                              <span
-                                key={skill.skillId ?? `new-${index}`}
-                                className="bg-slate-100 rounded-md px-2 py-1 text-sm font-medium"
-                              >
-                                {skill.value}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
                       ))}
                     </div>
-                  )}
-
-                  {isEditingSkills && (
-                    <div className="flex flex-col gap-2">
-                      {skillFields.map((skill, index) => (
-                        <div key={skill.id} className="flex gap-2">
-                          <div className="flex-1 min-w-0">
-                            <InputSelectView
-                              id={`skills.${index}`}
-                              inputLabel={`Skill ${index + 1}`}
-                              selectLabel="Category"
-                              isInput={isEditingSkills}
-                              inputValue={
-                                watchAccount.skills?.[index]?.value ?? ""
+                  </CollapsibleSection>
+                  {/* Personal Websites Section */}
+                  <CollapsibleSection
+                    title="Links"
+                    optionalMessage={`(${personalLinkFields.length} out of 4)`}
+                    openByDefault={true}
+                    actions={[
+                      ...(personalLinkFields.length <= 3
+                        ? [
+                            {
+                              label: "Add",
+                              iconComponent: PlusCircle,
+                              onClick: () => {
+                                if (!isEditingPersonalLinks) {
+                                  setIsEditingPersonalLinks(true);
+                                }
+                                appendPersonalLink({
+                                  displayName: "",
+                                  url: "",
+                                });
+                              },
+                              expandOnClick: true,
+                            },
+                          ]
+                        : []),
+                      {
+                        label: isEditingPersonalLinks ? "View" : "Edit",
+                        iconComponent: isEditingPersonalLinks
+                          ? Eyeglasses
+                          : Pen,
+                        onClick: () =>
+                          setIsEditingPersonalLinks(!isEditingPersonalLinks),
+                        expandOnClick: true,
+                        hideLabelOnMobile: true,
+                      },
+                    ]}
+                  >
+                    <div className="flex flex-col gap-2 mt-2">
+                      {personalLinkFields.map((link, index) => (
+                        <div key={link.id} className="flex flex-col gap-2">
+                          <div className="flex flex-col gap-2 primary-border p-4 rounded-lg">
+                            <InputView
+                              id={`personalLinks.${index}.displayName`}
+                              label="Name"
+                              isInput={isEditingPersonalLinks}
+                              valueToDisplay={
+                                watchAccount.personalLinks?.[index]?.displayName
                               }
-                              selectValue={skillCategoryOptions.find(
-                                (option) =>
-                                  option.id !== "" &&
-                                  option.id ===
-                                    watchAccount.skills?.[
-                                      index
-                                    ]?.categoryId?.toString(),
-                              )}
-                              options={skillCategoryOptions}
                               registration={registerAccount(
-                                `skills.${index}.value`,
+                                `personalLinks.${index}.displayName`,
                                 {
-                                  required: "This field is required.",
+                                  required: "Website cannot be blank.",
                                 },
                               )}
-                              onSelectChange={(option) =>
-                                setAccountValue(
-                                  `skills.${index}.categoryId`,
-                                  option?.id ? Number(option.id) : null,
-                                  {
-                                    shouldDirty: true,
-                                    shouldValidate: true,
-                                  },
-                                )
+                              error={
+                                errors.personalLinks?.[index]?.displayName
+                                  ?.message
                               }
-                              inputError={
-                                errors.skills?.[index]?.value?.message
-                              }
-                              selectError={
-                                errors.skills?.[index]?.categoryId?.message
-                              }
-                              inputPlaceholder="Enter a skill"
-                              selectPlaceholder="No category"
-                              selectOptionalText="Optional"
                             />
-                          </div>
-
-                          <div className="flex items-end">
-                            <Button
-                              label="Remove"
-                              iconComponent={Trash3}
-                              styleType="danger"
-                              onClick={() => handleRemoveSkill(index)}
-                              labelSlideOut={true}
+                            <InputView
+                              id={`personalLinks.${index}.url`}
+                              label="URL"
+                              isInput={isEditingPersonalLinks}
+                              valueToDisplay={
+                                watchAccount.personalLinks?.[index]?.url
+                              }
+                              registration={registerAccount(
+                                `personalLinks.${index}.url`,
+                                {
+                                  required: "Website URL cannot be blank.",
+                                },
+                              )}
+                              error={
+                                errors.personalLinks?.[index]?.url?.message
+                              }
                             />
+                            {isEditingPersonalLinks && (
+                              <div className="flex justify-end">
+                                <Button
+                                  label="Remove"
+                                  iconComponent={Trash3}
+                                  styleType="edit"
+                                  onClick={() =>
+                                    handleRemovePersonalLink(index)
+                                  }
+                                  labelSlideOut={true}
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
                     </div>
-                  )}
-                </CollapsibleSection>
-                <CollapsibleSection
-                  title="Skill Categories"
-                  optionalMessage={`(${skillCategoryFields.length} out of 100)`}
-                  actions={[
-                    ...(skillCategoryFields.length <= 30
-                      ? [
-                          {
-                            label: "Add",
-                            iconComponent: PlusCircle,
-                            onClick: () => {
-                              if (!isEditingSkillCategories) {
-                                setIsEditingSkillCategories(true);
-                              }
-                              appendSkillCategory({
-                                skillCategoryId: null,
-                                value: "",
-                              });
-                            },
-                            expandOnClick: true,
-                          },
-                        ]
-                      : []),
-                    {
-                      label: isEditingSkillCategories ? "View" : "Edit",
-                      iconComponent: isEditingSkillCategories
-                        ? Eyeglasses
-                        : Pen,
-                      onClick: () =>
-                        setIsEditingSkillCategories(!isEditingSkillCategories),
-                      expandOnClick: true,
-                      hideLabelOnMobile: true,
-                    },
-                  ]}
-                >
-                  <div className="flex flex-col gap-2">
-                    {skillCategoryFields.map((skill, index) => (
-                      <div key={skill.id} className="flex gap-2">
-                        <InputView
-                          id={`skillCategories.${index}.value`}
-                          label={`Skill Category ${index + 1}`}
-                          isInput={isEditingSkillCategories}
-                          valueToDisplay={
-                            watchAccount.skillCategories?.[index]?.value
-                          }
-                          registration={registerAccount(
-                            `skillCategories.${index}.value`,
-                            {
-                              required: "This field is required.",
-                            },
-                          )}
-                          error={
-                            errors.skillCategories?.[index]?.value?.message
-                          }
-                        />
-                        {isEditingSkillCategories && (
-                          <div className="flex items-end">
-                            <Button
-                              label="Remove"
-                              iconComponent={Trash3}
-                              styleType="danger"
-                              onClick={() => handleRemoveSkillCategory(index)}
-                              labelSlideOut={true}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    ))}
+                  </CollapsibleSection>
+                  <div className="flex flex-col primary-border rounded-lg px-4 py-2">
+                    <div className="flex justify-between items-center gap-2">
+                      <Heading
+                        variant="card"
+                        className="primary-color-dark flex items-center gap-2"
+                      >
+                        <Stars />
+                        AI Skill Generation
+                      </Heading>
+
+                      <Text
+                        variant="caption"
+                        className="px-2 py-0.5 bg-gray-100 rounded-full font-medium text-slate-700"
+                      >
+                        Premium
+                      </Text>
+                    </div>
+
+                    <Text
+                      variant="description"
+                      className="text-sm md:text-sm leading-normal mb-2"
+                    >
+                      Discover meaningful skills from your library and
+                      automatically organize them into categories. Your existing
+                      skills and categories will be preserved.
+                    </Text>
+
+                    <Button
+                      label={
+                        !isPremium
+                          ? "Available with Premium"
+                          : generateSkillsMutation.isPending
+                            ? "Generating..."
+                            : "Generate Skills"
+                      }
+                      iconComponent={isPremium ? Stars : Lock}
+                      onClick={() =>
+                        generateSkillsMutation.mutate({
+                          requestId: crypto.randomUUID(),
+                        })
+                      }
+                      labelSlideOut={false}
+                      disabled={isSkillGenerationDisabled}
+                      grow
+                    />
                   </div>
-                </CollapsibleSection>
-              </div>
-              {isDirty && (
-                <Button
-                  type="submit"
-                  label={
-                    updateAccountMutation.isPending
-                      ? "Saving..."
-                      : "Save Changes"
-                  }
-                  grow
-                />
-              )}
-              {isAccountUpdateSuccess === true && (
-                <Message
-                  type="success"
-                  message="Account profile updated successfully."
-                  onClose={() => setIsAccountUpdateSuccess(null)}
-                />
-              )}
-              {isAccountUpdateSuccess === false && (
-                <Message
-                  type="error"
-                  message="Failed to update account profile."
-                  onClose={() => setIsAccountUpdateSuccess(null)}
-                />
-              )}
-            </form>
+
+                  <CollapsibleSection
+                    title="Skills"
+                    optionalMessage={`(${skillFields.length} out of 100)`}
+                    actions={[
+                      ...(skillFields.length < 100
+                        ? [
+                            {
+                              label: "Add",
+                              iconComponent: PlusCircle,
+                              onClick: () => {
+                                if (!isEditingSkills) {
+                                  setIsEditingSkills(true);
+                                }
+
+                                appendSkill({
+                                  skillId: null,
+                                  categoryId: null,
+                                  value: "",
+                                });
+                              },
+                              expandOnClick: true,
+                            },
+                          ]
+                        : []),
+                      {
+                        label: isEditingSkills ? "View" : "Edit",
+                        iconComponent: isEditingSkills ? Eyeglasses : Pen,
+                        onClick: () => setIsEditingSkills(!isEditingSkills),
+                        expandOnClick: true,
+                        hideLabelOnMobile: true,
+                      },
+                    ]}
+                    isOpen={isSkillsOpen}
+                    onOpenChange={setIsSkillsOpen}
+                    hasContent={skillFields.length > 0}
+                  >
+                    {!isEditingSkills && (
+                      <div className="flex flex-col gap-3">
+                        {groupedSkills.map((group) => (
+                          <div key={group.id} className="flex flex-col gap-1">
+                            <Text variant="description" className="font-medium">
+                              {group.label}
+                            </Text>
+
+                            <div className="flex flex-wrap gap-1">
+                              {group.skills.map((skill, index) => (
+                                <span
+                                  key={skill.skillId ?? `new-${index}`}
+                                  className="bg-slate-100 rounded-md px-2 py-1 text-sm font-medium"
+                                >
+                                  {skill.value}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {isEditingSkills && (
+                      <div className="flex flex-col gap-2">
+                        {skillFields.map((skill, index) => (
+                          <div key={skill.id} className="flex gap-2">
+                            <div className="flex-1 min-w-0">
+                              <InputSelectView
+                                id={`skills.${index}`}
+                                inputLabel={`Skill ${index + 1}`}
+                                selectLabel="Category"
+                                isInput={isEditingSkills}
+                                inputValue={
+                                  watchAccount.skills?.[index]?.value ?? ""
+                                }
+                                selectValue={skillCategoryOptions.find(
+                                  (option) =>
+                                    option.id !== "" &&
+                                    option.id ===
+                                      watchAccount.skills?.[
+                                        index
+                                      ]?.categoryId?.toString(),
+                                )}
+                                options={skillCategoryOptions}
+                                registration={registerAccount(
+                                  `skills.${index}.value`,
+                                  {
+                                    required: "This field is required.",
+                                  },
+                                )}
+                                onSelectChange={(option) =>
+                                  setAccountValue(
+                                    `skills.${index}.categoryId`,
+                                    option?.id ? Number(option.id) : null,
+                                    {
+                                      shouldDirty: true,
+                                      shouldValidate: true,
+                                    },
+                                  )
+                                }
+                                inputError={
+                                  errors.skills?.[index]?.value?.message
+                                }
+                                selectError={
+                                  errors.skills?.[index]?.categoryId?.message
+                                }
+                                inputPlaceholder="Enter a skill"
+                                selectPlaceholder="No category"
+                                selectOptionalText="Optional"
+                              />
+                            </div>
+
+                            <div className="flex items-end">
+                              <Button
+                                label="Remove"
+                                iconComponent={Trash3}
+                                styleType="danger"
+                                onClick={() => handleRemoveSkill(index)}
+                                labelSlideOut
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CollapsibleSection>
+                  <CollapsibleSection
+                    title="Skill Categories"
+                    optionalMessage={`(${skillCategoryFields.length} out of 20)`}
+                    actions={[
+                      ...(skillCategoryFields.length <= 20
+                        ? [
+                            {
+                              label: "Add",
+                              iconComponent: PlusCircle,
+                              onClick: () => {
+                                if (!isEditingSkillCategories) {
+                                  setIsEditingSkillCategories(true);
+                                }
+                                appendSkillCategory({
+                                  skillCategoryId: null,
+                                  value: "",
+                                });
+                              },
+                              expandOnClick: true,
+                            },
+                          ]
+                        : []),
+                      {
+                        label: isEditingSkillCategories ? "View" : "Edit",
+                        iconComponent: isEditingSkillCategories
+                          ? Eyeglasses
+                          : Pen,
+                        onClick: () =>
+                          setIsEditingSkillCategories(
+                            !isEditingSkillCategories,
+                          ),
+                        expandOnClick: true,
+                        hideLabelOnMobile: true,
+                      },
+                    ]}
+                  >
+                    <div className="flex flex-col gap-2">
+                      {skillCategoryFields.map((skill, index) => (
+                        <div key={skill.id} className="flex gap-2">
+                          <InputView
+                            id={`skillCategories.${index}.value`}
+                            label={`Skill Category ${index + 1}`}
+                            isInput={isEditingSkillCategories}
+                            valueToDisplay={
+                              watchAccount.skillCategories?.[index]?.value
+                            }
+                            registration={registerAccount(
+                              `skillCategories.${index}.value`,
+                              {
+                                required: "This field is required.",
+                              },
+                            )}
+                            error={
+                              errors.skillCategories?.[index]?.value?.message
+                            }
+                          />
+                          {isEditingSkillCategories && (
+                            <div className="flex items-end">
+                              <Button
+                                label="Remove"
+                                iconComponent={Trash3}
+                                styleType="danger"
+                                onClick={() => handleRemoveSkillCategory(index)}
+                                labelSlideOut={true}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CollapsibleSection>
+                </div>
+                {isDirty && (
+                  <Button
+                    type="submit"
+                    label={
+                      updateAccountMutation.isPending
+                        ? "Saving..."
+                        : "Save Changes"
+                    }
+                    grow
+                  />
+                )}
+                {isAccountUpdateSuccess === true && (
+                  <Message
+                    type="success"
+                    message="Account profile updated successfully."
+                    onClose={() => setIsAccountUpdateSuccess(null)}
+                  />
+                )}
+                {isAccountUpdateSuccess === false && (
+                  <Message
+                    type="error"
+                    message="Failed to update account profile."
+                    onClose={() => setIsAccountUpdateSuccess(null)}
+                  />
+                )}
+                {generateSkillsSuccess === true && (
+                  <Message
+                    type="success"
+                    message="Skills and categories successfully generated."
+                    onClose={() => setGenerateSkillsSuccess(null)}
+                  />
+                )}
+                {generateSkillsSuccess === false && (
+                  <Message
+                    type="error"
+                    message={
+                      generateSkillsError ??
+                      "Failed to generate skills and categories."
+                    }
+                    onClose={() => {
+                      setGenerateSkillsSuccess(null);
+                      setGenerateSkillsError(null);
+                    }}
+                  />
+                )}
+              </form>
+            </fieldset>
           </>
         )}
       </Card>

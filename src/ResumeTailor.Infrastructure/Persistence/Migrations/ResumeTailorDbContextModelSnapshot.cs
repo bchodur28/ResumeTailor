@@ -327,6 +327,113 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                     b.ToTable("Resume", (string)null);
                 });
 
+            modelBuilder.Entity("ResumeTailor.Domain.Library.LibraryAiMetaData", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Cost")
+                        .HasPrecision(18, 10)
+                        .HasColumnType("decimal(18,10)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("InputTokens")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LibraryGenerationOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("OutputTokens")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalTokens")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LibraryGenerationOperationId")
+                        .IsUnique();
+
+                    b.ToTable("LibraryAiMetaData", (string)null);
+                });
+
+            modelBuilder.Entity("ResumeTailor.Domain.Library.LibraryGenerationOperation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LeaseExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("LeaseToken")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("LibraryBulletId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LibrarySummaryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("AccountId", "Type")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0 AND [Type] = 0");
+
+                    b.HasIndex("Status", "LeaseExpiresAt");
+
+                    b.HasIndex("AccountId", "Type", "CreatedDate");
+
+                    b.ToTable("LibraryGenerationOperation", (string)null);
+                });
+
             modelBuilder.Entity("ResumeTailor.Domain.Profile.Account", b =>
                 {
                     b.Property<int>("Id")
@@ -1266,6 +1373,24 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("ResumeTailor.Domain.Library.LibraryAiMetaData", b =>
+                {
+                    b.HasOne("ResumeTailor.Domain.Library.LibraryGenerationOperation", null)
+                        .WithOne("AiMetaData")
+                        .HasForeignKey("ResumeTailor.Domain.Library.LibraryAiMetaData", "LibraryGenerationOperationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ResumeTailor.Domain.Library.LibraryGenerationOperation", b =>
+                {
+                    b.HasOne("ResumeTailor.Domain.Profile.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ResumeTailor.Domain.Profile.CreditTransaction", b =>
                 {
                     b.HasOne("ResumeTailor.Domain.Profile.CreditWallet", "CreditWallet")
@@ -1479,6 +1604,11 @@ namespace ResumeTailor.Infrastructure.Persistence.Migrations
 
                     b.Navigation("JobPosting")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ResumeTailor.Domain.Library.LibraryGenerationOperation", b =>
+                {
+                    b.Navigation("AiMetaData");
                 });
 
             modelBuilder.Entity("ResumeTailor.Domain.Profile.Account", b =>

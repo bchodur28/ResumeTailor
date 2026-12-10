@@ -4,6 +4,7 @@ import type { CreditWalletResponse } from "./CreditWalletResponse";
 import type { DateFormatValue } from "../../../models/common/DateFormat";
 import type { SkillResponse } from "./SkillResponse";
 import type { SkillCategoryResponse } from "./SkillCategoryResponse";
+import type { AccountPlanValue } from "../../../models/account/AccountPlan";
 
 export type AccountResponse = {
   id: number;
@@ -18,4 +19,5 @@ export type AccountResponse = {
   creditWallet: CreditWalletResponse;
   skills: SkillResponse[];
   skillCategories: SkillCategoryResponse[];
+  plan: AccountPlanValue;
 };

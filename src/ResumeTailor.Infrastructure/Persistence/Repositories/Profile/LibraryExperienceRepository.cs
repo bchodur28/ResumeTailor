@@ -119,6 +119,30 @@ internal class LibraryExperienceRepository(ResumeTailorDbContext dbContext) : IL
             ))
             .ToList();
     }
+
+    public async Task<string> GetBulletsAndSummaryAsStringForAiInput(int accountId, CancellationToken cancellationToken = default)
+    {
+        var experiences = dbContext.LibraryExperiences
+            .AsNoTracking()
+            .Where(lex => lex.AccountId == accountId && lex.ArchiveDate == null);
+
+        var summaries = experiences
+            .SelectMany(lex => lex.Summaries)
+            .Where(s => s.DeletedDate == null)
+            .Select(s => s.Value);
+
+        var bullets = experiences
+            .SelectMany(lex => lex.Bullets)
+            .Where(s => s.DeletedDate == null)
+            .Select(b => b.Value);
+
+        var values = await summaries.Concat(bullets).ToListAsync(cancellationToken);
+
+        return string.Join("\n", values
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .Distinct());
+    }
     
     public async Task<bool> AreSelectionsValidAsync(int accountId, IReadOnlyCollection<ExperienceSelectionValidation> selections, CancellationToken cancellationToken = default)
     {

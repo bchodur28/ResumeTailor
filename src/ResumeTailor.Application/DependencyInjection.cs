@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<ILibraryExperienceService, LibraryExperienceService>();
         services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
         services.AddScoped<IGenerationEligibilityService, GenerationEligibilityService>();
+        services.AddScoped<ILibraryGeneratorService, LibraryGeneratorService>();
 
         return services;
     }

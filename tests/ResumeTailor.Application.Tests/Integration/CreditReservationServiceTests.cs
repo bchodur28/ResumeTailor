@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ResumeTailor.Application.Common.Interfaces;
 using ResumeTailor.Domain.Common;
 using ResumeTailor.Domain.Common.Exceptions;
 using ResumeTailor.Domain.Profile;
@@ -51,12 +52,16 @@ public class CreditReservationServiceTests
     public async Task StartGeneration_ShouldReserveOneCredit()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var service = new CreditReservationService(factory);
+        var service = services.GetRequiredService<
+            ICreditReservationService>();
 
         var accountId = await CreateTestAccountAsync(factory);
 
@@ -122,12 +127,16 @@ public class CreditReservationServiceTests
     public async Task StartGeneration_SameRequestId_ShouldNotReserveTwice()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var service = new CreditReservationService(factory);
+        var service = services.GetRequiredService<
+            ICreditReservationService>();
 
         var accountId = await CreateTestAccountAsync(factory);
 
@@ -186,12 +195,16 @@ public class CreditReservationServiceTests
     public async Task StartGeneration_InsufficientCredits_ShouldRejectReservation()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var service = new CreditReservationService(factory);
+        var service = services.GetRequiredService<
+            ICreditReservationService>();
 
         // Create an account with no credits.
         var accountId = await CreateTestAccountAsync(factory, credits: 0);
@@ -234,12 +247,16 @@ public class CreditReservationServiceTests
     public async Task StartGeneration_ConcurrentRequests_ShouldNotOverspend()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var service = new CreditReservationService(factory);
+        var service = services.GetRequiredService<
+            ICreditReservationService>();
 
         // Only one credit available.
         var accountId = await CreateTestAccountAsync(factory, credits: 1);
@@ -338,7 +355,15 @@ public class CreditReservationServiceTests
         services.AddDbContextFactory<ResumeTailorDbContext>(
             options => options.UseSqlServer(ConnectionString));
 
-        return services.BuildServiceProvider();
+        services.AddScoped<
+            ICreditReservationService,
+            CreditReservationService>();
+
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
     }
 
     private static async Task<int> CreateTestAccountAsync(

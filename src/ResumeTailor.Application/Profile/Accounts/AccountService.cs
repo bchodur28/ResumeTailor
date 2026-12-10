@@ -200,7 +200,8 @@ public class AccountService(IAccountRepository accountRepository) : IAccountServ
                 AccountId: account.CreditWallet.AccountId,
                 Balance: account.CreditWallet.Balance,
                 ReservedCredits: account.CreditWallet.ReservedCredits,
-                AvailableCredits: account.CreditWallet.AvailableCredits)
+                AvailableCredits: account.CreditWallet.AvailableCredits),
+            Plan: account.Plan
         );
     }
 

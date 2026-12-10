@@ -17,6 +17,7 @@ using ResumeTailor.Infrastructure.Persistence.Repositories.GeneratedResumes;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Profile;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Resumes;
 using ResumeTailor.Infrastructure.Services;
+using ResumeTailor.Infrastructure.Services.Resumes.Generation;
 using System.Text.Json;
 
 namespace ResumeTailor.Tests.Integration;
@@ -34,16 +35,19 @@ public class ResumeFinalizationServiceTests
     public async Task Finalize_GenerationNotReady_ShouldNotSpendCredits()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var reservationService =
-            provider.GetRequiredService<ICreditReservationService>();
+        var reservationService = services.GetRequiredService<
+            ICreditReservationService>();
 
-        var finalizationService =
-            provider.GetRequiredService<IResumeFinalizationService>();
+        var finalizationService = services.GetRequiredService<
+            IResumeFinalizationService>();
 
         var accountId = await CreateTestAccountAsync(factory);
 
@@ -108,15 +112,13 @@ public class ResumeFinalizationServiceTests
     {
         // Arrange
         using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
-            IDbContextFactory<ResumeTailorDbContext>>();
+        var services = scope.ServiceProvider;
+        var factory = provider.GetRequiredService<IDbContextFactory<ResumeTailorDbContext>>();
+        var finalizationService = services.GetRequiredService<IResumeFinalizationService>();
 
-        var finalizationService = provider.GetRequiredService<
-            IResumeFinalizationService>();
-
-        var (accountId, reservationId) =
-            await CreateReadyGenerationAsync(provider);
+        var (accountId, reservationId) = await CreateReadyGenerationAsync(services);
 
         // Act
         var resumeId = await finalizationService.FinalizeAsync(
@@ -177,25 +179,34 @@ public class ResumeFinalizationServiceTests
     public async Task Finalize_CalledTwice_ShouldNotChargeTwice()
     {
         // Arrange
+
         using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
-            IDbContextFactory<ResumeTailorDbContext>>();
+        var services = scope.ServiceProvider;
 
-        var finalizationService = provider.GetRequiredService<
-            IResumeFinalizationService>();
+        var factory = provider.GetRequiredService<IDbContextFactory<ResumeTailorDbContext>>();
 
-        var (accountId, reservationId) =
-            await CreateReadyGenerationAsync(provider);
+        var finalizationService = services.GetRequiredService<IResumeFinalizationService>();
+
+        var (accountId, reservationId) = await CreateReadyGenerationAsync(services);
+
+        // Verify the reservation was persisted.
+        await using (var verificationDb = await factory.CreateDbContextAsync())
+        {
+            var reservedWallet = await verificationDb.CreditWallets
+                .AsNoTracking()
+                .SingleAsync(w => w.AccountId == accountId);
+
+            Assert.Equal(5, reservedWallet.Balance);
+            Assert.Equal(1, reservedWallet.ReservedCredits);
+            Assert.Equal(4, reservedWallet.AvailableCredits);
+        }
 
         // Act
-        var firstResumeId = await finalizationService.FinalizeAsync(
-            accountId,
-            reservationId);
+        var firstResumeId = await finalizationService.FinalizeAsync(accountId, reservationId);
 
-        var secondResumeId = await finalizationService.FinalizeAsync(
-            accountId,
-            reservationId);
+        var secondResumeId = await finalizationService.FinalizeAsync(accountId, reservationId);
 
         // Assert
         Assert.Equal(firstResumeId, secondResumeId);
@@ -229,15 +240,19 @@ public class ResumeFinalizationServiceTests
     public async Task Finalize_CompletedReservationFromDifferentAccount_ShouldReject()
     {
         // Arrange
-        using var provider = CreateTestServices();
+        await using var provider = CreateTestServices();
+        await using var scope = provider.CreateAsyncScope();
 
-        var factory = provider.GetRequiredService<
+        var services = scope.ServiceProvider;
+
+        var factory = services.GetRequiredService<
             IDbContextFactory<ResumeTailorDbContext>>();
 
-        var service = provider.GetRequiredService<IResumeFinalizationService>();
+        var service = services.GetRequiredService<
+            IResumeFinalizationService>();
 
         var (accountId, reservationId) =
-            await CreateReadyGenerationAsync(provider);
+            await CreateReadyGenerationAsync(services);
 
         var resumeId = await service.FinalizeAsync(
             accountId,
@@ -247,9 +262,9 @@ public class ResumeFinalizationServiceTests
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-    () => service.FinalizeAsync(
-        otherAccountId,
-        reservationId));
+            () => service.FinalizeAsync(
+                otherAccountId,
+                reservationId));
 
         Assert.Equal(
             "Generation operation does not match the account or reservation.",
@@ -262,17 +277,13 @@ public class ResumeFinalizationServiceTests
             r => r.Id == resumeId && r.AccountId == accountId));
     }
 
-    private static async Task<(int AccountId, int ReservationId)>
-        CreateReadyGenerationAsync(ServiceProvider provider)
+    private static async Task<(int AccountId, int ReservationId)> CreateReadyGenerationAsync(IServiceProvider provider)
     {
-        var factory = provider.GetRequiredService<
-            IDbContextFactory<ResumeTailorDbContext>>();
+        var factory = provider.GetRequiredService<IDbContextFactory<ResumeTailorDbContext>>();
 
-        var reservationService = provider.GetRequiredService<
-            ICreditReservationService>();
+        var reservationService = provider.GetRequiredService<ICreditReservationService>();
 
-        var operationService = provider.GetRequiredService<
-            IResumeGenerationOperationService>();
+        var operationService = provider.GetRequiredService<IResumeGenerationOperationService>();
 
         // Create an account with five credits.
         await using var db = await factory.CreateDbContextAsync();
@@ -299,6 +310,15 @@ public class ResumeFinalizationServiceTests
             1,
             Guid.NewGuid(),
             new string('a', 64));
+
+        await using (var verificationDb = await factory.CreateDbContextAsync())
+        {
+            var wallet = await verificationDb.CreditWallets
+                .AsNoTracking()
+                .SingleAsync(w => w.AccountId == account.Id);
+
+            Assert.Equal(1, wallet.ReservedCredits);
+        }
 
         // Save simulated AI output.
         await operationService.MarkReadyAsync(
@@ -374,18 +394,9 @@ public class ResumeFinalizationServiceTests
 
         // Persistence dependencies used by finalization.
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-        services.AddScoped<
-            ICreditWalletRepository,
-            CreditWalletRepository>();
-
-        services.AddScoped<
-            ICreditReservationRepository,
-            CreditReservationRepository>();
-
-        services.AddScoped<
-            IResumeGenerationOperationRepository,
-            ResumeGenerationOperationRepository>();
+        services.AddScoped<ICreditWalletRepository, CreditWalletRepository>();
+        services.AddScoped<ICreditReservationRepository, CreditReservationRepository>();
+        services.AddScoped<IResumeGenerationOperationRepository, ResumeGenerationOperationRepository>();
 
         // Register the real education and resume repositories.
         services.AddScoped<IEducationRepository, EducationRepository>();
@@ -393,20 +404,16 @@ public class ResumeFinalizationServiceTests
 
         // Register the real application and infrastructure services.
         services.AddScoped<IResumeCreator, ResumeCreator>();
+        services.AddScoped<ICreditReservationService, CreditReservationService>();
+        services.AddScoped<IResumeGenerationOperationService, ResumeGenerationOperationService>();
+        services.AddScoped<IResumeFinalizationService, ResumeFinalizationService>();
+        services.AddScoped<IResumeFinalizer, ResumeFinalizer>();
 
-        services.AddScoped<
-            ICreditReservationService,
-            CreditReservationService>();
-
-        services.AddScoped<
-            IResumeGenerationOperationService,
-            ResumeGenerationOperationService>();
-
-        services.AddScoped<
-            IResumeFinalizationService,
-            ResumeFinalizationService>();
-
-        return services.BuildServiceProvider();
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
     }
 
     private static async Task<int> CreateTestAccountAsync(
