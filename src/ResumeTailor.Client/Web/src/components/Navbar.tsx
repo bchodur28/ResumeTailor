@@ -35,6 +35,8 @@ const Navbar = () => {
   // Account setup must be completed before showing app navigation.
   const showAppNav = isAuthenticated && !!account;
 
+  const showPublicNav = !isLoading && !isAuthenticated;
+
   const showAccountSetup =
     isAuthenticated && !isLoadingAccount && !accountError && account === null;
 
@@ -126,28 +128,46 @@ const Navbar = () => {
               <NavLink to="/account/setup" className="nav-btn">
                 Complete Setup
               </NavLink>
-            ) : !isAuthenticated ? (
-              /* Logged-out navigation */
-              /* Logged-out navigation */
-              <nav className="flex items-end gap-4 h-full">
-                {publicNavItems.map(({ to, label, Icon }) => (
-                  <NavLink key={to} to={to} className={getNavClass}>
-                    <Icon size={24} />
-                    {label}
-                  </NavLink>
-                ))}
-                <div className="flex gap-2 self-center">
-                  <Button label="Log In" onClick={() => handleLogin()} />
+            ) : showPublicNav ? (
+              <>
+                {/* Desktop public navigation */}
+                <nav className="hidden lg:flex items-end gap-4 h-full">
+                  {publicNavItems.map(({ to, label, Icon }) => (
+                    <NavLink key={to} to={to} className={getNavClass}>
+                      <Icon size={24} />
+                      {label}
+                    </NavLink>
+                  ))}
+
+                  <div className="flex gap-2 self-center">
+                    <Button label="Log In" onClick={() => handleLogin()} />
+                    <Button label="Sign Up" onClick={() => handleLogin(true)} />
+                  </div>
+                </nav>
+
+                {/* Mobile public navigation */}
+                <div className="flex lg:hidden items-center gap-2 self-center">
                   <Button label="Sign Up" onClick={() => handleLogin(true)} />
+
+                  <button
+                    type="button"
+                    className="p-2 rounded-lg hover:bg-gray-100"
+                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                    aria-expanded={isMobileMenuOpen}
+                    aria-controls="mobile-navigation"
+                  >
+                    {isMobileMenuOpen ? <X size={26} /> : <List size={26} />}
+                  </button>
                 </div>
-              </nav>
+              </>
             ) : null}
           </>
         )}
       </div>
 
       {/* Mobile navigation */}
-      {showAppNav && isMobileMenuOpen && (
+      {(showAppNav || showPublicNav) && isMobileMenuOpen && (
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
@@ -159,39 +179,51 @@ const Navbar = () => {
             Navigation
           </p>
 
-          {navItems.map(({ to, label, Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/app"}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 rounded-lg
+          {(showAppNav ? navItems : publicNavItems).map(
+            ({ to, label, Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/app"}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-4 py-3 rounded-lg
                 text-sm font-medium transition-colors
                 ${
                   isActive
                     ? "bg-blue-50 text-blue-700"
                     : "text-gray-700 hover:bg-gray-100"
                 }`
-              }
-            >
-              <Icon size={20} />
-              {label}
-            </NavLink>
-          ))}
+                }
+              >
+                <Icon size={20} />
+                {label}
+              </NavLink>
+            ),
+          )}
 
           <div className="border-t border-gray-200 mt-2 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                setIsProfileOpen(true);
-              }}
-              className="profile-btn self-center"
-            >
-              <PersonCircle size={24} />
-              Me
-            </button>
+            {showAppNav ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsProfileOpen(true);
+                }}
+                className="profile-btn self-center"
+              >
+                <PersonCircle size={24} />
+                Me
+              </button>
+            ) : (
+              <Button
+                label="Log In"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleLogin();
+                }}
+              />
+            )}
           </div>
         </nav>
       )}
