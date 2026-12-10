@@ -133,13 +133,13 @@ const LandingPage = () => {
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <GetStartedButton />
 
-              <a
-                href="#how-it-works"
+              <Link
+                to="/help#walkthrough"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
-                See How It Works
+                Try the Interactive Demo
                 <ArrowRight size={16} />
-              </a>
+              </Link>
             </div>
 
             <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600">
@@ -425,45 +425,6 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section
-        id="how-it-works"
-        className="border-y border-slate-100 bg-slate-50 py-24"
-      >
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-16 text-center">
-            <Text variant="eyebrow" className="mb-3">
-              Simple by design
-            </Text>
-            <Heading as="h2" variant="page">
-              Three steps to your next resume
-            </Heading>
-            <Text variant="lead" className="mt-4">
-              Set up your experience once. Reuse it for every opportunity.
-            </Text>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-3">
-            {steps.map((step) => (
-              <div
-                key={step.number}
-                className="relative rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
-              >
-                <span className="mb-4 block text-3xl font-bold text-blue-100">
-                  {step.number}
-                </span>
-
-                <Heading as="h3" variant="section" className="mb-3">
-                  {step.title}
-                </Heading>
-
-                <Text variant="description">{step.description}</Text>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* BENEFITS */}
       <section className="py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
@@ -520,10 +481,10 @@ const LandingPage = () => {
 
             <div className="mt-8 space-y-4">
               {[
-                "Keep your original experience organized",
-                "Reuse accomplishments across multiple resumes",
-                "Edit and personalize every generated resume",
-                "Keep track of the applications you've created",
+                "Stop maintaining multiple versions of your resume manually",
+                "Spend less time tailoring resumes for each opportunity",
+                "Preserve accomplishments that don't fit on every resume",
+                "Stay in control of your experience and AI-generated suggestions",
               ].map((item) => (
                 <div key={item} className="flex items-start gap-3">
                   <CheckCircleFill
@@ -534,6 +495,45 @@ const LandingPage = () => {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section
+        id="how-it-works"
+        className="border-y border-slate-100 bg-slate-50 py-24"
+      >
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-16 text-center">
+            <Text variant="eyebrow" className="mb-3">
+              Simple by design
+            </Text>
+            <Heading as="h2" variant="page">
+              Three steps to your next resume
+            </Heading>
+            <Text variant="lead" className="mt-4">
+              Set up your experience once. Reuse it for every opportunity.
+            </Text>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-3">
+            {steps.map((step) => (
+              <div
+                key={step.number}
+                className="relative rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+              >
+                <span className="mb-4 block text-3xl font-bold text-blue-100">
+                  {step.number}
+                </span>
+
+                <Heading as="h3" variant="section" className="mb-3">
+                  {step.title}
+                </Heading>
+
+                <Text variant="description">{step.description}</Text>
+              </div>
+            ))}
           </div>
         </div>
       </section>

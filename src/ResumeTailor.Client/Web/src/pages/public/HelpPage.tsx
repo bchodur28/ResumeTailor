@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -18,6 +18,7 @@ import DemoEditExperience from "../../features/landing/components/DemoEditExperi
 import ResumeEditorDemo from "@/features/resume-editor/demo/ResumeEditorDemo";
 import Text from "@/components/ui/typography/Text";
 import Heading from "@/components/ui/typography/Heading";
+import { useEffect, useState, type ReactNode } from "react";
 
 type TourStep = "library" | "generate" | "editor" | "tracker";
 type DemoStatus =
@@ -106,6 +107,16 @@ function DemoFrame({
   title: string;
   children: ReactNode;
 }) {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [hash]);
   return (
     <div className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
@@ -458,7 +469,7 @@ export default function HelpPage() {
       <section className="relative overflow-hidden bg-gradient-to-b from-blue-50 via-white to-white">
         <div className="pointer-events-none absolute -right-40 -top-48 h-[500px] w-[500px] rounded-full bg-blue-100/50 blur-3xl" />
         <div className="pointer-events-none absolute -left-40 top-48 h-[400px] w-[400px] rounded-full bg-indigo-100/40 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-20 text-center sm:pt-24">
+        <div className="relative mx-auto max-w-6xl px-6 pb-10 pt-10 text-center sm:pt-12">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium primary-color-300">
             <Book size={16} /> LiEx Help Center
           </div>
@@ -487,52 +498,10 @@ export default function HelpPage() {
         </div>
       </section>
 
-      {/* Quick workflow overview. */}
-      <section className="mx-auto max-w-6xl px-6 pb-20">
-        <div className="mb-9 text-center">
-          <Text variant="eyebrow" className="mb-2">
-            The workflow
-          </Text>
-          <Heading as="h2" variant="page">
-            From your career history to your next application
-          </Heading>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {tourSteps.map(({ id, number, title, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setActiveStep(id);
-                document
-                  .getElementById("walkthrough")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
-            >
-              <div className="mb-4 flex items-center justify-between">
-                <span className="rounded-xl bg-blue-50 p-3 primary-color-300">
-                  <Icon size={22} />
-                </span>
-                <span className="text-2xl font-bold text-blue-100">
-                  {number}
-                </span>
-              </div>
-              <Heading as="h3" variant="subsection">
-                {title}
-              </Heading>
-              <Text variant="description" className="mt-2 md:text-base">
-                {tourCopy[id].description}
-              </Text>
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* Simplified demos: no real account state is accessed or mutated. */}
       <section
         id="walkthrough"
-        className="scroll-mt-5 border-y border-slate-100 bg-slate-50 py-20"
+        className="scroll-mt-5 border-y border-slate-100 bg-slate-50 py-12"
       >
         <div
           className={`mx-auto px-6 ${
