@@ -3,6 +3,7 @@ using ResumeTailor.Application.Common.Models;
 using ResumeTailor.Application.Contracts.Accounts;
 using ResumeTailor.Application.Contracts.Education;
 using ResumeTailor.Application.Contracts.Experiences;
+using ResumeTailor.Application.Contracts.Library;
 using ResumeTailor.Application.Contracts.Resume;
 using ResumeTailor.Application.GeneratedResumes.Management.Interfaces;
 using ResumeTailor.Application.Resumes.Common.Models;
@@ -107,12 +108,15 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
     public async Task<ResumeDetailsResponse> GetResumeDetails(int id, CancellationToken cancellationToken = default)
     {
 
-        var data = await dbContext.Resumes
-            .AsNoTracking()
-            .AsSplitQuery()
-            .Where(r => r.Id == id)
-            .Select(r => new ResumeDetailsResponse
-            (
+        var query =
+           from r in dbContext.Resumes
+               .AsNoTracking()
+               .AsSplitQuery()
+           join h in dbContext.LibraryHeaders
+               on r.AccountId equals h.AccountId
+           where r.Id == id
+           select new ResumeDetailsResponse
+           (
                 Resume: new ResumeResponse
                 (
                     Id: r.Id,
@@ -120,20 +124,20 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                     ResumeName: r.Name,
                     AiScore: r.AiScore,
                     AiScoreStaleness: r.AiScoreStaleness,
-                    PersonName: r.Account.DisplayName,
+                    PersonName: h.DisplayName,
 
-                    Profession: r.Account.Titles
+                    Profession: h.Titles
                         .Where(t => t.IsPrimary)
                         .Select(t => t.Value)
                         .FirstOrDefault() ?? "",
 
-                    Email: r.Account.Email,
-                    PhoneNumber: r.Account.PhoneNumber,
-                    Location: r.Account.Location,
+                    Email: h.Email,
+                    PhoneNumber: h.PhoneNumber,
+                    Location: h.Location,
                     ResumeSummaryVersion: r.ResumeSummaryVersion,
                     AiSummaryVersion: r.AiSummaryVersion,
 
-                    PersonalLinks: r.Account.PersonalLinks
+                    PersonalLinks: h.PersonalLinks
                         .Select(pl => new PersonalLinkResponse(
                             Id: pl.Id,
                             DisplayName: pl.DisplayName,
@@ -141,7 +145,7 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                         ))
                         .ToList(),
 
-                    Skills: r.Account.Skills
+                    Skills: h.Skills
                         .Select(s => new SkillResponse(
                             Id: s.Id,
                             CategoryId: s.CategoryId,
@@ -149,7 +153,7 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                         ))
                         .ToList(),
 
-                    SkillCategories: r.Account.SkillCategories
+                    SkillCategories: h.SkillCategories
                         .Select(sc => new SkillCategoryResponse(
                             Id: sc.Id,
                             Value: sc.Value
@@ -211,7 +215,7 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                                     SortOrder: b.SortOrder,
                                     IsSourceDeleted: b.LibraryBullet.DeletedDate != null,
                                     UseAiAlternative: b.UseAiAlternative
-                                    
+
                                 ))
                                 .ToList(),
                             TechStack: e.LibraryExperience.TechStack,
@@ -275,10 +279,11 @@ public class ResumeRepository(ResumeTailorDbContext dbContext) : IResumeReposito
                     TotalTokens: r.AiMetaData.TotalTokens,
                     Cost: r.AiMetaData.Cost
                 )
-            )).SingleOrDefaultAsync(cancellationToken)
-                ?? throw new KeyNotFoundException("Resume not found.");
+            );
 
-        return data;
+        return await query.SingleOrDefaultAsync(cancellationToken)
+            ?? throw new KeyNotFoundException("Resume or library header not found.");
+
     }
 
 

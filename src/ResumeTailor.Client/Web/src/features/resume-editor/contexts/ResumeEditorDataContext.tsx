@@ -18,7 +18,7 @@ import type { LibraryExperienceResponse } from "@/api/contracts/library/LibraryE
 
 import { resolveEducation } from "../resolvers/resolveEducation";
 import { resolveExperiences } from "../resolvers/resolveExperience";
-import { useAccount } from "@/contexts/AccountContext";
+import { useLibraryHeader } from "@/hooks/useLibraryHeader";
 
 const EMPTY_EDUCATION: LibraryEducationResponse[] = [];
 const EMPTY_EXPERIENCES: LibraryExperienceResponse[] = [];
@@ -133,7 +133,7 @@ const ApiResumeEditorDataProvider = ({
   const { data: availableLibraryExperiences = EMPTY_EXPERIENCES } =
     useLibraryExperiences();
   const { dateFormat } = useDateFormat();
-  const { account } = useAccount();
+  const { data: libraryHeader } = useLibraryHeader();
 
   return (
     <ResumeEditorDataStateProvider
@@ -142,7 +142,7 @@ const ApiResumeEditorDataProvider = ({
       resumeDetails={resumeDetails}
       availableEducation={availableEducation}
       availableLibraryExperiences={availableLibraryExperiences}
-      librarySummary={account?.summary?.trim() || null}
+      librarySummary={libraryHeader?.summary?.trim() || null}
       isLoading={isLoading}
       error={error}
       dateFormat={dateFormat}

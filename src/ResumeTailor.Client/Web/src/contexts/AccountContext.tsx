@@ -7,7 +7,7 @@ import {
   type PropsWithChildren,
 } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { getAccount } from "../api/accountsApi";
+import { getAccount, createAccount } from "../api/accountsApi";
 import type { AccountResponse } from "../api/contracts/accounts/AccountResponse";
 
 type AccountContextType = {
@@ -52,12 +52,22 @@ export const AccountProvider = ({ children }: PropsWithChildren) => {
     try {
       const token = await getAccessTokenSilently();
 
-      const loadedAccount = await getAccount(token);
+      let loadedAccount = await getAccount(token);
+
+      if (loadedAccount === null) {
+        await createAccount(token);
+
+        loadedAccount = await getAccount(token);
+
+        if (loadedAccount === null) {
+          throw new Error("Unable to initialize account.");
+        }
+      }
 
       setAccount(loadedAccount);
     } catch (error) {
       setAccountError(
-        error instanceof Error ? error.message : "Unable to load account",
+        error instanceof Error ? error.message : "Unable to initialize account",
       );
     } finally {
       setIsLoadingAccount(false);

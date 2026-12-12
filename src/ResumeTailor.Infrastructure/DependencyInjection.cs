@@ -8,7 +8,9 @@ using ResumeTailor.Application.Common.Interfaces;
 using ResumeTailor.Application.Extraction.Interfaces;
 using ResumeTailor.Application.GeneratedResumes.Management.Interfaces;
 using ResumeTailor.Application.GeneratedResumes.Rendering.Interfaces;
-using ResumeTailor.Application.Library.Interfaces;
+using ResumeTailor.Application.Library.Generation.Interfaces;
+using ResumeTailor.Application.Library.Management.Interfaces;
+using ResumeTailor.Application.Pdf.Interfaces;
 using ResumeTailor.Application.Profile.Accounts.Interfaces;
 using ResumeTailor.Application.Profile.Education.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Interfaces;
@@ -20,6 +22,7 @@ using ResumeTailor.Infrastructure.Persistence.Repositories.Accounts;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Admin;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Extraction;
 using ResumeTailor.Infrastructure.Persistence.Repositories.GeneratedResumes;
+using ResumeTailor.Infrastructure.Persistence.Repositories.Library;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Profile;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Resumes;
 using ResumeTailor.Infrastructure.Services;
@@ -86,6 +89,8 @@ public static class DependencyInjection
         services.AddScoped<IResumeFinalizer, ResumeFinalizer>();
         services.AddScoped<ILibraryGenerationOperationService, LibraryGenerationOperationService>();
         services.AddScoped<ILibraryGenerationOperationRepository, LibraryGenerationOperationRepository>();
+        services.AddScoped<IPdfTextExtractor, PdfTextExtractor>();
+        services.AddScoped<ILibraryHeaderRepository, LibraryHeaderRepository>();
 
         return services;
     }

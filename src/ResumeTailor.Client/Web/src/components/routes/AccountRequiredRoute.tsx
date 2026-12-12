@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useAccount } from "../../contexts/AccountContext";
 import Loading from "../ui/feedback/Loading";
@@ -13,7 +13,7 @@ const AccountRequiredRoute = () => {
     return (
       <Loading
         message="Loading your account"
-        delayedMessage="Still connecting to yor account"
+        delayedMessage="Still connecting to your account"
       />
     );
   }
@@ -21,7 +21,7 @@ const AccountRequiredRoute = () => {
   if (accountError) {
     return (
       <div>
-        <p>Failed to load account: {accountError}</p>
+        <p>Failed to initialize account: {accountError}</p>
 
         <button type="button" onClick={() => void refreshAccount()}>
           Retry
@@ -34,12 +34,16 @@ const AccountRequiredRoute = () => {
     );
   }
 
-  if (isLoadingAccount || account === undefined) {
-    return <Loading message="Loading your account" />;
-  }
+  if (!account) {
+    return (
+      <div>
+        <p>Your account could not be initialized.</p>
 
-  if (account === null) {
-    return <Navigate to="/account/setup" replace />;
+        <button type="button" onClick={() => void refreshAccount()}>
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return <Outlet />;

@@ -35,7 +35,7 @@ public class EducationService(IAccountRepository accountRepository, IEducationRe
         var accountId = await accountRepository.GetAccountIdByAuth0UserAsync(Auth0UserId, cancellationToken)
             ?? throw new NotFoundException($"Account was not found when updating education.");
 
-        var education = await educationRepository.GetForUpdatingByIdAsync(accountId, cancellationToken)
+        var education = await educationRepository.GetForUpdatingByIdAsync(id, cancellationToken)
             ?? throw new DirectoryNotFoundException($"Education with Id {id} was not found during updating.");
 
         CheckAuthorizationForEducation(education.AccountId, accountId);

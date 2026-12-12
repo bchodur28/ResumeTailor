@@ -4,8 +4,13 @@ using ResumeTailor.Application.Admin.Interfaces;
 using ResumeTailor.Application.Extraction;
 using ResumeTailor.Application.Extraction.Interfaces;
 using ResumeTailor.Application.GeneratedResumes.Management.Interfaces;
-using ResumeTailor.Application.Library;
-using ResumeTailor.Application.Library.Interfaces;
+using ResumeTailor.Application.Library.Generation;
+using ResumeTailor.Application.Library.Generation.BulletRewrite;
+using ResumeTailor.Application.Library.Generation.Import;
+using ResumeTailor.Application.Library.Generation.Interfaces;
+using ResumeTailor.Application.Library.Generation.Skills;
+using ResumeTailor.Application.Library.Management;
+using ResumeTailor.Application.Library.Management.Interfaces;
 using ResumeTailor.Application.Profile.Accounts;
 using ResumeTailor.Application.Profile.Accounts.Interfaces;
 using ResumeTailor.Application.Profile.Education;
@@ -34,6 +39,11 @@ public static class DependencyInjection
         services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
         services.AddScoped<IGenerationEligibilityService, GenerationEligibilityService>();
         services.AddScoped<ILibraryGeneratorService, LibraryGeneratorService>();
+        services.AddScoped<SkillsGenerationService>();
+        services.AddScoped<BulletRewriteService>();
+        services.AddScoped<ResumeImportGenerationService>();
+        services.AddScoped<ILibraryImportService, LibraryImportService>();
+        services.AddScoped<ILibraryHeaderService, LibraryHeaderService>();
 
         return services;
     }

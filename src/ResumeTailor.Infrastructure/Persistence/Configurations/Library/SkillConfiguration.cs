@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ResumeTailor.Domain.Profile;
 
-namespace ResumeTailor.Infrastructure.Persistence.Configurations.Accounts;
+namespace ResumeTailor.Infrastructure.Persistence.Configurations.Library;
 
 internal sealed class SkillConfiguration : IEntityTypeConfiguration<Skill>
 {

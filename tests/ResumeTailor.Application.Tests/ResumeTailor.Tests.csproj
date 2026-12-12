@@ -23,12 +23,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\ResumeTailor.Application\ResumeTailor.Application.csproj" />
+    <ProjectReference Include="..\..\src\ResumeTailor.Infrastructure\ResumeTailor.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Unit\" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ResumeTailor.Application\ResumeTailor.Application.csproj" />
-    <ProjectReference Include="..\..\src\ResumeTailor.Infrastructure\ResumeTailor.Infrastructure.csproj" />
+    <None Update="TestData\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

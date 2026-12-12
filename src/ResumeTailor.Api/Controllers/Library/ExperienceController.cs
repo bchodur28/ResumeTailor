@@ -1,8 +1,7 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ResumeTailor.Application.Contracts.Experiences;
 using ResumeTailor.Application.Contracts.Resume;
-using ResumeTailor.Application.Library.Interfaces;
+using ResumeTailor.Application.Library.Management.Interfaces;
 using System.Security.Claims;
 
 
@@ -74,12 +73,73 @@ public class ExperienceController(ILibraryExperienceService service) : Authentic
         return NoContent();
     }
 
+
     [HttpPatch("{id:int}/restore")]
     public async Task<IActionResult> RestoreExperienceAsync(int id, CancellationToken cancellationToken = default)
     {
         var auth0UserId = GetAuth0UserId();
 
         await service.RestoreExperienceAsync(auth0UserId, id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("{id:int}/bullet-rewrite")]
+    public async Task<IActionResult> RewriteBulletsForExpirement(CancellationToken cancellationToken = default)
+    {
+        var auth0UserId = GetAuth0UserId();
+
+        return NoContent();
+    }
+
+    [HttpPost("import")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<IActionResult> ImportResume(
+    [FromForm] ImportResumeRequest request,
+    [FromServices] ILibraryImportService libraryImportService,
+    CancellationToken cancellationToken)
+    {
+        var auth0UserId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(auth0UserId))
+        {
+            return Unauthorized();
+        }
+
+        if (request.RequestId == Guid.Empty)
+        {
+            return BadRequest("A valid request ID is required.");
+        }
+
+        var file = request.File;
+
+        if (file is null || file.Length == 0)
+        {
+            return BadRequest("A PDF file is required.");
+        }
+
+        if (file.Length > 5 * 1024 * 1024)
+        {
+            return BadRequest("The file cannot exceed 5 MB.");
+        }
+
+        if (!string.Equals(
+            Path.GetExtension(file.FileName),
+            ".pdf",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest("Only PDF files are supported.");
+        }
+
+        using var stream = file.OpenReadStream();
+
+        await libraryImportService.ImportResumeAsync(
+            auth0UserId,
+            request.RequestId,
+            stream,
+            cancellationToken);
+
         return NoContent();
     }
 }

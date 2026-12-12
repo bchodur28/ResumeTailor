@@ -6,7 +6,7 @@ namespace ResumeTailor.Domain.Profile;
 
 public sealed class Title : Entity
 {
-    public int AccountId { get; private set; }
+    public int LibraryHeaderId { get; private set; }
     public string Value { get; private set; } = string.Empty;
     public bool IsPrimary { get; private set; }
 

@@ -9,6 +9,7 @@ using ResumeTailor.Domain.Resumes.ResumeAppearance;
 using ResumeTailor.Domain.Resumes.Content;
 using ResumeTailor.Domain.Resumes;
 using ResumeTailor.Domain.Library;
+using ResumeTailor.Domain.Accounts;
 
 namespace ResumeTailor.Infrastructure.Persistence;
 
@@ -41,6 +42,7 @@ public sealed class ResumeTailorDbContext(DbContextOptions<ResumeTailorDbContext
     public DbSet<LibrarySummary> LibrarySummaries => Set<LibrarySummary>();
     public DbSet<LibraryGenerationOperation> LibraryGenerationOperations => Set<LibraryGenerationOperation>();
     public DbSet<LibraryAiMetaData> LibraryAiMetaData => Set<LibraryAiMetaData>();
+    public DbSet<LibraryHeader> LibraryHeaders => Set<LibraryHeader>();
 
     private void ValidateCreditTransactions()
     {

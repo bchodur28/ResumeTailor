@@ -1,4 +1,4 @@
-using ResumeTailor.Domain.Profile;
+using ResumeTailor.Domain.Accounts;
 
 namespace ResumeTailor.Application.Profile.Accounts.Interfaces;
 
@@ -8,7 +8,6 @@ public interface IAccountRepository
     Task<int?> GetAccountIdByAuth0UserAsync(string auth0UserId, CancellationToken cancellationToken = default);
     Task<bool> IsAdminAsync(string auth0UserId, CancellationToken cancellationToken = default);
     Task<Account?> GetAccountForUpdatingAsync(string auth0UserId, CancellationToken cancellationToken = default);
-    Task<string?> GetAccountSummaryAsync(int id, CancellationToken cancellationToken = default);
     Task CreateAccoutAsync(Account account, CancellationToken cancellationToken = default);
 
     Task SaveAsync(CancellationToken cancellationToken = default);

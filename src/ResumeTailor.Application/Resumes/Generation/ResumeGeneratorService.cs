@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using ResumeTailor.Application.Common.Interfaces;
 using ResumeTailor.Application.Common.Models;
 using ResumeTailor.Application.Contracts.Resume;
-using ResumeTailor.Application.Library.Interfaces;
+using ResumeTailor.Application.Library.Management.Interfaces;
 using ResumeTailor.Application.Profile.Accounts.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Exceptions;
 using ResumeTailor.Application.Resumes.Generation.Interfaces;
@@ -19,6 +19,7 @@ namespace ResumeTailor.Application.Resumes.Generation;
 public class ResumeGeneratorService(
     IAiGenerator<AiResumeDataOutput> aiGenerator,
     ILibraryExperienceRepository libraryExperienceRepository,
+    ILibraryHeaderRepository libraryHeaderRepository,
     IAccountRepository accountRepository,
     ICreditReservationService creditReservationService,
     IResumeGenerationOperationService generationOperationService,
@@ -347,7 +348,7 @@ public class ResumeGeneratorService(
             return (mode, null);
         }
 
-        var summary = await accountRepository.GetAccountSummaryAsync(accountId, cancellationToken);
+        var summary = await libraryHeaderRepository.GetSummaryByAccountIdAsync(accountId, cancellationToken);
 
         if (string.IsNullOrWhiteSpace(summary))
         {

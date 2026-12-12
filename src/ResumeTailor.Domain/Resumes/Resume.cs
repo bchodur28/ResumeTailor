@@ -1,7 +1,8 @@
+using ResumeTailor.Domain.Accounts;
 using ResumeTailor.Domain.Common;
 using ResumeTailor.Domain.GeneratedResumes.AI;
 using ResumeTailor.Domain.GeneratedResumes.Content;
-using ResumeTailor.Domain.Profile;
+using ResumeTailor.Domain.Library;
 using ResumeTailor.Domain.Resumes;
 using ResumeTailor.Domain.Resumes.ApplicationTracking;
 using ResumeTailor.Domain.Resumes.Content;

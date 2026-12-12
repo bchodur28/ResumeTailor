@@ -2,9 +2,8 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ResumeTailor.Application.Common.Interfaces;
-using ResumeTailor.Domain.Common;
+using ResumeTailor.Domain.Accounts;
 using ResumeTailor.Domain.Common.Exceptions;
-using ResumeTailor.Domain.Profile;
 using ResumeTailor.Domain.Resumes;
 using ResumeTailor.Infrastructure.Persistence;
 using ResumeTailor.Infrastructure.Services;
@@ -376,14 +375,7 @@ public class CreditReservationServiceTests
         // Unique values so repeated test runs don't conflict.
         var uniqueId = Guid.NewGuid().ToString("N");
 
-        var account = new Account(
-            auth0UserId: $"test|{uniqueId}",
-            email: $"test-{uniqueId}@example.com",
-            phoneNumber: $"123-456-7890",
-            displayName: "Integration Test Account",
-            location: "Test",
-            dateFormat: ResumeDateFormat.MMM_YYYY,
-            summary: null);
+        var account = new Account(auth0UserId: $"test|{uniqueId}");
 
         // Your Account constructor already creates the wallet.
         if (credits > 0)

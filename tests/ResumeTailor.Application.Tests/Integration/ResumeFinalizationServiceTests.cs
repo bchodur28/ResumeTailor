@@ -8,8 +8,8 @@ using ResumeTailor.Application.Profile.Accounts.Interfaces;
 using ResumeTailor.Application.Profile.Education.Interfaces;
 using ResumeTailor.Application.Resumes.Generation;
 using ResumeTailor.Application.Resumes.Generation.Interfaces;
+using ResumeTailor.Domain.Accounts;
 using ResumeTailor.Domain.Common;
-using ResumeTailor.Domain.Profile;
 using ResumeTailor.Domain.Resumes;
 using ResumeTailor.Infrastructure.Persistence;
 using ResumeTailor.Infrastructure.Persistence.Repositories.Accounts;
@@ -290,14 +290,7 @@ public class ResumeFinalizationServiceTests
 
         var uniqueId = Guid.NewGuid().ToString("N");
 
-        var account = new Account(
-            auth0UserId: $"test|{uniqueId}",
-            email: $"test-{uniqueId}@example.com",
-            phoneNumber: "123-456-7890",
-            displayName: "Integration Test Account",
-            location: "Test",
-            dateFormat: ResumeDateFormat.MMM_YYYY,
-            summary: null);
+        var account = new Account(auth0UserId: $"test|{uniqueId}");
 
         account.CreditWallet.GrantPromotionalCredits(5);
 
@@ -424,14 +417,7 @@ public class ResumeFinalizationServiceTests
 
         var uniqueId = Guid.NewGuid().ToString("N");
 
-        var account = new Account(
-            auth0UserId: $"test|{uniqueId}",
-            email: $"test-{uniqueId}@example.com",
-            phoneNumber: "123-456-7890",
-            displayName: "Integration Test Account",
-            location: "Test",
-            dateFormat: ResumeDateFormat.MMM_YYYY,
-            summary: null);
+        var account = new Account(auth0UserId: $"test|{uniqueId}");
 
         account.CreditWallet.GrantPromotionalCredits(5);
 

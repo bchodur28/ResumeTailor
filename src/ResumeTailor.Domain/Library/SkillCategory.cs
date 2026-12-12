@@ -4,7 +4,7 @@ namespace ResumeTailor.Domain.Profile;
 
 public sealed class SkillCategory : Entity
 {
-    public int AccountId { get; private set; }
+    public int LibraryHeaderId { get; private set; }
     public string Value { get; private set; } = string.Empty;
 
     public SkillCategory(string value)

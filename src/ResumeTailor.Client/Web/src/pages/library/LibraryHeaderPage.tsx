@@ -1,16 +1,10 @@
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { AccountPlan } from "../../models/account/AccountPlan";
 import Message from "../../components/ui/feedback/Message";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { useAuth0 } from "@auth0/auth0-react";
-import type { AccountRequest } from "../../api/contracts/accounts/AccountRequest";
-import type { AccountEditForm } from "../../models/forms/AccountEditForm";
-import {
-  generateSkillsWithCategories,
-  updateAccountAsync,
-} from "../../api/accountsApi";
+import type { LibraryHeaderEditForm } from "../../models/forms/LibraryHeaderEditForm";
 import { useAccount } from "../../contexts/AccountContext";
 import {
   Eyeglasses,
@@ -33,15 +27,29 @@ import Heading from "@/components/ui/typography/Heading";
 import type { Option } from "@/models/forms/Option";
 import InputSelectView from "@/components/forms/InputSelectView";
 import type { GenerateLibrarySkillsRequest } from "@/api/contracts/accounts/GeneratedLibrarySkillsRequest";
+import type { LibraryHeaderRequest } from "@/api/contracts/library/LibraryHeaderRequest";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { useLibraryHeader } from "@/hooks/useLibraryHeader";
+import {
+  generateSkillsWithCategoriesAsync,
+  updateLibraryHeaderAsync,
+} from "@/api/headerApi";
 
 const LibraryHeaderPage = () => {
   const { getAccessTokenSilently } = useAuth0();
 
-  const { account, refreshAccount, isLoadingAccount } = useAccount();
+  const { account, isLoadingAccount } = useAccount();
+
+  const {
+    data: header,
+    isLoading: isLoadingHeader,
+    isError: isHeaderError,
+    refetch: refreshHeader,
+  } = useLibraryHeader();
 
   const isPremium = account?.plan === AccountPlan.Paid;
 
-  const [isAccountUpdateSuccess, setIsAccountUpdateSuccess] = useState<
+  const [isHeaderUpdateSuccess, setIsHeaderUpdateSuccess] = useState<
     boolean | null
   >(null);
   const [generateSkillsSuccess, setGenerateSkillsSuccess] = useState<
@@ -51,7 +59,7 @@ const LibraryHeaderPage = () => {
     null,
   );
 
-  const [isEditingAccount, setIsEditingAccount] = useState(false);
+  const [isEditingHeader, setisEditingHeader] = useState(false);
 
   const [isEditingTitles, setIsEditingTitles] = useState(false);
   const [isEditingPersonalLinks, setIsEditingPersonalLinks] = useState(false);
@@ -61,59 +69,59 @@ const LibraryHeaderPage = () => {
   const [isSkillsOpen, setIsSkillsOpen] = useState(false);
 
   const {
-    control: accountControl,
-    register: registerAccount,
-    handleSubmit: handleAccountSubmit,
-    setValue: setAccountValue,
+    control: headerControl,
+    register: registerHeader,
+    handleSubmit: handleHeaderSubmit,
+    setValue: setHeaderValue,
     reset,
     formState: { errors, isDirty },
-  } = useForm<AccountEditForm>({
+  } = useForm<LibraryHeaderEditForm>({
     mode: "onChange",
   });
 
   useEffect(() => {
-    if (!account) {
+    if (!header) {
       return;
     }
 
-    const primaryTitle = account.titles.find((x) => x.isPrimary);
+    const primaryTitle = header.titles.find((x) => x.isPrimary);
 
     reset({
-      email: account.email,
-      phoneNumber: account.phoneNumber,
-      displayName: account.displayName,
-      location: account.location,
-      dateFormat: account.dateFormat,
+      email: header.email,
+      phoneNumber: header.phoneNumber,
+      displayName: header.displayName,
+      location: header.location,
+      dateFormat: header.dateFormat,
       primaryTitle: primaryTitle
         ? { titleId: primaryTitle.id, value: primaryTitle.value }
         : { value: "" },
-      additionalTitles: account.titles
+      additionalTitles: header.titles
         .filter((x) => !x.isPrimary)
         .map((x) => ({ titleId: x.id, value: x.value })),
-      personalLinks: account.personalLinks.map((x) => ({
+      personalLinks: header.personalLinks.map((x) => ({
         personalLinkId: x.id,
         displayName: x.displayName,
         url: x.url,
       })),
-      skills: account.skills.map((x) => ({
+      skills: header.skills.map((x) => ({
         skillId: x.id,
         categoryId: x.categoryId,
         value: x.value,
       })),
-      skillCategories: account.skillCategories.map((x) => ({
+      skillCategories: header.skillCategories.map((x) => ({
         skillCategoryId: x.id,
         value: x.value,
       })),
-      summary: account.summary,
+      summary: header.summary,
     });
-  }, [account, reset]);
+  }, [header, reset]);
 
   const {
     fields: titleFields,
     append: appendTitle,
     remove: removeTitle,
   } = useFieldArray({
-    control: accountControl,
+    control: headerControl,
     name: "additionalTitles",
   });
 
@@ -122,7 +130,7 @@ const LibraryHeaderPage = () => {
     append: appendPersonalLink,
     remove: removePersonalLink,
   } = useFieldArray({
-    control: accountControl,
+    control: headerControl,
     name: "personalLinks",
   });
 
@@ -131,7 +139,7 @@ const LibraryHeaderPage = () => {
     append: appendSkill,
     remove: removeSkill,
   } = useFieldArray({
-    control: accountControl,
+    control: headerControl,
     name: "skills",
   });
 
@@ -140,7 +148,7 @@ const LibraryHeaderPage = () => {
     append: appendSkillCategory,
     remove: removeSkillCategory,
   } = useFieldArray({
-    control: accountControl,
+    control: headerControl,
     name: "skillCategories",
   });
 
@@ -157,12 +165,12 @@ const LibraryHeaderPage = () => {
   };
 
   const handleRemoveSkillCategory = (index: number) => {
-    const categoryId = watchAccount.skillCategories?.[index]?.skillCategoryId;
+    const categoryId = watchHeader.skillCategories?.[index]?.skillCategoryId;
 
     if (categoryId != null) {
-      watchAccount.skills?.forEach((skill, skillIndex) => {
+      watchHeader.skills?.forEach((skill, skillIndex) => {
         if (skill.categoryId === categoryId) {
-          setAccountValue(`skills.${skillIndex}.categoryId`, null, {
+          setHeaderValue(`skills.${skillIndex}.categoryId`, null, {
             shouldDirty: true,
             shouldValidate: true,
           });
@@ -173,20 +181,22 @@ const LibraryHeaderPage = () => {
     removeSkillCategory(index);
   };
 
-  const updateAccountMutation = useMutation({
-    mutationFn: async (request: AccountRequest) => {
+  const updateHeaderMutation = useMutation({
+    mutationFn: async (request: LibraryHeaderRequest) => {
       const token = await getAccessTokenSilently({
-        authorizationParams: { audience: import.meta.env.VITE_AUTH0_AUDIENCE },
+        authorizationParams: {
+          audience: import.meta.env.VITE_AUTH0_AUDIENCE,
+        },
       });
 
-      return await updateAccountAsync(request, token);
+      await updateLibraryHeaderAsync(request, token);
     },
     onError: () => {
-      setIsAccountUpdateSuccess(false);
+      setIsHeaderUpdateSuccess(false);
     },
     onSuccess: async () => {
-      await refreshAccount();
-      setIsAccountUpdateSuccess(true);
+      await refreshHeader();
+      setIsHeaderUpdateSuccess(true);
     },
   });
 
@@ -198,7 +208,7 @@ const LibraryHeaderPage = () => {
         },
       });
 
-      await generateSkillsWithCategories(request, token);
+      await generateSkillsWithCategoriesAsync(request, token);
     },
 
     onMutate: () => {
@@ -212,7 +222,7 @@ const LibraryHeaderPage = () => {
     },
 
     onSuccess: async () => {
-      await refreshAccount();
+      await refreshHeader();
       setIsSkillsOpen(true);
       setGenerateSkillsSuccess(true);
     },
@@ -221,16 +231,16 @@ const LibraryHeaderPage = () => {
   const isSkillGenerationDisabled =
     !isPremium ||
     generateSkillsMutation.isPending ||
-    updateAccountMutation.isPending ||
+    updateHeaderMutation.isPending ||
     isDirty ||
-    isEditingAccount ||
+    isEditingHeader ||
     isEditingTitles ||
     isEditingPersonalLinks ||
     isEditingSkills ||
     isEditingSkillCategories;
 
-  const onSubmitAccount = (data: AccountEditForm) => {
-    const request: AccountRequest = {
+  const onSubmitHeader = (data: LibraryHeaderEditForm) => {
+    const request: LibraryHeaderRequest = {
       email: data.email,
       phoneNumber: data.phoneNumber,
       displayName: data.displayName,
@@ -264,11 +274,11 @@ const LibraryHeaderPage = () => {
       })),
       summary: data.summary,
     };
-    updateAccountMutation.mutate(request);
+    updateHeaderMutation.mutate(request);
   };
 
-  const watchAccount = useWatch({
-    control: accountControl,
+  const watchHeader = useWatch({
+    control: headerControl,
   });
 
   const skillCategoryOptions: Option[] = [
@@ -276,7 +286,7 @@ const LibraryHeaderPage = () => {
       id: "",
       label: "No category",
     },
-    ...(watchAccount.skillCategories ?? []).flatMap((category) =>
+    ...(watchHeader.skillCategories ?? []).flatMap((category) =>
       category.skillCategoryId != null
         ? [
             {
@@ -293,13 +303,13 @@ const LibraryHeaderPage = () => {
     .map((category) => ({
       id: category.id,
       label: category.label,
-      skills: (watchAccount.skills ?? []).filter(
+      skills: (watchHeader.skills ?? []).filter(
         (skill) => skill.categoryId?.toString() === category.id,
       ),
     }))
     .filter((group) => group.skills.length > 0);
 
-  const uncategorizedSkills = (watchAccount.skills ?? []).filter(
+  const uncategorizedSkills = (watchHeader.skills ?? []).filter(
     (skill) => skill.categoryId == null,
   );
 
@@ -311,8 +321,22 @@ const LibraryHeaderPage = () => {
     });
   }
 
+  if (isLoadingAccount || isLoadingHeader) {
+    return <LoadingBlock />;
+  }
+
   if (!account) {
     return null;
+  }
+
+  if (isHeaderError) {
+    return <Message type="error" message="Failed to load library header." />;
+  }
+
+  if (!header) {
+    return (
+      <Message type="error" message="Library header has not been created." />
+    );
   }
 
   return (
@@ -332,7 +356,7 @@ const LibraryHeaderPage = () => {
             />
           </div>
         )}
-        {isLoadingAccount ? (
+        {isLoadingAccount || isLoadingHeader ? (
           <div className="flex flex-col gap-2">
             {Array.from({ length: 1 }, (_, index) => (
               <LoadingBlock key={index} />
@@ -349,18 +373,18 @@ const LibraryHeaderPage = () => {
             >
               <form
                 className="flex flex-col gap-4"
-                onSubmit={handleAccountSubmit(onSubmitAccount)}
+                onSubmit={handleHeaderSubmit(onSubmitHeader)}
               >
                 <div className={"flex flex-col gap-4"}>
                   <div
-                    className={`flex flex-col ${isEditingAccount ? "gap-4" : "gap-0.5"}`}
+                    className={`flex flex-col ${isEditingHeader ? "gap-4" : "gap-0.5"}`}
                   >
                     <InputView
                       id="displayName"
                       label="Display Name"
-                      isInput={isEditingAccount}
-                      valueToDisplay={watchAccount.displayName}
-                      registration={registerAccount("displayName", {
+                      isInput={isEditingHeader}
+                      valueToDisplay={watchHeader.displayName}
+                      registration={registerHeader("displayName", {
                         required: "This field is required.",
                       })}
                       error={errors.displayName?.message}
@@ -368,19 +392,17 @@ const LibraryHeaderPage = () => {
                     <InputView
                       id="phoneNumber"
                       label="Phone Number"
-                      isInput={isEditingAccount}
-                      valueToDisplay={watchAccount.phoneNumber}
-                      registration={registerAccount("phoneNumber", {
-                        required: "This field is required.",
-                      })}
+                      isInput={isEditingHeader}
+                      valueToDisplay={watchHeader.phoneNumber}
+                      registration={registerHeader("phoneNumber")}
                       error={errors.phoneNumber?.message}
                     />
                     <InputView
                       id="email"
                       label="Email"
-                      isInput={isEditingAccount}
-                      valueToDisplay={watchAccount.email}
-                      registration={registerAccount("email", {
+                      isInput={isEditingHeader}
+                      valueToDisplay={watchHeader.email}
+                      registration={registerHeader("email", {
                         required: "This field is required.",
                         validate: (value) =>
                           value?.toString().includes("@") ||
@@ -392,9 +414,9 @@ const LibraryHeaderPage = () => {
                     <InputView
                       id="location"
                       label="Location"
-                      isInput={isEditingAccount}
-                      valueToDisplay={watchAccount.location}
-                      registration={registerAccount("location", {
+                      isInput={isEditingHeader}
+                      valueToDisplay={watchHeader.location}
+                      registration={registerHeader("location", {
                         required: "This field is required.",
                       })}
                       error={errors.location?.message}
@@ -403,16 +425,16 @@ const LibraryHeaderPage = () => {
                       name="dateFormat"
                       label="Date Format"
                       options={dateFormatOptions}
-                      control={accountControl}
-                      isInput={isEditingAccount}
+                      control={headerControl}
+                      isInput={isEditingHeader}
                       isRequired={true}
                     />
                     <InputView
                       id="primaryTitle"
                       label="Primary Title"
-                      isInput={isEditingAccount}
-                      valueToDisplay={watchAccount.primaryTitle?.value}
-                      registration={registerAccount("primaryTitle.value", {
+                      isInput={isEditingHeader}
+                      valueToDisplay={watchHeader.primaryTitle?.value}
+                      registration={registerHeader("primaryTitle.value", {
                         required: "This field is required.",
                       })}
                       error={errors.primaryTitle?.value?.message}
@@ -420,9 +442,9 @@ const LibraryHeaderPage = () => {
                     <TextAreaView
                       id="summary"
                       label="Summary"
-                      isInput={isEditingAccount}
-                      valueToDisplay={watchAccount.summary}
-                      registration={registerAccount("summary")}
+                      isInput={isEditingHeader}
+                      valueToDisplay={watchHeader.summary}
+                      registration={registerHeader("summary")}
                       error={errors.summary?.message}
                       textOnNextRow
                     />
@@ -430,9 +452,9 @@ const LibraryHeaderPage = () => {
                   <Button
                     styleType="plain"
                     label={
-                      isEditingAccount ? "View Header Info" : "Edit Header Info"
+                      isEditingHeader ? "View Header Info" : "Edit Header Info"
                     }
-                    onClick={() => setIsEditingAccount(!isEditingAccount)}
+                    onClick={() => setisEditingHeader(!isEditingHeader)}
                     grow
                   />
                   {/* Additional Titles Section */}
@@ -474,9 +496,9 @@ const LibraryHeaderPage = () => {
                             label={`Title ${index + 1}`}
                             isInput={isEditingTitles}
                             valueToDisplay={
-                              watchAccount.additionalTitles?.[index]?.value
+                              watchHeader.additionalTitles?.[index]?.value
                             }
-                            registration={registerAccount(
+                            registration={registerHeader(
                               `additionalTitles.${index}.value`,
                               {
                                 required: "This field is required.",
@@ -546,9 +568,9 @@ const LibraryHeaderPage = () => {
                               label="Name"
                               isInput={isEditingPersonalLinks}
                               valueToDisplay={
-                                watchAccount.personalLinks?.[index]?.displayName
+                                watchHeader.personalLinks?.[index]?.displayName
                               }
-                              registration={registerAccount(
+                              registration={registerHeader(
                                 `personalLinks.${index}.displayName`,
                                 {
                                   required: "Website cannot be blank.",
@@ -564,9 +586,9 @@ const LibraryHeaderPage = () => {
                               label="URL"
                               isInput={isEditingPersonalLinks}
                               valueToDisplay={
-                                watchAccount.personalLinks?.[index]?.url
+                                watchHeader.personalLinks?.[index]?.url
                               }
-                              registration={registerAccount(
+                              registration={registerHeader(
                                 `personalLinks.${index}.url`,
                                 {
                                   required: "Website URL cannot be blank.",
@@ -711,25 +733,25 @@ const LibraryHeaderPage = () => {
                                 selectLabel="Category"
                                 isInput={isEditingSkills}
                                 inputValue={
-                                  watchAccount.skills?.[index]?.value ?? ""
+                                  watchHeader.skills?.[index]?.value ?? ""
                                 }
                                 selectValue={skillCategoryOptions.find(
                                   (option) =>
                                     option.id !== "" &&
                                     option.id ===
-                                      watchAccount.skills?.[
+                                      watchHeader.skills?.[
                                         index
                                       ]?.categoryId?.toString(),
                                 )}
                                 options={skillCategoryOptions}
-                                registration={registerAccount(
+                                registration={registerHeader(
                                   `skills.${index}.value`,
                                   {
                                     required: "This field is required.",
                                   },
                                 )}
                                 onSelectChange={(option) =>
-                                  setAccountValue(
+                                  setHeaderValue(
                                     `skills.${index}.categoryId`,
                                     option?.id ? Number(option.id) : null,
                                     {
@@ -768,7 +790,7 @@ const LibraryHeaderPage = () => {
                     title="Skill Categories"
                     optionalMessage={`(${skillCategoryFields.length} out of 20)`}
                     actions={[
-                      ...(skillCategoryFields.length <= 20
+                      ...(skillCategoryFields.length < 20
                         ? [
                             {
                               label: "Add",
@@ -808,9 +830,9 @@ const LibraryHeaderPage = () => {
                             label={`Skill Category ${index + 1}`}
                             isInput={isEditingSkillCategories}
                             valueToDisplay={
-                              watchAccount.skillCategories?.[index]?.value
+                              watchHeader.skillCategories?.[index]?.value
                             }
-                            registration={registerAccount(
+                            registration={registerHeader(
                               `skillCategories.${index}.value`,
                               {
                                 required: "This field is required.",
@@ -840,25 +862,26 @@ const LibraryHeaderPage = () => {
                   <Button
                     type="submit"
                     label={
-                      updateAccountMutation.isPending
+                      updateHeaderMutation.isPending
                         ? "Saving..."
                         : "Save Changes"
                     }
+                    disabled={updateHeaderMutation.isPending}
                     grow
                   />
                 )}
-                {isAccountUpdateSuccess === true && (
+                {isHeaderUpdateSuccess === true && (
                   <Message
                     type="success"
-                    message="Account profile updated successfully."
-                    onClose={() => setIsAccountUpdateSuccess(null)}
+                    message="Header updated successfully."
+                    onClose={() => setIsHeaderUpdateSuccess(null)}
                   />
                 )}
-                {isAccountUpdateSuccess === false && (
+                {isHeaderUpdateSuccess === false && (
                   <Message
                     type="error"
-                    message="Failed to update account profile."
-                    onClose={() => setIsAccountUpdateSuccess(null)}
+                    message="Failed to update header profile."
+                    onClose={() => setIsHeaderUpdateSuccess(null)}
                   />
                 )}
                 {generateSkillsSuccess === true && (

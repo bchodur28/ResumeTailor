@@ -4,7 +4,7 @@ namespace ResumeTailor.Domain.Profile;
 
 public sealed class PersonalLink : Entity
 {
-    public int AccountId { get; private set; }
+    public int LibraryHeaderId { get; private set; }
 
     public string DisplayName { get; private set; } = string.Empty;
     public string Url { get; private set; } = string.Empty;

@@ -2,7 +2,7 @@ using ResumeTailor.Application.Common.Exceptions;
 using ResumeTailor.Application.Common.Models;
 using ResumeTailor.Application.Contracts.Resume;
 using ResumeTailor.Application.GeneratedResumes.Management.Interfaces;
-using ResumeTailor.Application.Library.Interfaces;
+using ResumeTailor.Application.Library.Management.Interfaces;
 using ResumeTailor.Application.Profile.Accounts.Interfaces;
 using ResumeTailor.Application.Resumes.Common.Models;
 using ResumeTailor.Application.Resumes.Management.Interfaces;

@@ -1,8 +1,8 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ResumeTailor.Application.Library.Interfaces;
-using ResumeTailor.Application.Library.Models;
+using ResumeTailor.Application.Library.Generation;
+using ResumeTailor.Application.Library.Generation.Interfaces;
 using ResumeTailor.Domain.Library;
 
 namespace ResumeTailor.Infrastructure.Services.Library.Generation;

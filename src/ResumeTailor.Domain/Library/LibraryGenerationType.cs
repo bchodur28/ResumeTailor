@@ -5,4 +5,5 @@ public enum LibraryGenerationType
     GenerateSkills,
     RewriteBullet,
     ScoreBullet,
+    ImportResume,
 }

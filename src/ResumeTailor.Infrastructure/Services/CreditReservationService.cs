@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ResumeTailor.Application.Common.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Interfaces;
 using ResumeTailor.Application.Resumes.Generation.Models;
-using ResumeTailor.Domain.Profile;
+using ResumeTailor.Domain.Accounts;
 using ResumeTailor.Domain.Resumes;
 using ResumeTailor.Infrastructure.Persistence;
 

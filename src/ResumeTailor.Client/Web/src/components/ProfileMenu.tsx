@@ -1,9 +1,11 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { useAccount } from "../contexts/AccountContext";
+import { useLibraryHeader } from "../hooks/useLibraryHeader";
 
 const ProfileMenu = () => {
   const { account } = useAccount();
-  const { logout } = useAuth0();
+  const { data: libraryHeader } = useLibraryHeader();
+  const { user, logout } = useAuth0();
 
   if (!account) return null;
 
@@ -14,6 +16,16 @@ const ProfileMenu = () => {
       },
     });
   };
+
+  const displayName = libraryHeader?.displayName || user?.name || "My Account";
+
+  const email = libraryHeader?.email || user?.email;
+
+  const primaryTitle = libraryHeader?.titles.find(
+    (title) => title.isPrimary,
+  )?.value;
+
+  const location = libraryHeader?.location;
 
   return (
     <div
@@ -36,19 +48,17 @@ const ProfileMenu = () => {
       <div className="p-4">
         <div className="flex flex-col gap-2">
           <div className="min-w-0">
-            <p className="truncate font-bold text-gray-900">
-              {account.displayName}
-            </p>
+            <p className="truncate font-bold text-gray-900">{displayName}</p>
 
-            <p className="truncate text-sm font-semibold text-gray-900">
-              {account.titles.find((title) => title.isPrimary)?.value}
-            </p>
-
-            <p className="truncate text-sm text-gray-600">{account.email}</p>
-
-            {account.location && (
-              <p className="text-sm text-gray-600">{account.location}</p>
+            {primaryTitle && (
+              <p className="truncate text-sm font-semibold text-gray-900">
+                {primaryTitle}
+              </p>
             )}
+
+            {email && <p className="truncate text-sm text-gray-600">{email}</p>}
+
+            {location && <p className="text-sm text-gray-600">{location}</p>}
           </div>
           <div>
             <p className="text-sm text-gray-500 font-semibold">

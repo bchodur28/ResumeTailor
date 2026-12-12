@@ -8,7 +8,6 @@ import LibraryExperienceCreatePage from "./pages/library/LibraryExperienceCreate
 import HelpPage from "./pages/public/HelpPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import LibraryExperienceEditPage from "./pages/library/LibraryExperienceEditPage";
-import AccountSetupPage from "./pages/AccountSetupPage";
 import RootLayout from "./layouts/RootLayout";
 import Generate from "./pages/resume-generation/GeneratePage";
 import LibraryLayout from "./layouts/LibraryLayout";
@@ -19,7 +18,6 @@ import AccountRequiredRoute from "./components/routes/AccountRequiredRoute";
 import LibraryExperiencePage from "./pages/library/LibraryExperiencePage";
 import LibraryEducationPage from "./pages/library/LibraryEducationPage";
 import LibraryHeaderPage from "./pages/library/LibraryHeaderPage";
-import AccountSetupRoute from "./components/routes/AccountSetupRoute";
 import LandingPage from "./pages/public/LandingPage";
 import SiteLayout from "./layouts/SiteLayout";
 import { AdminPage } from "./pages/admin/AdminPage";
@@ -34,10 +32,6 @@ const router = createBrowserRouter(
 
       {/* Authenticated pages */}
       <Route element={<ProtectedRoute />}>
-        <Route element={<AccountSetupRoute />}>
-          <Route path="/account/setup" element={<AccountSetupPage />} />
-        </Route>
-
         <Route element={<AccountRequiredRoute />}>
           <Route path="/app" element={<RootLayout />}>
             <Route index element={<Track />} />

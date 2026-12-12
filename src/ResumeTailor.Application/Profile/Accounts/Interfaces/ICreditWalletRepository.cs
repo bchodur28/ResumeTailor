@@ -1,6 +1,6 @@
 
 
-using ResumeTailor.Domain.Profile;
+using ResumeTailor.Domain.Accounts;
 
 namespace ResumeTailor.Application.Profile.Accounts.Interfaces;
 
